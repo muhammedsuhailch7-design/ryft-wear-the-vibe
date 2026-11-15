@@ -30,7 +30,8 @@ export function Header() {
   const count = useShop((s) => cartCount(s.cart));
   const favCount = useShop((s) => s.favorites.length);
   const user = useShop((s) => s.user);
-  const categories = useShop((s) => s.categoryTiles.filter((c) => c.visibleInMenu && c.active));
+  const categoryTiles = useShop((s) => s.categoryTiles);
+  const categories = categoryTiles.filter((c) => c.visibleInMenu && c.active);
   const setCartOpen = useShop((s) => s.setCartOpen);
   const searchOpen = useShop((s) => s.searchOpen);
   const setSearchOpen = useShop((s) => s.setSearchOpen);

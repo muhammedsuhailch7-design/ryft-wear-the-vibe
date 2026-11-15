@@ -48,17 +48,22 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 function Home() {
   const sections = useShop((s) => s.homepageSections);
-  const heroSlides = useShop((s) => s.heroSlides.filter((slide) => slide.active));
-  const categoryTiles = useShop((s) => s.categoryTiles.filter((c) => c.active));
-  const products = useShop((s) => s.products.filter((p) => p.isPublished));
+  const heroSlidesRaw = useShop((s) => s.heroSlides);
+  const categoryTilesRaw = useShop((s) => s.categoryTiles);
+  const productsRaw = useShop((s) => s.products);
   const promoBanner = useShop((s) => s.promoBanner);
-  const trustItems = useShop((s) => s.trustStrip.filter((t) => t.active));
+  const trustItemsRaw = useShop((s) => s.trustStrip);
   const gallery = useShop((s) => s.instagramGallery);
   const instagramHandle = useShop((s) => s.instagramHandle);
   const newArrivalsMode = useShop((s) => s.newArrivalsMode);
   const newArrivalIds = useShop((s) => s.newArrivalIds);
   const bestSellersMode = useShop((s) => s.bestSellersMode);
   const bestSellerIds = useShop((s) => s.bestSellerIds);
+
+  const heroSlides = heroSlidesRaw.filter((slide) => slide.active);
+  const categoryTiles = categoryTilesRaw.filter((c) => c.active);
+  const products = productsRaw.filter((p) => p.isPublished);
+  const trustItems = trustItemsRaw.filter((t) => t.active);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 

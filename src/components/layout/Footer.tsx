@@ -16,7 +16,8 @@ const linkCls = "text-sm text-secondary-foreground/80 transition-colors hover:te
 
 export function Footer() {
   const settings = useShop((s) => s.storeSettings);
-  const categories = useShop((s) => s.categoryTiles.filter((c) => c.visibleInMenu && c.active));
+  const categoryTiles = useShop((s) => s.categoryTiles);
+  const categories = categoryTiles.filter((c) => c.visibleInMenu && c.active);
 
   return (
     <footer className="bg-secondary text-secondary-foreground">

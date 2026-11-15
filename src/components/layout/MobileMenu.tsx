@@ -10,8 +10,10 @@ import logo from "@/assets/ryft-logo.png.asset.json";
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const user = useShop((s) => s.user);
-  const categories = useShop((s) => s.categoryTiles.filter((c) => c.visibleInMenu && c.active));
+  const categoryTiles = useShop((s) => s.categoryTiles);
   const settings = useShop((s) => s.storeSettings);
+
+  const categories = categoryTiles.filter((c) => c.visibleInMenu && c.active);
   const close = () => setOpen(false);
 
   return (
