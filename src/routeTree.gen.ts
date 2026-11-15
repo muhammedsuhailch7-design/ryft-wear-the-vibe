@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StoreRouteImport } from './routes/_store'
 import { Route as StoreIndexRouteImport } from './routes/_store.index'
+import { Route as StoreShopIndexRouteImport } from './routes/_store.shop.index'
+import { Route as StoreShopCategoryRouteImport } from './routes/_store.shop.$category'
 
 const StoreRoute = StoreRouteImport.update({
   id: '/_store',
@@ -21,24 +23,45 @@ const StoreIndexRoute = StoreIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StoreRoute,
 } as any)
+const StoreShopIndexRoute = StoreShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreShopCategoryRoute = StoreShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => StoreRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof StoreIndexRoute
+  '/shop/$category': typeof StoreShopCategoryRoute
+  '/shop/': typeof StoreShopIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof StoreIndexRoute
+  '/shop/$category': typeof StoreShopCategoryRoute
+  '/shop': typeof StoreShopIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_store': typeof StoreRouteWithChildren
   '/_store/': typeof StoreIndexRoute
+  '/_store/shop/$category': typeof StoreShopCategoryRoute
+  '/_store/shop/': typeof StoreShopIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/shop/$category' | '/shop/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/_store' | '/_store/'
+  to: '/' | '/shop/$category' | '/shop'
+  id:
+    | '__root__'
+    | '/_store'
+    | '/_store/'
+    | '/_store/shop/$category'
+    | '/_store/shop/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -61,15 +84,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreIndexRouteImport
       parentRoute: typeof StoreRoute
     }
+    '/_store/shop/': {
+      id: '/_store/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof StoreShopIndexRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/shop/$category': {
+      id: '/_store/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/shop/$category'
+      preLoaderRoute: typeof StoreShopCategoryRouteImport
+      parentRoute: typeof StoreRoute
+    }
   }
 }
 
 interface StoreRouteChildren {
   StoreIndexRoute: typeof StoreIndexRoute
+  StoreShopCategoryRoute: typeof StoreShopCategoryRoute
+  StoreShopIndexRoute: typeof StoreShopIndexRoute
 }
 
 const StoreRouteChildren: StoreRouteChildren = {
   StoreIndexRoute: StoreIndexRoute,
+  StoreShopCategoryRoute: StoreShopCategoryRoute,
+  StoreShopIndexRoute: StoreShopIndexRoute,
 }
 
 const StoreRouteWithChildren = StoreRoute._addFileChildren(StoreRouteChildren)
