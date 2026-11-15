@@ -1,11 +1,26 @@
+import { Link } from "@tanstack/react-router";
+import { useShop } from "@/store/shop";
+
 export function AnnouncementBar() {
-  return (
-    <div className="bg-secondary text-highlight">
+  const announcement = useShop((s) => s.announcement);
+
+  if (!announcement?.enabled) return null;
+
+  const content = (
+    <div className="bg-secondary text-highlight transition-colors">
       <p className="container-page flex h-9 items-center justify-center gap-2 text-center text-[11px] font-semibold uppercase tracking-[0.14em] sm:text-xs">
-        <span>Free shipping across India on orders above ₹999</span>
-        <span aria-hidden className="hidden opacity-60 sm:inline">|</span>
-        <span className="hidden font-display-italic text-sm tracking-wide sm:inline">Wear the Vibe</span>
+        <span>{announcement.text}</span>
       </p>
     </div>
   );
+
+  if (announcement.link) {
+    return (
+      <Link to={announcement.link} className="block transition-opacity hover:opacity-95">
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }

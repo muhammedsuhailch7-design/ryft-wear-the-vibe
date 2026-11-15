@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { discountPercent, isOnSale, type Product } from "@/data/products";
 import { useShop } from "@/store/shop";
 import { cn } from "@/lib/utils";
+import { safeImageUrl } from "@/lib/placeholder";
 import { ColorDots } from "./ColorDots";
 import { Price } from "./Price";
 
@@ -24,7 +25,7 @@ export function ProductCard({ product, className, eager }: { product: Product; c
         <Link to="/product/$slug" params={{ slug: product.slug }} aria-label={product.name} className="block size-full">
           {!loaded && <Skeleton className="absolute inset-0 rounded-none" />}
           <img
-            src={product.images[0]}
+            src={safeImageUrl(product.images?.[0], product.name, 896, 1152)}
             alt={product.name}
             width={896}
             height={1152}
@@ -36,7 +37,7 @@ export function ProductCard({ product, className, eager }: { product: Product; c
             )}
           />
           <img
-            src={product.images[1]}
+            src={safeImageUrl(product.images?.[1] || product.images?.[0], product.name, 896, 1152)}
             alt=""
             aria-hidden
             width={896}

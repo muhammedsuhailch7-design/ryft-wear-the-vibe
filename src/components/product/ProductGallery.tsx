@@ -1,11 +1,14 @@
 import { useState, type MouseEvent } from "react";
 import { ZoomIn } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { safeImageUrl } from "@/lib/placeholder";
 
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
+
+  const galleryImages = images && images.length > 0 ? images : [safeImageUrl(null, name)];
 
   const onMove = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -15,7 +18,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
   return (
     <div className="flex flex-col-reverse gap-3 md:flex-row">
       <div className="scrollbar-none flex gap-2 overflow-x-auto md:w-20 md:flex-col" role="tablist" aria-label="Product images">
-        {images.map((src, i) => (
+        {galleryImages.map((src, i) => (
           <button
             key={src + i}
             type="button"
@@ -28,7 +31,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
               i === active ? "ring-2 ring-secondary" : "opacity-70 hover:opacity-100",
             )}
           >
-            <img src={src} alt="" className="size-full object-cover" loading="lazy" />
+            <img src={safeImageUrl(src, `${name} ${i + 1}`, 200, 260)} alt="" className="size-full object-cover" loading="lazy" />
           </button>
         ))}
       </div>
@@ -40,7 +43,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
       >
         <img
           key={active}
-          src={images[active]}
+          src={safeImageUrl(galleryImages[active] || galleryImages[0], name, 896, 1152)}
           alt={name}
           width={896}
           height={1152}

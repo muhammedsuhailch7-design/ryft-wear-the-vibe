@@ -2,12 +2,31 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { toast } from "sonner";
 
-import { getProductById, PRODUCTS } from "@/data/products";
+import heroImg from "@/assets/hero.jpg";
+import promoCaps from "@/assets/promo-caps.jpg";
+import flatlay from "@/assets/flatlay.jpg";
+import friends from "@/assets/gallery-friends.jpg";
+import catBelts from "@/assets/cat-belts.jpg";
+import catCaps from "@/assets/cat-caps.jpg";
+import catWallets from "@/assets/cat-wallets.jpg";
+import catChains from "@/assets/cat-chains.jpg";
+
+import { CATEGORIES as DEFAULT_CATEGORIES, PRODUCTS as DEFAULT_PRODUCTS, type Product } from "@/data/products";
 import type { DeliveryMethod } from "@/lib/pricing";
 
 export type CartItem = { key: string; productId: string; color: string; size?: string; qty: number };
 
-export type User = { name: string; email: string; phone: string; avatar?: string };
+export type UserRole = "admin" | "customer";
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  avatar?: string;
+  role: UserRole;
+  createdAt: string;
+};
 
 export type Address = {
   id: string;
@@ -21,32 +40,123 @@ export type Address = {
   landmark?: string;
 };
 
-export const ORDER_STEPS = ["Placed", "Packed", "Shipped", "Out for delivery", "Delivered"] as const;
+export const ORDER_STEPS = ["Placed", "Packed", "Shipped", "Out for delivery", "Delivered", "Cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STEPS)[number];
 
 export type PaymentMethod = "upi" | "card" | "netbanking" | "cod";
 
-export type OrderItem = { productId: string; name: string; color: string; size?: string; qty: number; price: number };
+export type OrderItem = { productId: string; name: string; color: string; size?: string; qty: number; price: number; image?: string };
 
 export type Order = {
   id: string;
   createdAt: string;
   status: OrderStatus;
-  history: { status: OrderStatus; date: string }[];
+  history: { status: OrderStatus; date: string; note?: string }[];
   items: OrderItem[];
   subtotal: number;
   shipping: number;
   discount: number;
+  couponCode?: string;
   total: number;
   address: Omit<Address, "id" | "label">;
+  customerName: string;
+  customerPhone: string;
   email: string;
   deliveryMethod: DeliveryMethod;
   payment: PaymentMethod;
+  courierName?: string;
+  trackingId?: string;
   etaFrom: string;
   etaTo: string;
 };
 
-const p = (id: string) => getProductById(id)!;
+export type HeroSlide = {
+  id: string;
+  imageDesktop: string;
+  imageMobile?: string;
+  headline: string;
+  subtext: string;
+  primaryBtnText: string;
+  primaryBtnLink: string;
+  secondaryBtnText: string;
+  secondaryBtnLink: string;
+  active: boolean;
+};
+
+export type CategoryTile = {
+  id: string;
+  slug: string;
+  name: string;
+  image: string;
+  blurb: string;
+  visibleInMenu: boolean;
+  active: boolean;
+};
+
+export type HomepageSection = {
+  id: string;
+  name: string;
+  title: string;
+  subtitle?: string;
+  visible: boolean;
+  order: number;
+};
+
+export type PromoBannerConfig = {
+  image: string;
+  eyebrow: string;
+  title: string;
+  highlightText: string;
+  subtext: string;
+  buttonText: string;
+  buttonLink: string;
+  bgColor: string;
+  textColor: string;
+  active: boolean;
+};
+
+export type TrustItem = {
+  id: string;
+  icon: string;
+  title: string;
+  text: string;
+  active: boolean;
+};
+
+export type InstagramItem = {
+  id: string;
+  image: string;
+  link?: string;
+};
+
+export type Coupon = {
+  code: string;
+  label: string;
+  type: "percent" | "flat";
+  value: number;
+  minOrder: number;
+  expiry?: string;
+  active: boolean;
+};
+
+export type StoreSettings = {
+  storeName: string;
+  tagline: string;
+  freeShippingThreshold: number;
+  standardShippingFee: number;
+  expressShippingFee: number;
+  addressLines: string[];
+  phone: string;
+  whatsapp: string;
+  email: string;
+  instagram: string;
+  facebook: string;
+  youtube: string;
+  aboutText: string;
+  footerAbout: string;
+  copyrightText: string;
+};
+
 const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
 
 const DEMO_ADDRESS: Address = {
@@ -63,28 +173,129 @@ const DEMO_ADDRESS: Address = {
 
 const { id: _id, label: _label, ...DEMO_SHIP } = DEMO_ADDRESS;
 
-const MOCK_ORDERS: Order[] = [
+const DEFAULT_STORE_PRODUCTS: (Product & { stock: number; isPublished: boolean })[] = DEFAULT_PRODUCTS.map((p) => ({
+  ...p,
+  stock: 24,
+  isPublished: true,
+}));
+
+const DEFAULT_HERO_SLIDES: HeroSlide[] = [
+  {
+    id: "hero-1",
+    imageDesktop: heroImg,
+    imageMobile: heroImg,
+    headline: "Wear\nthe vibe",
+    subtext: "Belts, caps, wallets and chains built for the street — picked in Thalassery, shipped anywhere in India.",
+    primaryBtnText: "Shop New Arrivals",
+    primaryBtnLink: "/shop/new-arrivals",
+    secondaryBtnText: "Shop Belts",
+    secondaryBtnLink: "/shop/belts",
+    active: true,
+  },
+];
+
+const DEFAULT_CATEGORY_TILES: CategoryTile[] = [
+  { id: "cat-1", slug: "belts", name: "Belts", image: catBelts, blurb: "Leather, braided & canvas", visibleInMenu: true, active: true },
+  { id: "cat-2", slug: "caps", name: "Caps", image: catCaps, blurb: "Snapbacks, dad caps, truckers", visibleInMenu: true, active: true },
+  { id: "cat-3", slug: "wallets", name: "Wallets", image: catWallets, blurb: "Bifolds & card holders", visibleInMenu: true, active: true },
+  { id: "cat-4", slug: "chains", name: "Chains", image: catChains, blurb: "Cuban, rope & pendants", visibleInMenu: true, active: true },
+];
+
+const DEFAULT_SECTIONS: HomepageSection[] = [
+  { id: "hero", name: "Hero Banner", title: "Hero", visible: true, order: 1 },
+  { id: "marquee", name: "Marquee Ribbon", title: "Wear the vibe", visible: true, order: 2 },
+  { id: "categories", name: "Category Tiles", title: "Pick your piece", subtitle: "Shop by category", visible: true, order: 3 },
+  { id: "newArrivals", name: "New Arrivals", title: "New Arrivals", subtitle: "Just dropped", visible: true, order: 4 },
+  { id: "promoBanner", name: "Promo Split Banner", title: "Flat 20% off caps", subtitle: "Limited time · Caps week", visible: true, order: 5 },
+  { id: "bestSellers", name: "Best Sellers", title: "Best Sellers", subtitle: "Most loved", visible: true, order: 6 },
+  { id: "trustStrip", name: "Trust Strip", title: "Why shop with Ryft", subtitle: "Guaranteed quality & service", visible: true, order: 7 },
+  { id: "instagramGallery", name: "Instagram Gallery", title: "Seen on the street", subtitle: "@ryft.thalassery", visible: true, order: 8 },
+  { id: "newsletter", name: "Newsletter Signup", title: "Join the crew", subtitle: "First dibs on new drops & 10% off", visible: true, order: 9 },
+];
+
+const DEFAULT_PROMO_BANNER: PromoBannerConfig = {
+  image: promoCaps,
+  eyebrow: "Limited time · Caps week",
+  title: "Flat 20% off caps",
+  highlightText: "20%",
+  subtext: "Snapbacks, dad caps and truckers — prices already slashed, no code needed.",
+  buttonText: "Shop caps",
+  buttonLink: "/shop/caps",
+  bgColor: "#B3232F",
+  textColor: "#FFFFFF",
+  active: true,
+};
+
+const DEFAULT_TRUST_ITEMS: TrustItem[] = [
+  { id: "t1", icon: "Truck", title: "Free shipping", text: "On orders above ₹999", active: true },
+  { id: "t2", icon: "RotateCcw", title: "Easy returns", text: "7-day hassle-free returns", active: true },
+  { id: "t3", icon: "ShieldCheck", title: "Secure payment", text: "UPI, cards, net banking & COD", active: true },
+  { id: "t4", icon: "PackageSearch", title: "Order tracking", text: "Live updates till your door", active: true },
+];
+
+const DEFAULT_GALLERY: InstagramItem[] = [
+  { id: "g1", image: friends, link: "https://instagram.com" },
+  { id: "g2", image: catWallets, link: "https://instagram.com" },
+  { id: "g3", image: flatlay, link: "https://instagram.com" },
+  { id: "g4", image: catChains, link: "https://instagram.com" },
+  { id: "g5", image: promoCaps, link: "https://instagram.com" },
+  { id: "g6", image: catCaps, link: "https://instagram.com" },
+];
+
+const DEFAULT_COUPONS: Coupon[] = [
+  { code: "VIBE10", label: "10% off your order", type: "percent", value: 10, minOrder: 0, active: true },
+  { code: "RYFT100", label: "₹100 off on ₹799+", type: "flat", value: 100, minOrder: 799, active: true },
+  { code: "FLAT20", label: "20% off for new season", type: "percent", value: 20, minOrder: 1499, active: true },
+];
+
+const DEFAULT_SETTINGS: StoreSettings = {
+  storeName: "Ryft",
+  tagline: "Wear the Vibe",
+  freeShippingThreshold: 999,
+  standardShippingFee: 79,
+  expressShippingFee: 149,
+  addressLines: [
+    "Ryft Accessories, 12/340 Logan's Road",
+    "Near Old Bus Stand, Thalassery",
+    "Kannur, Kerala 670101",
+  ],
+  phone: "+91 98765 43210",
+  whatsapp: "https://wa.me/919876543210",
+  email: "hello@ryft.in",
+  instagram: "@ryft.thalassery",
+  facebook: "https://facebook.com/ryft.thalassery",
+  youtube: "https://youtube.com/@ryft-thalassery",
+  aboutText: "Ryft is Thalassery's independent streetwear accessories boutique, bringing high-quality belts, caps, wallets, and chains built to match the young Kerala vibe.",
+  footerAbout: "Ryft is Thalassery's home for streetwear accessories — belts, caps, wallets and chains picked to match your vibe, delivered anywhere in India.",
+  copyrightText: "© 2026 Ryft, Thalassery. All rights reserved.",
+};
+
+const INITIAL_ORDERS: Order[] = [
   {
     id: "RYFT-25102",
     createdAt: daysAgo(2),
     status: "Shipped",
     history: [
-      { status: "Placed", date: daysAgo(2) },
-      { status: "Packed", date: daysAgo(1.6) },
-      { status: "Shipped", date: daysAgo(1) },
+      { status: "Placed", date: daysAgo(2), note: "Order placed via UPI" },
+      { status: "Packed", date: daysAgo(1.6), note: "Packed at Thalassery warehouse" },
+      { status: "Shipped", date: daysAgo(1), note: "Handed over to Blue Dart Express" },
     ],
     items: [
-      { productId: "p10", name: p("p10").name, color: "Silver", size: '20"', qty: 1, price: p("p10").price },
-      { productId: "p04", name: p("p04").name, color: "Black", size: "Free Size", qty: 1, price: p("p04").price },
+      { productId: "p10", name: "Chunky Cuban Chain", color: "Silver", size: '20"', qty: 1, price: 999 },
+      { productId: "p04", name: "Ryft Classic Snapback", color: "Black", size: "Free Size", qty: 1, price: 799 },
     ],
-    subtotal: p("p10").price + p("p04").price,
+    subtotal: 1798,
     shipping: 0,
     discount: 0,
-    total: p("p10").price + p("p04").price,
+    total: 1798,
     address: DEMO_SHIP,
-    email: "you@example.com",
+    customerName: "Muhammed Suhail",
+    customerPhone: "9876543210",
+    email: "suhail@example.com",
     deliveryMethod: "standard",
     payment: "upi",
+    courierName: "Blue Dart Express",
+    trackingId: "BD872193450IN",
     etaFrom: daysAgo(-1),
     etaTo: daysAgo(-3),
   },
@@ -92,30 +303,62 @@ const MOCK_ORDERS: Order[] = [
     id: "RYFT-24817",
     createdAt: daysAgo(18),
     status: "Delivered",
-    history: ORDER_STEPS.map((s, i) => ({ status: s, date: daysAgo(18 - i * 1.2) })),
-    items: [{ productId: "p07", name: p("p07").name, color: "Black", qty: 1, price: p("p07").price }],
-    subtotal: p("p07").price,
-    shipping: 0,
+    history: [
+      { status: "Placed", date: daysAgo(18), note: "Order placed via COD" },
+      { status: "Packed", date: daysAgo(17), note: "Packed & verified" },
+      { status: "Shipped", date: daysAgo(16), note: "Shipped via Delhivery" },
+      { status: "Out for delivery", date: daysAgo(14), note: "Out for delivery in Thalassery" },
+      { status: "Delivered", date: daysAgo(13.5), note: "Delivered to customer" },
+    ],
+    items: [{ productId: "p07", name: "Minimalist Bifold Wallet", color: "Black", qty: 1, price: 899 }],
+    subtotal: 899,
+    shipping: 79,
     discount: 0,
-    total: p("p07").price,
+    total: 978,
     address: DEMO_SHIP,
-    email: "you@example.com",
-    deliveryMethod: "express",
+    customerName: "Arjun Ramesh",
+    customerPhone: "9447123987",
+    email: "arjun.r@example.com",
+    deliveryMethod: "standard",
     payment: "cod",
+    courierName: "Delhivery Surface",
+    trackingId: "DL9847123908IN",
     etaFrom: daysAgo(15),
     etaTo: daysAgo(13),
   },
 ];
+
+type ExtendedProduct = Product & { stock: number; isPublished: boolean };
 
 type ShopState = {
   hydrated: boolean;
   cart: CartItem[];
   favorites: string[];
   user: User | null;
+  userRoles: Record<string, UserRole>;
   addresses: Address[];
   orders: Order[];
   cartOpen: boolean;
   searchOpen: boolean;
+
+  // Admin configurable content
+  announcement: { enabled: boolean; text: string; link?: string };
+  heroSlides: HeroSlide[];
+  categoryTiles: CategoryTile[];
+  homepageSections: HomepageSection[];
+  promoBanner: PromoBannerConfig;
+  trustStrip: TrustItem[];
+  instagramGallery: InstagramItem[];
+  instagramHandle: string;
+  newArrivalsMode: "auto" | "manual";
+  newArrivalIds: string[];
+  bestSellersMode: "auto" | "manual";
+  bestSellerIds: string[];
+  products: ExtendedProduct[];
+  coupons: Coupon[];
+  storeSettings: StoreSettings;
+
+  // Actions - Storefront
   setCartOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
   addToCart: (productId: string, opts?: { color?: string; size?: string; qty?: number; silent?: boolean }) => void;
@@ -130,6 +373,35 @@ type ShopState = {
   saveAddress: (a: Omit<Address, "id"> & { id?: string }) => void;
   deleteAddress: (id: string) => void;
   placeOrder: (o: Omit<Order, "id" | "createdAt" | "status" | "history">) => Order;
+
+  // Actions - Admin
+  updateAnnouncement: (patch: { enabled?: boolean; text?: string; link?: string }) => void;
+  updateHeroSlides: (slides: HeroSlide[]) => void;
+  addHeroSlide: (slide: Omit<HeroSlide, "id">) => void;
+  deleteHeroSlide: (id: string) => void;
+  updateCategoryTiles: (tiles: CategoryTile[]) => void;
+  addCategoryTile: (tile: Omit<CategoryTile, "id">) => void;
+  deleteCategoryTile: (id: string) => void;
+  updateHomepageSections: (sections: HomepageSection[]) => void;
+  updatePromoBanner: (patch: Partial<PromoBannerConfig>) => void;
+  updateTrustStrip: (items: TrustItem[]) => void;
+  updateInstagramGallery: (items: InstagramItem[], handle?: string) => void;
+  setCurationMode: (type: "newArrivals" | "bestSellers", mode: "auto" | "manual", ids?: string[]) => void;
+  
+  // Product & Category Management
+  addProduct: (product: Omit<ExtendedProduct, "id"> & { id?: string }) => void;
+  updateProduct: (id: string, patch: Partial<ExtendedProduct>) => void;
+  deleteProduct: (id: string) => void;
+
+  // Order Management
+  updateOrderStatus: (orderId: string, status: OrderStatus, courier?: string, trackingId?: string, note?: string) => void;
+
+  // Coupons & Settings
+  addCoupon: (c: Coupon) => void;
+  updateCoupon: (code: string, patch: Partial<Coupon>) => void;
+  deleteCoupon: (code: string) => void;
+  updateStoreSettings: (patch: Partial<StoreSettings>) => void;
+  resetToDefaults: () => void;
 };
 
 export const useShop = create<ShopState>()(
@@ -139,14 +411,40 @@ export const useShop = create<ShopState>()(
       cart: [],
       favorites: [],
       user: null,
+      userRoles: {
+        "admin@ryft.in": "admin",
+        "suhail@example.com": "customer",
+      },
       addresses: [DEMO_ADDRESS],
-      orders: MOCK_ORDERS,
+      orders: INITIAL_ORDERS,
       cartOpen: false,
       searchOpen: false,
+
+      announcement: {
+        enabled: true,
+        text: "Free shipping across India on orders above ₹999 | Wear the Vibe",
+        link: "/shop",
+      },
+      heroSlides: DEFAULT_HERO_SLIDES,
+      categoryTiles: DEFAULT_CATEGORY_TILES,
+      homepageSections: DEFAULT_SECTIONS,
+      promoBanner: DEFAULT_PROMO_BANNER,
+      trustStrip: DEFAULT_TRUST_ITEMS,
+      instagramGallery: DEFAULT_GALLERY,
+      instagramHandle: "@ryft.thalassery",
+      newArrivalsMode: "auto",
+      newArrivalIds: [],
+      bestSellersMode: "auto",
+      bestSellerIds: [],
+      products: DEFAULT_STORE_PRODUCTS,
+      coupons: DEFAULT_COUPONS,
+      storeSettings: DEFAULT_SETTINGS,
+
       setCartOpen: (cartOpen) => set({ cartOpen }),
       setSearchOpen: (searchOpen) => set({ searchOpen }),
+
       addToCart: (productId, opts = {}) => {
-        const product = getProductById(productId);
+        const product = get().products.find((p) => p.id === productId) || DEFAULT_PRODUCTS.find((p) => p.id === productId);
         if (!product) return;
         const color = opts.color ?? product.colors[0].name;
         const size = opts.size ?? product.sizes?.[0];
@@ -159,16 +457,19 @@ export const useShop = create<ShopState>()(
         set({ cart: cart.map((c) => ({ ...c })), cartOpen: !opts.silent });
         toast.success("Added to cart", { description: `${product.name} · ${color}${size ? ` · ${size}` : ""}` });
       },
+
       updateQty: (key, qty) =>
         set({
           cart: get()
             .cart.map((c) => (c.key === key ? { ...c, qty: Math.max(1, Math.min(10, qty)) } : c)),
         }),
+
       removeFromCart: (key) => set({ cart: get().cart.filter((c) => c.key !== key) }),
       clearCart: () => set({ cart: [] }),
+
       toggleFavorite: (productId) => {
         const favs = get().favorites;
-        const product = getProductById(productId);
+        const product = get().products.find((p) => p.id === productId) || DEFAULT_PRODUCTS.find((p) => p.id === productId);
         if (favs.includes(productId)) {
           set({ favorites: favs.filter((f) => f !== productId) });
           toast("Removed from favorites", { description: product?.name });
@@ -177,22 +478,32 @@ export const useShop = create<ShopState>()(
           toast.success("Added to favorites", { description: product?.name });
         }
       },
+
       moveToCart: (productId) => {
         set({ favorites: get().favorites.filter((f) => f !== productId) });
         get().addToCart(productId);
       },
+
       login: (user) => {
-        set({ user });
-        toast.success(`Welcome, ${user.name.split(" ")[0]}!`);
+        const roles = get().userRoles;
+        const assignedRole = roles[user.email.toLowerCase()] ?? user.role ?? "customer";
+        const enrichedUser: User = { ...user, role: assignedRole };
+        set({ user: enrichedUser });
+        toast.success(`Welcome back, ${user.name.split(" ")[0]}!`, {
+          description: assignedRole === "admin" ? "Logged in with Admin privileges" : "Customer account",
+        });
       },
+
       logout: () => {
         set({ user: null });
-        toast("You've been logged out");
+        toast("You have been logged out");
       },
+
       updateUser: (patch) => {
         const u = get().user;
         if (u) set({ user: { ...u, ...patch } });
       },
+
       saveAddress: (a) => {
         const list = get().addresses;
         if (a.id && list.some((x) => x.id === a.id)) {
@@ -201,45 +512,187 @@ export const useShop = create<ShopState>()(
           set({ addresses: [...list, { ...a, id: `addr-${Date.now()}` } as Address] });
         }
       },
+
       deleteAddress: (id) => set({ addresses: get().addresses.filter((a) => a.id !== id) }),
+
       placeOrder: (o) => {
         const now = new Date().toISOString();
+        const randomNum = Math.floor(26000 + Math.random() * 9000);
         const order: Order = {
           ...o,
-          id: `RYFT-${Math.floor(26000 + Math.random() * 9000)}`,
+          id: `RYFT-${randomNum}`,
           createdAt: now,
           status: "Placed",
-          history: [{ status: "Placed", date: now }],
+          history: [{ status: "Placed", date: now, note: "Order placed successfully" }],
         };
         set({ orders: [order, ...get().orders], cart: [] });
         return order;
       },
+
+      // Admin actions
+      updateAnnouncement: (patch) =>
+        set((state) => ({ announcement: { ...state.announcement, ...patch } })),
+
+      updateHeroSlides: (heroSlides) => set({ heroSlides }),
+
+      addHeroSlide: (slide) =>
+        set((state) => ({
+          heroSlides: [...state.heroSlides, { ...slide, id: `hero-${Date.now()}` }],
+        })),
+
+      deleteHeroSlide: (id) =>
+        set((state) => ({ heroSlides: state.heroSlides.filter((s) => s.id !== id) })),
+
+      updateCategoryTiles: (categoryTiles) => set({ categoryTiles }),
+
+      addCategoryTile: (tile) =>
+        set((state) => ({
+          categoryTiles: [...state.categoryTiles, { ...tile, id: `cat-${Date.now()}` }],
+        })),
+
+      deleteCategoryTile: (id) =>
+        set((state) => ({ categoryTiles: state.categoryTiles.filter((c) => c.id !== id) })),
+
+      updateHomepageSections: (homepageSections) => set({ homepageSections }),
+
+      updatePromoBanner: (patch) =>
+        set((state) => ({ promoBanner: { ...state.promoBanner, ...patch } })),
+
+      updateTrustStrip: (trustStrip) => set({ trustStrip }),
+
+      updateInstagramGallery: (instagramGallery, handle) =>
+        set((state) => ({
+          instagramGallery,
+          instagramHandle: handle ?? state.instagramHandle,
+        })),
+
+      setCurationMode: (type, mode, ids) =>
+        set((state) => {
+          if (type === "newArrivals") {
+            return { newArrivalsMode: mode, newArrivalIds: ids ?? state.newArrivalIds };
+          }
+          return { bestSellersMode: mode, bestSellerIds: ids ?? state.bestSellerIds };
+        }),
+
+      addProduct: (p) =>
+        set((state) => ({
+          products: [
+            {
+              ...p,
+              id: p.id || `p${Date.now().toString().slice(-4)}`,
+              stock: p.stock ?? 20,
+              isPublished: p.isPublished ?? true,
+            },
+            ...state.products,
+          ],
+        })),
+
+      updateProduct: (id, patch) =>
+        set((state) => ({
+          products: state.products.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+        })),
+
+      deleteProduct: (id) =>
+        set((state) => ({ products: state.products.filter((p) => p.id !== id) })),
+
+      updateOrderStatus: (orderId, status, courier, trackingId, note) =>
+        set((state) => ({
+          orders: state.orders.map((o) => {
+            if (o.id !== orderId) return o;
+            const now = new Date().toISOString();
+            const updatedHistory = [...o.history, { status, date: now, note: note || `Status changed to ${status}` }];
+            return {
+              ...o,
+              status,
+              courierName: courier ?? o.courierName,
+              trackingId: trackingId ?? o.trackingId,
+              history: updatedHistory,
+            };
+          }),
+        })),
+
+      addCoupon: (coupon) =>
+        set((state) => ({ coupons: [coupon, ...state.coupons.filter((c) => c.code !== coupon.code)] })),
+
+      updateCoupon: (code, patch) =>
+        set((state) => ({
+          coupons: state.coupons.map((c) => (c.code === code ? { ...c, ...patch } : c)),
+        })),
+
+      deleteCoupon: (code) =>
+        set((state) => ({ coupons: state.coupons.filter((c) => c.code !== code) })),
+
+      updateStoreSettings: (patch) =>
+        set((state) => ({ storeSettings: { ...state.storeSettings, ...patch } })),
+
+      resetToDefaults: () =>
+        set({
+          announcement: {
+            enabled: true,
+            text: "Free shipping across India on orders above ₹999 | Wear the Vibe",
+            link: "/shop",
+          },
+          heroSlides: DEFAULT_HERO_SLIDES,
+          categoryTiles: DEFAULT_CATEGORY_TILES,
+          homepageSections: DEFAULT_SECTIONS,
+          promoBanner: DEFAULT_PROMO_BANNER,
+          trustStrip: DEFAULT_TRUST_ITEMS,
+          instagramGallery: DEFAULT_GALLERY,
+          instagramHandle: "@ryft.thalassery",
+          newArrivalsMode: "auto",
+          newArrivalIds: [],
+          bestSellersMode: "auto",
+          bestSellerIds: [],
+          products: DEFAULT_STORE_PRODUCTS,
+          coupons: DEFAULT_COUPONS,
+          storeSettings: DEFAULT_SETTINGS,
+          orders: INITIAL_ORDERS,
+        }),
     }),
     {
-      name: "ryft-store",
+      name: "ryft-store-v2",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (s) => ({
         cart: s.cart,
         favorites: s.favorites,
         user: s.user,
+        userRoles: s.userRoles,
         addresses: s.addresses,
         orders: s.orders,
+        announcement: s.announcement,
+        heroSlides: s.heroSlides,
+        categoryTiles: s.categoryTiles,
+        homepageSections: s.homepageSections,
+        promoBanner: s.promoBanner,
+        trustStrip: s.trustStrip,
+        instagramGallery: s.instagramGallery,
+        instagramHandle: s.instagramHandle,
+        newArrivalsMode: s.newArrivalsMode,
+        newArrivalIds: s.newArrivalIds,
+        bestSellersMode: s.bestSellersMode,
+        bestSellerIds: s.bestSellerIds,
+        products: s.products,
+        coupons: s.coupons,
+        storeSettings: s.storeSettings,
       }),
     },
   ),
 );
 
-export type CartLine = CartItem & { product: (typeof PRODUCTS)[number]; lineTotal: number };
+export type CartLine = CartItem & { product: Product; lineTotal: number };
 
-export function cartLines(cart: CartItem[]): CartLine[] {
+export function cartLines(cart: CartItem[], storeProducts?: Product[]): CartLine[] {
+  const currentProducts = storeProducts && storeProducts.length > 0 ? storeProducts : DEFAULT_PRODUCTS;
   return cart
     .map((c) => {
-      const product = getProductById(c.productId);
+      const product = currentProducts.find((p) => p.id === c.productId) || DEFAULT_PRODUCTS.find((p) => p.id === c.productId);
       return product ? { ...c, product, lineTotal: product.price * c.qty } : null;
     })
     .filter((x): x is CartLine => x !== null);
 }
 
-export const cartSubtotal = (cart: CartItem[]) => cartLines(cart).reduce((s, l) => s + l.lineTotal, 0);
+export const cartSubtotal = (cart: CartItem[], storeProducts?: Product[]) =>
+  cartLines(cart, storeProducts).reduce((s, l) => s + l.lineTotal, 0);
+
 export const cartCount = (cart: CartItem[]) => cart.reduce((s, c) => s + c.qty, 0);

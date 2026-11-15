@@ -10,7 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StoreRouteImport } from './routes/_store'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as StoreIndexRouteImport } from './routes/_store.index'
+import { Route as StoreAboutRouteImport } from './routes/_store.about'
+import { Route as StoreCartRouteImport } from './routes/_store.cart'
+import { Route as StoreFaqRouteImport } from './routes/_store.faq'
+import { Route as StoreFavoritesRouteImport } from './routes/_store.favorites'
+import { Route as StoreLoginRouteImport } from './routes/_store.login'
+import { Route as StoreProfileRouteImport } from './routes/_store.profile'
+import { Route as StoreShippingReturnsRouteImport } from './routes/_store.shipping-returns'
+import { Route as StoreSignupRouteImport } from './routes/_store.signup'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
+import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminHomepageRouteImport } from './routes/admin.homepage'
+import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as AdminProductsRouteImport } from './routes/admin.products'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as StoreOrderConfirmationOrderIdRouteImport } from './routes/_store.order-confirmation.$orderId'
 import { Route as StoreProductSlugRouteImport } from './routes/_store.product.$slug'
 import { Route as StoreShopIndexRouteImport } from './routes/_store.shop.index'
 import { Route as StoreShopCategoryRouteImport } from './routes/_store.shop.$category'
@@ -19,11 +38,107 @@ const StoreRoute = StoreRouteImport.update({
   id: '/_store',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoreIndexRoute = StoreIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => StoreRoute,
 } as any)
+const StoreAboutRoute = StoreAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreCartRoute = StoreCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreFaqRoute = StoreFaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreFavoritesRoute = StoreFavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreLoginRoute = StoreLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreProfileRoute = StoreProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreShippingReturnsRoute = StoreShippingReturnsRouteImport.update({
+  id: '/shipping-returns',
+  path: '/shipping-returns',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreSignupRoute = StoreSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => StoreRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCouponsRoute = AdminCouponsRouteImport.update({
+  id: '/coupons',
+  path: '/coupons',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCustomersRoute = AdminCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHomepageRoute = AdminHomepageRouteImport.update({
+  id: '/homepage',
+  path: '/homepage',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsRoute = AdminProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const StoreOrderConfirmationOrderIdRoute =
+  StoreOrderConfirmationOrderIdRouteImport.update({
+    id: '/order-confirmation/$orderId',
+    path: '/order-confirmation/$orderId',
+    getParentRoute: () => StoreRoute,
+  } as any)
 const StoreProductSlugRoute = StoreProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
@@ -42,12 +157,49 @@ const StoreShopCategoryRoute = StoreShopCategoryRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof StoreIndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/checkout': typeof CheckoutRoute
+  '/about': typeof StoreAboutRoute
+  '/cart': typeof StoreCartRoute
+  '/faq': typeof StoreFaqRoute
+  '/favorites': typeof StoreFavoritesRoute
+  '/login': typeof StoreLoginRoute
+  '/profile': typeof StoreProfileRoute
+  '/shipping-returns': typeof StoreShippingReturnsRoute
+  '/signup': typeof StoreSignupRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/coupons': typeof AdminCouponsRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/homepage': typeof AdminHomepageRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/': typeof AdminIndexRoute
+  '/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
   '/product/$slug': typeof StoreProductSlugRoute
   '/shop/$category': typeof StoreShopCategoryRoute
   '/shop/': typeof StoreShopIndexRoute
 }
 export interface FileRoutesByTo {
+  '/checkout': typeof CheckoutRoute
+  '/about': typeof StoreAboutRoute
+  '/cart': typeof StoreCartRoute
+  '/faq': typeof StoreFaqRoute
+  '/favorites': typeof StoreFavoritesRoute
+  '/login': typeof StoreLoginRoute
+  '/profile': typeof StoreProfileRoute
+  '/shipping-returns': typeof StoreShippingReturnsRoute
+  '/signup': typeof StoreSignupRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/coupons': typeof AdminCouponsRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/homepage': typeof AdminHomepageRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/': typeof StoreIndexRoute
+  '/admin': typeof AdminIndexRoute
+  '/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
   '/product/$slug': typeof StoreProductSlugRoute
   '/shop/$category': typeof StoreShopCategoryRoute
   '/shop': typeof StoreShopIndexRoute
@@ -55,20 +207,103 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_store': typeof StoreRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
+  '/checkout': typeof CheckoutRoute
+  '/_store/about': typeof StoreAboutRoute
+  '/_store/cart': typeof StoreCartRoute
+  '/_store/faq': typeof StoreFaqRoute
+  '/_store/favorites': typeof StoreFavoritesRoute
+  '/_store/login': typeof StoreLoginRoute
+  '/_store/profile': typeof StoreProfileRoute
+  '/_store/shipping-returns': typeof StoreShippingReturnsRoute
+  '/_store/signup': typeof StoreSignupRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/coupons': typeof AdminCouponsRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/homepage': typeof AdminHomepageRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/_store/': typeof StoreIndexRoute
+  '/admin/': typeof AdminIndexRoute
+  '/_store/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
   '/_store/product/$slug': typeof StoreProductSlugRoute
   '/_store/shop/$category': typeof StoreShopCategoryRoute
   '/_store/shop/': typeof StoreShopIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/product/$slug' | '/shop/$category' | '/shop/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/checkout'
+    | '/about'
+    | '/cart'
+    | '/faq'
+    | '/favorites'
+    | '/login'
+    | '/profile'
+    | '/shipping-returns'
+    | '/signup'
+    | '/admin/categories'
+    | '/admin/coupons'
+    | '/admin/customers'
+    | '/admin/homepage'
+    | '/admin/orders'
+    | '/admin/products'
+    | '/admin/settings'
+    | '/admin/'
+    | '/order-confirmation/$orderId'
+    | '/product/$slug'
+    | '/shop/$category'
+    | '/shop/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/product/$slug' | '/shop/$category' | '/shop'
+  to:
+    | '/checkout'
+    | '/about'
+    | '/cart'
+    | '/faq'
+    | '/favorites'
+    | '/login'
+    | '/profile'
+    | '/shipping-returns'
+    | '/signup'
+    | '/admin/categories'
+    | '/admin/coupons'
+    | '/admin/customers'
+    | '/admin/homepage'
+    | '/admin/orders'
+    | '/admin/products'
+    | '/admin/settings'
+    | '/'
+    | '/admin'
+    | '/order-confirmation/$orderId'
+    | '/product/$slug'
+    | '/shop/$category'
+    | '/shop'
   id:
     | '__root__'
     | '/_store'
+    | '/admin'
+    | '/checkout'
+    | '/_store/about'
+    | '/_store/cart'
+    | '/_store/faq'
+    | '/_store/favorites'
+    | '/_store/login'
+    | '/_store/profile'
+    | '/_store/shipping-returns'
+    | '/_store/signup'
+    | '/admin/categories'
+    | '/admin/coupons'
+    | '/admin/customers'
+    | '/admin/homepage'
+    | '/admin/orders'
+    | '/admin/products'
+    | '/admin/settings'
     | '/_store/'
+    | '/admin/'
+    | '/_store/order-confirmation/$orderId'
     | '/_store/product/$slug'
     | '/_store/shop/$category'
     | '/_store/shop/'
@@ -76,6 +311,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   StoreRoute: typeof StoreRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
+  CheckoutRoute: typeof CheckoutRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -87,11 +324,144 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_store/': {
       id: '/_store/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof StoreIndexRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/about': {
+      id: '/_store/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof StoreAboutRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/cart': {
+      id: '/_store/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof StoreCartRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/faq': {
+      id: '/_store/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof StoreFaqRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/favorites': {
+      id: '/_store/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof StoreFavoritesRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/login': {
+      id: '/_store/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof StoreLoginRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/profile': {
+      id: '/_store/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof StoreProfileRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/shipping-returns': {
+      id: '/_store/shipping-returns'
+      path: '/shipping-returns'
+      fullPath: '/shipping-returns'
+      preLoaderRoute: typeof StoreShippingReturnsRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/signup': {
+      id: '/_store/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof StoreSignupRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories': {
+      id: '/admin/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/coupons': {
+      id: '/admin/coupons'
+      path: '/coupons'
+      fullPath: '/admin/coupons'
+      preLoaderRoute: typeof AdminCouponsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/customers': {
+      id: '/admin/customers'
+      path: '/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/homepage': {
+      id: '/admin/homepage'
+      path: '/homepage'
+      fullPath: '/admin/homepage'
+      preLoaderRoute: typeof AdminHomepageRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products': {
+      id: '/admin/products'
+      path: '/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AdminProductsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_store/order-confirmation/$orderId': {
+      id: '/_store/order-confirmation/$orderId'
+      path: '/order-confirmation/$orderId'
+      fullPath: '/order-confirmation/$orderId'
+      preLoaderRoute: typeof StoreOrderConfirmationOrderIdRouteImport
       parentRoute: typeof StoreRoute
     }
     '/_store/product/$slug': {
@@ -119,14 +489,32 @@ declare module '@tanstack/react-router' {
 }
 
 interface StoreRouteChildren {
+  StoreAboutRoute: typeof StoreAboutRoute
+  StoreCartRoute: typeof StoreCartRoute
+  StoreFaqRoute: typeof StoreFaqRoute
+  StoreFavoritesRoute: typeof StoreFavoritesRoute
+  StoreLoginRoute: typeof StoreLoginRoute
+  StoreProfileRoute: typeof StoreProfileRoute
+  StoreShippingReturnsRoute: typeof StoreShippingReturnsRoute
+  StoreSignupRoute: typeof StoreSignupRoute
   StoreIndexRoute: typeof StoreIndexRoute
+  StoreOrderConfirmationOrderIdRoute: typeof StoreOrderConfirmationOrderIdRoute
   StoreProductSlugRoute: typeof StoreProductSlugRoute
   StoreShopCategoryRoute: typeof StoreShopCategoryRoute
   StoreShopIndexRoute: typeof StoreShopIndexRoute
 }
 
 const StoreRouteChildren: StoreRouteChildren = {
+  StoreAboutRoute: StoreAboutRoute,
+  StoreCartRoute: StoreCartRoute,
+  StoreFaqRoute: StoreFaqRoute,
+  StoreFavoritesRoute: StoreFavoritesRoute,
+  StoreLoginRoute: StoreLoginRoute,
+  StoreProfileRoute: StoreProfileRoute,
+  StoreShippingReturnsRoute: StoreShippingReturnsRoute,
+  StoreSignupRoute: StoreSignupRoute,
   StoreIndexRoute: StoreIndexRoute,
+  StoreOrderConfirmationOrderIdRoute: StoreOrderConfirmationOrderIdRoute,
   StoreProductSlugRoute: StoreProductSlugRoute,
   StoreShopCategoryRoute: StoreShopCategoryRoute,
   StoreShopIndexRoute: StoreShopIndexRoute,
@@ -134,8 +522,34 @@ const StoreRouteChildren: StoreRouteChildren = {
 
 const StoreRouteWithChildren = StoreRoute._addFileChildren(StoreRouteChildren)
 
+interface AdminRouteChildren {
+  AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminCouponsRoute: typeof AdminCouponsRoute
+  AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminHomepageRoute: typeof AdminHomepageRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminProductsRoute: typeof AdminProductsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminCouponsRoute: AdminCouponsRoute,
+  AdminCustomersRoute: AdminCustomersRoute,
+  AdminHomepageRoute: AdminHomepageRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
+  AdminProductsRoute: AdminProductsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   StoreRoute: StoreRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
+  CheckoutRoute: CheckoutRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

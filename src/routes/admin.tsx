@@ -1,0 +1,210 @@
+import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
+import {
+  ExternalLink,
+  FolderTree,
+  Home,
+  LayoutDashboard,
+  Layers,
+  LogOut,
+  Menu,
+  Package,
+  Settings,
+  ShieldAlert,
+  ShoppingBag,
+  Tag,
+  Users,
+  X,
+} from "lucide-react";
+import { useState } from "react";
+
+import logo from "@/assets/ryft-logo.png.asset.json";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useShop, type User } from "@/store/shop";
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({
+    meta: [
+      { title: "Ryft Admin Dashboard — Store Management" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: AdminLayout,
+});
+
+const NAV_ITEMS = [
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { to: "/admin/homepage", label: "Homepage Manager", icon: Layers },
+  { to: "/admin/products", label: "Products", icon: Package },
+  { to: "/admin/categories", label: "Categories", icon: FolderTree },
+  { to: "/admin/orders", label: "Orders", icon: ShoppingBag },
+  { to: "/admin/customers", label: "Customers", icon: Users },
+  { to: "/admin/coupons", label: "Coupons", icon: Tag },
+  { to: "/admin/settings", label: "Store Settings", icon: Settings },
+];
+
+function AdminLayout() {
+  const user = useShop((s) => s.user);
+  const login = useShop((s) => s.login);
+  const logout = useShop((s) => s.logout);
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  // If user is not admin, show access gate
+  const isAdmin = user?.role === "admin";
+
+  const handleAdminQuickLogin = () => {
+    const adminUser: User = {
+      id: "u-admin",
+      name: "Ryft Store Owner",
+      email: "admin@ryft.in",
+      phone: "+91 98765 43210",
+      role: "admin",
+      createdAt: "2026-01-01",
+    };
+    login(adminUser);
+  };
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-secondary flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-card rounded-sm p-6 sm:p-8 text-center shadow-2xl border">
+          <div className="mx-auto grid size-16 place-items-center rounded-full bg-secondary text-highlight mb-4">
+            <ShieldAlert className="size-8 text-highlight" />
+          </div>
+          <h1 className="font-display-italic text-3xl text-secondary">
+            Store Admin Access
+          </h1>
+          <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+            This panel controls the Ryft storefront (homepage banner, products, categories, orders, and courier settings). Only authorized administrators can access this area.
+          </p>
+
+          <div className="mt-6 space-y-3">
+            <Button
+              onClick={handleAdminQuickLogin}
+              size="lg"
+              className="w-full bg-primary hover:bg-primary-hover font-bold text-xs uppercase tracking-wider"
+            >
+              Log in as Store Owner (Admin)
+            </Button>
+            <Button asChild variant="outline" size="sm" className="w-full">
+              <Link to="/">← Return to Storefront</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const renderNavLinks = (onItemClick?: () => void) => (
+    <nav className="space-y-1 px-3 py-4 flex-1">
+      {NAV_ITEMS.map((item) => {
+        const isActive = item.exact ? pathname === item.to : pathname.startsWith(item.to);
+        return (
+          <Link
+            key={item.to}
+            to={item.to as any}
+            onClick={onItemClick}
+            className={`flex items-center gap-3 rounded-sm px-3 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              isActive
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-secondary-foreground/75 hover:bg-white/10 hover:text-highlight"
+            }`}
+          >
+            <item.icon className="size-4 shrink-0" />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <div className="min-h-screen bg-surface flex flex-col md:flex-row">
+      {/* Desktop Left Sidebar in Navy */}
+      <aside className="hidden md:flex w-64 flex-col bg-secondary text-secondary-foreground shrink-0 border-r border-secondary/20">
+        {/* Brand header */}
+        <div className="h-16 flex items-center justify-between px-5 border-b border-white/10">
+          <Link to="/admin" className="flex items-center gap-2">
+            <img src={logo.url} alt="Ryft" className="h-8 w-auto" />
+            <span className="font-display-italic text-lg tracking-wider text-highlight">
+              ADMIN
+            </span>
+          </Link>
+        </div>
+
+        {/* Navigation list */}
+        {renderNavLinks()}
+
+        {/* Sidebar Footer */}
+        <div className="p-4 border-t border-white/10 space-y-3 text-xs">
+          <div className="flex items-center justify-between text-secondary-foreground/80">
+            <div className="truncate">
+              <p className="font-bold text-highlight">{user.name}</p>
+              <p className="text-[11px] text-white/60 truncate">{user.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate({ to: "/" });
+              }}
+              className="text-white/60 hover:text-highlight p-1"
+              title="Log out"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
+
+          <Button asChild variant="outline" size="sm" className="w-full text-xs border-white/20 text-white hover:bg-white/10">
+            <Link to="/" target="_blank">
+              <ExternalLink className="size-3.5" /> View Storefront
+            </Link>
+          </Button>
+        </div>
+      </aside>
+
+      {/* Mobile Header */}
+      <div className="md:hidden flex h-14 items-center justify-between px-4 bg-secondary text-secondary-foreground border-b border-white/10 sticky top-0 z-40">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen(true)}
+            className="p-1.5 text-white hover:text-highlight"
+            aria-label="Open menu"
+          >
+            <Menu className="size-5" />
+          </button>
+          <img src={logo.url} alt="Ryft" className="h-7 w-auto" />
+          <span className="font-display-italic text-sm text-highlight">ADMIN</span>
+        </div>
+
+        <Link to="/" target="_blank" className="text-xs text-white/80 hover:text-highlight flex items-center gap-1">
+          Store <ExternalLink className="size-3" />
+        </Link>
+      </div>
+
+      {/* Mobile Drawer */}
+      <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+        <SheetContent side="left" className="w-64 bg-secondary text-secondary-foreground p-0 flex flex-col">
+          <SheetTitle className="sr-only">Admin Navigation</SheetTitle>
+          <div className="h-14 flex items-center px-4 border-b border-white/10">
+            <img src={logo.url} alt="Ryft" className="h-7 w-auto" />
+            <span className="ml-2 font-display-italic text-sm text-highlight">ADMIN PANEL</span>
+          </div>
+          {renderNavLinks(() => setMobileDrawerOpen(false))}
+          <div className="p-4 border-t border-white/10 text-xs text-white/70">
+            <p className="font-bold text-highlight">{user.name}</p>
+            <p className="text-[11px] text-white/60">{user.email}</p>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Main Content Area */}
+      <main className="flex-1 min-w-0 overflow-y-auto">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

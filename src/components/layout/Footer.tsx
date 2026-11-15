@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Facebook, Instagram, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
 
 import logo from "@/assets/ryft-logo.png.asset.json";
-import { NAV_LINKS, STORE } from "./nav";
+import { useShop } from "@/store/shop";
+import { NAV_LINKS } from "./nav";
 import { NewsletterForm } from "./Newsletter";
 
 const PAYMENTS = ["UPI", "VISA", "Mastercard", "RuPay", "Net Banking", "COD"];
@@ -14,20 +15,25 @@ function ColTitle({ children }: { children: string }) {
 const linkCls = "text-sm text-secondary-foreground/80 transition-colors hover:text-highlight";
 
 export function Footer() {
+  const settings = useShop((s) => s.storeSettings);
+  const categories = useShop((s) => s.categoryTiles.filter((c) => c.visibleInMenu && c.active));
+
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container-page grid gap-10 py-12 md:grid-cols-2 md:py-16 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div>
-          <img src={logo.url} alt="Ryft — Wear the Vibe" className="h-14 w-auto" loading="lazy" />
+          <Link to="/" className="inline-block">
+            <img src={logo.url} alt="Ryft — Wear the Vibe" className="h-14 w-auto" loading="lazy" />
+          </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-secondary-foreground/80">
-            Ryft is Thalassery's home for streetwear accessories — belts, caps, wallets and chains picked to match your vibe, delivered anywhere in India.
+            {settings.footerAbout}
           </p>
           <div className="mt-5 flex gap-2">
             {[
-              { icon: Instagram, label: "Instagram", href: "https://instagram.com" },
-              { icon: Facebook, label: "Facebook", href: "https://facebook.com" },
-              { icon: Youtube, label: "YouTube", href: "https://youtube.com" },
-              { icon: MessageCircle, label: "WhatsApp", href: STORE.whatsapp },
+              { icon: Instagram, label: "Instagram", href: settings.instagram.startsWith("http") ? settings.instagram : `https://instagram.com/${settings.instagram.replace("@", "")}` },
+              { icon: Facebook, label: "Facebook", href: settings.facebook },
+              { icon: Youtube, label: "YouTube", href: settings.youtube },
+              { icon: MessageCircle, label: "WhatsApp", href: settings.whatsapp },
             ].map((s) => (
               <a
                 key={s.label}
@@ -46,13 +52,28 @@ export function Footer() {
         <div>
           <ColTitle>Shop</ColTitle>
           <ul className="space-y-2.5">
-            {NAV_LINKS.map((l) => (
-              <li key={l.collection}>
-                <Link to="/shop/$category" params={{ category: l.collection }} className={linkCls}>
-                  {l.label}
+            <li>
+              <Link to="/shop" className={linkCls}>
+                All Accessories
+              </Link>
+            </li>
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link to="/shop/$category" params={{ category: c.slug }} className={linkCls}>
+                  {c.name}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link to="/shop/$category" params={{ category: "new-arrivals" }} className={linkCls}>
+                New Arrivals
+              </Link>
+            </li>
+            <li>
+              <Link to="/shop/$category" params={{ category: "sale" }} className="text-highlight font-medium hover:underline">
+                Sale
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -62,8 +83,9 @@ export function Footer() {
             <li><Link to="/about" className={linkCls}>About Ryft</Link></li>
             <li><Link to="/shipping-returns" className={linkCls}>Shipping & returns</Link></li>
             <li><Link to="/faq" className={linkCls}>FAQ</Link></li>
-            <li><Link to="/profile" search={{ tab: "orders" }} className={linkCls}>Track your order</Link></li>
-            <li><a href={STORE.whatsapp} target="_blank" rel="noreferrer" className={linkCls}>Chat on WhatsApp</a></li>
+            <li><Link to="/profile" className={linkCls}>Track your order</Link></li>
+            <li><a href={settings.whatsapp} target="_blank" rel="noreferrer" className={linkCls}>Chat on WhatsApp</a></li>
+            <li><Link to="/admin" className="text-xs text-secondary-foreground/50 hover:text-highlight">Store Admin Panel</Link></li>
           </ul>
         </div>
 
@@ -71,10 +93,14 @@ export function Footer() {
           <ColTitle>Visit the store</ColTitle>
           <address className="flex gap-3 text-sm not-italic leading-relaxed text-secondary-foreground/80">
             <MapPin className="mt-0.5 size-4 shrink-0 text-highlight" />
-            <span>{STORE.address.map((l) => <span key={l} className="block">{l}</span>)}</span>
+            <span>
+              {settings.addressLines.map((l) => (
+                <span key={l} className="block">{l}</span>
+              ))}
+            </span>
           </address>
-          <a href={`tel:${STORE.phone.replace(/\s/g, "")}`} className={`mt-3 flex items-center gap-3 ${linkCls}`}>
-            <Phone className="size-4 text-highlight" /> {STORE.phone}
+          <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className={`mt-3 flex items-center gap-3 ${linkCls}`}>
+            <Phone className="size-4 text-highlight" /> {settings.phone}
           </a>
           <div className="mt-6">
             <ColTitle>Get the drop first</ColTitle>
@@ -85,7 +111,7 @@ export function Footer() {
 
       <div className="border-t border-secondary-foreground/15">
         <div className="container-page flex flex-col items-center justify-between gap-4 py-6 md:flex-row">
-          <p className="text-xs text-secondary-foreground/60">© 2026 Ryft, Thalassery. All rights reserved.</p>
+          <p className="text-xs text-secondary-foreground/60">{settings.copyrightText}</p>
           <ul className="flex flex-wrap justify-center gap-2" aria-label="Accepted payment methods">
             {PAYMENTS.map((p) => (
               <li key={p} className="rounded-sm bg-secondary-foreground px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-secondary">

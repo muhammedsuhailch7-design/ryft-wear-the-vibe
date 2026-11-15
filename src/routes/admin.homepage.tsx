@@ -1,0 +1,985 @@
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Eye,
+  Layers,
+  Plus,
+  RefreshCw,
+  Save,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { ImageUploader } from "@/components/admin/ImageUploader";
+import {
+  useShop,
+  type CategoryTile,
+  type HeroSlide,
+  type HomepageSection,
+  type TrustItem,
+} from "@/store/shop";
+
+export const Route = createFileRoute("/admin/homepage")({
+  head: () => ({
+    meta: [{ title: "Homepage Manager — RYFT Admin" }],
+  }),
+  component: AdminHomepageManager,
+});
+
+function AdminHomepageManager() {
+  const shop = useShop();
+
+  // Announcement state
+  const [announcementEnabled, setAnnouncementEnabled] = useState(shop.announcement.enabled);
+  const [announcementText, setAnnouncementText] = useState(shop.announcement.text);
+  const [announcementLink, setAnnouncementLink] = useState(shop.announcement.link || "/shop");
+
+  // Hero Slides
+  const [slides, setSlides] = useState<HeroSlide[]>(shop.heroSlides);
+  const [editingSlide, setEditingSlide] = useState<HeroSlide | null>(null);
+  const [isSlideModalOpen, setIsSlideModalOpen] = useState(false);
+
+  // Category Tiles
+  const [categoryTiles, setCategoryTiles] = useState<CategoryTile[]>(shop.categoryTiles);
+  const [editingCat, setEditingCat] = useState<CategoryTile | null>(null);
+  const [isCatModalOpen, setIsCatModalOpen] = useState(false);
+
+  // Sections
+  const [sections, setSections] = useState<HomepageSection[]>(shop.homepageSections);
+
+  // Curation
+  const [newArrivalsMode, setNewArrivalsMode] = useState(shop.newArrivalsMode);
+  const [newArrivalIds, setNewArrivalIds] = useState<string[]>(shop.newArrivalIds);
+  const [bestSellersMode, setBestSellersMode] = useState(shop.bestSellersMode);
+  const [bestSellerIds, setBestSellerIds] = useState<string[]>(shop.bestSellerIds);
+
+  // Promo Banner
+  const [promoBanner, setPromoBanner] = useState(shop.promoBanner);
+
+  // Trust Strip
+  const [trustItems, setTrustItems] = useState<TrustItem[]>(shop.trustStrip);
+
+  // Instagram Gallery
+  const [gallery, setGallery] = useState(shop.instagramGallery);
+  const [instaHandle, setInstaHandle] = useState(shop.instagramHandle);
+
+  // Preview Modal
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  // Save All Changes
+  const handleSaveAndPublish = () => {
+    shop.updateAnnouncement({
+      enabled: announcementEnabled,
+      text: announcementText,
+      link: announcementLink,
+    });
+    shop.updateHeroSlides(slides);
+    shop.updateCategoryTiles(categoryTiles);
+    shop.updateHomepageSections(sections);
+    shop.setCurationMode("newArrivals", newArrivalsMode, newArrivalIds);
+    shop.setCurationMode("bestSellers", bestSellersMode, bestSellerIds);
+    shop.updatePromoBanner(promoBanner);
+    shop.updateTrustStrip(trustItems);
+    shop.updateInstagramGallery(gallery, instaHandle);
+
+    toast.success("Homepage published successfully!", {
+      description: "All changes are now live on the customer storefront.",
+    });
+  };
+
+  // Hero slide helpers
+  const handleOpenAddSlide = () => {
+    setEditingSlide({
+      id: `hero-${Date.now()}`,
+      imageDesktop: "",
+      imageMobile: "",
+      headline: "Wear\nthe vibe",
+      subtext: "Streetwear accessories picked in Thalassery, delivered across India.",
+      primaryBtnText: "Shop New Arrivals",
+      primaryBtnLink: "/shop/new-arrivals",
+      secondaryBtnText: "Shop Belts",
+      secondaryBtnLink: "/shop/belts",
+      active: true,
+    });
+    setIsSlideModalOpen(true);
+  };
+
+  const handleSaveSlide = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSlide) return;
+
+    if (slides.some((s) => s.id === editingSlide.id)) {
+      setSlides(slides.map((s) => (s.id === editingSlide.id ? editingSlide : s)));
+    } else {
+      setSlides([...slides, editingSlide]);
+    }
+    setIsSlideModalOpen(false);
+    toast.success("Hero slide saved");
+  };
+
+  const moveSlide = (index: number, direction: "up" | "down") => {
+    const target = direction === "up" ? index - 1 : index + 1;
+    if (target < 0 || target >= slides.length) return;
+    const copy = [...slides];
+    const [removed] = copy.splice(index, 1);
+    copy.splice(target, 0, removed);
+    setSlides(copy);
+  };
+
+  // Category tile helpers
+  const handleOpenAddCat = () => {
+    setEditingCat({
+      id: `cat-${Date.now()}`,
+      slug: "new-category",
+      name: "New Category",
+      image: "",
+      blurb: "Hand-picked streetwear pieces",
+      visibleInMenu: true,
+      active: true,
+    });
+    setIsCatModalOpen(true);
+  };
+
+  const handleSaveCat = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCat) return;
+
+    if (categoryTiles.some((c) => c.id === editingCat.id)) {
+      setCategoryTiles(categoryTiles.map((c) => (c.id === editingCat.id ? editingCat : c)));
+    } else {
+      setCategoryTiles([...categoryTiles, editingCat]);
+    }
+    setIsCatModalOpen(false);
+    toast.success("Category tile saved");
+  };
+
+  const moveCat = (index: number, direction: "up" | "down") => {
+    const target = direction === "up" ? index - 1 : index + 1;
+    if (target < 0 || target >= categoryTiles.length) return;
+    const copy = [...categoryTiles];
+    const [removed] = copy.splice(index, 1);
+    copy.splice(target, 0, removed);
+    setCategoryTiles(copy);
+  };
+
+  // Section ordering helpers
+  const moveSection = (index: number, direction: "up" | "down") => {
+    const sorted = [...sections].sort((a, b) => a.order - b.order);
+    const target = direction === "up" ? index - 1 : index + 1;
+    if (target < 0 || target >= sorted.length) return;
+
+    const currentOrder = sorted[index].order;
+    const targetOrder = sorted[target].order;
+
+    sorted[index].order = targetOrder;
+    sorted[target].order = currentOrder;
+
+    setSections([...sorted]);
+  };
+
+  return (
+    <div className="p-5 md:p-8 space-y-6">
+      {/* Top action bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
+        <div>
+          <h1 className="font-display-italic text-3xl md:text-5xl text-secondary">
+            Homepage Manager
+          </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Full control over every section, banner, carousel, and text on the storefront landing page.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setPreviewOpen(true)}
+            className="text-xs gap-1.5"
+          >
+            <Eye className="size-3.5" /> Live Preview
+          </Button>
+
+          <Button
+            type="button"
+            onClick={handleSaveAndPublish}
+            size="sm"
+            className="bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs uppercase tracking-wider gap-1.5 shadow-sm"
+          >
+            <Save className="size-3.5" /> Save & Publish
+          </Button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="announcement" className="w-full">
+        <TabsList className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 mb-6 h-auto p-1 gap-1">
+          <TabsTrigger value="announcement" className="text-xs py-2">Announcement</TabsTrigger>
+          <TabsTrigger value="hero" className="text-xs py-2">Hero Banners</TabsTrigger>
+          <TabsTrigger value="categories" className="text-xs py-2">Category Tiles</TabsTrigger>
+          <TabsTrigger value="sections" className="text-xs py-2">Section Manager</TabsTrigger>
+          <TabsTrigger value="curation" className="text-xs py-2">Curation</TabsTrigger>
+          <TabsTrigger value="promo" className="text-xs py-2">Promo Banner</TabsTrigger>
+          <TabsTrigger value="extras" className="text-xs py-2">Trust & Instagram</TabsTrigger>
+        </TabsList>
+
+        {/* 1. Announcement Bar */}
+        <TabsContent value="announcement">
+          <div className="max-w-xl rounded-sm border bg-card p-6 shadow-sm space-y-5">
+            <div className="flex items-center justify-between border-b pb-4">
+              <div>
+                <h2 className="font-display-italic text-2xl text-secondary">Announcement Bar</h2>
+                <p className="text-xs text-muted-foreground">Top-most thin navy banner with yellow text.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="ann-toggle" className="text-xs font-semibold">Enabled</Label>
+                <Switch
+                  id="ann-toggle"
+                  checked={announcementEnabled}
+                  onCheckedChange={setAnnouncementEnabled}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="ann-text" className="text-xs font-semibold">Announcement Text</Label>
+                <Input
+                  id="ann-text"
+                  value={announcementText}
+                  onChange={(e) => setAnnouncementText(e.target.value)}
+                  placeholder="Free shipping across India on orders above ₹999 | Wear the Vibe"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="ann-link" className="text-xs font-semibold">Click Destination Link</Label>
+                <Input
+                  id="ann-link"
+                  value={announcementLink}
+                  onChange={(e) => setAnnouncementLink(e.target.value)}
+                  placeholder="/shop or /shop/caps"
+                  className="mt-1"
+                />
+              </div>
+
+              {/* Preview Bar */}
+              <div className="pt-2">
+                <p className="eyebrow text-xs mb-1.5">Live Preview:</p>
+                {announcementEnabled ? (
+                  <div className="bg-secondary text-highlight p-2 text-center text-xs font-semibold uppercase tracking-wider rounded">
+                    {announcementText}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic">(Announcement bar is currently disabled)</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* 2. Hero Banners */}
+        <TabsContent value="hero" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="font-display-italic text-2xl text-secondary">Hero Slides</h2>
+              <p className="text-xs text-muted-foreground">Manage multi-slide fullscreen banners on the landing page.</p>
+            </div>
+            <Button size="sm" onClick={handleOpenAddSlide}>
+              <Plus className="size-3.5" /> Add Slide
+            </Button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {slides.map((s, idx) => (
+              <div key={s.id} className="rounded-sm border bg-card p-4 shadow-sm space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-xs uppercase text-secondary">Slide {idx + 1}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveSlide(idx, "up")}
+                      disabled={idx === 0}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                      title="Move up"
+                    >
+                      <ArrowUp className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveSlide(idx, "down")}
+                      disabled={idx === slides.length - 1}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                      title="Move down"
+                    >
+                      <ArrowDown className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSlides(slides.filter((x) => x.id !== s.id))}
+                      className="p-1 text-muted-foreground hover:text-destructive"
+                      title="Delete slide"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="aspect-[21/9] rounded overflow-hidden bg-surface border">
+                  <img src={s.imageDesktop} alt={s.headline} className="size-full object-cover" />
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-sm text-foreground truncate">{s.headline.replace("\n", " ")}</h3>
+                  <p className="text-xs text-muted-foreground line-clamp-1">{s.subtext}</p>
+                </div>
+
+                <div className="flex items-center justify-between border-t pt-2">
+                  <span className={`text-[11px] font-bold uppercase ${s.active ? "text-emerald-600" : "text-muted-foreground"}`}>
+                    {s.active ? "Active" : "Inactive"}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setEditingSlide(s);
+                      setIsSlideModalOpen(true);
+                    }}
+                    className="text-xs h-7"
+                  >
+                    Edit Slide
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* 3. Category Tiles */}
+        <TabsContent value="categories" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="font-display-italic text-2xl text-secondary">Category Tiles</h2>
+              <p className="text-xs text-muted-foreground">The 4 main category cards (Belts, Caps, Wallets, Chains).</p>
+            </div>
+            <Button size="sm" onClick={handleOpenAddCat}>
+              <Plus className="size-3.5" /> Add Category Tile
+            </Button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categoryTiles.map((c, idx) => (
+              <div key={c.id} className="rounded-sm border bg-card p-4 shadow-sm space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-xs uppercase text-secondary">{c.name}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveCat(idx, "up")}
+                      disabled={idx === 0}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                    >
+                      <ArrowUp className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveCat(idx, "down")}
+                      disabled={idx === categoryTiles.length - 1}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                    >
+                      <ArrowDown className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCategoryTiles(categoryTiles.filter((x) => x.id !== c.id))}
+                      className="p-1 text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="aspect-[3/4] rounded overflow-hidden bg-surface border">
+                  <img src={c.image} alt={c.name} className="size-full object-cover" />
+                </div>
+
+                <p className="text-xs text-muted-foreground truncate">{c.blurb}</p>
+
+                <div className="flex justify-end pt-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setEditingCat(c);
+                      setIsCatModalOpen(true);
+                    }}
+                    className="w-full text-xs h-7"
+                  >
+                    Edit Category
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* 4. Section Manager */}
+        <TabsContent value="sections">
+          <div className="max-w-3xl rounded-sm border bg-card p-6 shadow-sm space-y-4">
+            <div>
+              <h2 className="font-display-italic text-2xl text-secondary">Homepage Section Manager</h2>
+              <p className="text-xs text-muted-foreground">
+                Edit titles, show or hide sections, and reorder their sequence on the landing page.
+              </p>
+            </div>
+
+            <div className="divide-y border rounded">
+              {[...sections]
+                .sort((a, b) => a.order - b.order)
+                .map((sec, idx) => (
+                  <div key={sec.id} className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-surface/50">
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-6 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">
+                        {idx + 1}
+                      </span>
+                      <div>
+                        <Input
+                          value={sec.title}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setSections(sections.map((s) => (s.id === sec.id ? { ...s, title: val } : s)));
+                          }}
+                          className="h-8 font-semibold text-xs w-48 sm:w-60"
+                        />
+                        <p className="text-[11px] text-muted-foreground mt-0.5">{sec.name}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <Label htmlFor={`sec-vis-${sec.id}`} className="text-xs text-muted-foreground">
+                          {sec.visible ? "Visible" : "Hidden"}
+                        </Label>
+                        <Switch
+                          id={`sec-vis-${sec.id}`}
+                          checked={sec.visible}
+                          onCheckedChange={(checked) =>
+                            setSections(sections.map((s) => (s.id === sec.id ? { ...s, visible: checked } : s)))
+                          }
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => moveSection(idx, "up")}
+                          disabled={idx === 0}
+                          className="p-1 rounded hover:bg-accent disabled:opacity-30"
+                          title="Move up"
+                        >
+                          <ArrowUp className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveSection(idx, "down")}
+                          disabled={idx === sections.length - 1}
+                          className="p-1 rounded hover:bg-accent disabled:opacity-30"
+                          title="Move down"
+                        >
+                          <ArrowDown className="size-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* 5. Curation */}
+        <TabsContent value="curation">
+          <div className="grid gap-6 sm:grid-cols-2">
+            {/* New Arrivals Curation */}
+            <div className="rounded-sm border bg-card p-5 shadow-sm space-y-4">
+              <h2 className="font-display-italic text-2xl text-secondary">New Arrivals Selection</h2>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={newArrivalsMode === "auto" ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => setNewArrivalsMode("auto")}
+                  className="text-xs"
+                >
+                  Automatic (Latest / New Tag)
+                </Button>
+                <Button
+                  type="button"
+                  variant={newArrivalsMode === "manual" ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => setNewArrivalsMode("manual")}
+                  className="text-xs"
+                >
+                  Manual Pick
+                </Button>
+              </div>
+
+              {newArrivalsMode === "manual" && (
+                <div className="max-h-60 overflow-y-auto divide-y border rounded p-2 text-xs">
+                  {shop.products.map((p) => {
+                    const checked = newArrivalIds.includes(p.id);
+                    return (
+                      <label key={p.id} className="flex items-center gap-2 p-1.5 cursor-pointer hover:bg-surface">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            if (e.target.checked) setNewArrivalIds([...newArrivalIds, p.id]);
+                            else setNewArrivalIds(newArrivalIds.filter((id) => id !== p.id));
+                          }}
+                        />
+                        <span className="font-medium truncate">{p.name}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Best Sellers Curation */}
+            <div className="rounded-sm border bg-card p-5 shadow-sm space-y-4">
+              <h2 className="font-display-italic text-2xl text-secondary">Best Sellers Selection</h2>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={bestSellersMode === "auto" ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => setBestSellersMode("auto")}
+                  className="text-xs"
+                >
+                  Automatic (Most Sold / Popularity)
+                </Button>
+                <Button
+                  type="button"
+                  variant={bestSellersMode === "manual" ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => setBestSellersMode("manual")}
+                  className="text-xs"
+                >
+                  Manual Pick
+                </Button>
+              </div>
+
+              {bestSellersMode === "manual" && (
+                <div className="max-h-60 overflow-y-auto divide-y border rounded p-2 text-xs">
+                  {shop.products.map((p) => {
+                    const checked = bestSellerIds.includes(p.id);
+                    return (
+                      <label key={p.id} className="flex items-center gap-2 p-1.5 cursor-pointer hover:bg-surface">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            if (e.target.checked) setBestSellerIds([...bestSellerIds, p.id]);
+                            else setBestSellerIds(bestSellerIds.filter((id) => id !== p.id));
+                          }}
+                        />
+                        <span className="font-medium truncate">{p.name}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* 6. Promo Banner */}
+        <TabsContent value="promo">
+          <div className="max-w-xl rounded-sm border bg-card p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b pb-4">
+              <h2 className="font-display-italic text-2xl text-secondary">Promotional Split Banner</h2>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="promo-active" className="text-xs font-semibold">Active</Label>
+                <Switch
+                  id="promo-active"
+                  checked={promoBanner.active}
+                  onCheckedChange={(val) => setPromoBanner({ ...promoBanner, active: val })}
+                />
+              </div>
+            </div>
+
+            <ImageUploader
+              label="Promotional Banner Photo"
+              value={promoBanner.image}
+              onChange={(img) => setPromoBanner({ ...promoBanner, image: img })}
+              placeholderLabel="Promo Banner 1024x1024"
+              aspectRatio="square"
+            />
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="promo-eyebrow" className="text-xs font-semibold">Eyebrow Tag</Label>
+                <Input
+                  id="promo-eyebrow"
+                  value={promoBanner.eyebrow}
+                  onChange={(e) => setPromoBanner({ ...promoBanner, eyebrow: e.target.value })}
+                  className="mt-1 h-9 text-xs"
+                />
+              </div>
+              <div>
+                <Label htmlFor="promo-title" className="text-xs font-semibold">Headline</Label>
+                <Input
+                  id="promo-title"
+                  value={promoBanner.title}
+                  onChange={(e) => setPromoBanner({ ...promoBanner, title: e.target.value })}
+                  className="mt-1 h-9 text-xs"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="promo-subtext" className="text-xs font-semibold">Subtext</Label>
+                <Textarea
+                  id="promo-subtext"
+                  value={promoBanner.subtext}
+                  onChange={(e) => setPromoBanner({ ...promoBanner, subtext: e.target.value })}
+                  className="mt-1 text-xs"
+                />
+              </div>
+              <div>
+                <Label htmlFor="promo-btn" className="text-xs font-semibold">Button Label</Label>
+                <Input
+                  id="promo-btn"
+                  value={promoBanner.buttonText}
+                  onChange={(e) => setPromoBanner({ ...promoBanner, buttonText: e.target.value })}
+                  className="mt-1 h-9 text-xs"
+                />
+              </div>
+              <div>
+                <Label htmlFor="promo-link" className="text-xs font-semibold">Button Link</Label>
+                <Input
+                  id="promo-link"
+                  value={promoBanner.buttonLink}
+                  onChange={(e) => setPromoBanner({ ...promoBanner, buttonLink: e.target.value })}
+                  className="mt-1 h-9 text-xs"
+                />
+              </div>
+              <div>
+                <Label htmlFor="promo-bg" className="text-xs font-semibold">Background Color (Hex)</Label>
+                <div className="flex gap-2 mt-1">
+                  <Input
+                    id="promo-bg"
+                    type="color"
+                    value={promoBanner.bgColor || "#B3232F"}
+                    onChange={(e) => setPromoBanner({ ...promoBanner, bgColor: e.target.value })}
+                    className="size-9 p-1 shrink-0"
+                  />
+                  <Input
+                    value={promoBanner.bgColor || "#B3232F"}
+                    onChange={(e) => setPromoBanner({ ...promoBanner, bgColor: e.target.value })}
+                    className="h-9 text-xs uppercase"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* 7. Trust Strip & Instagram */}
+        <TabsContent value="extras" className="space-y-6">
+          {/* Trust Strip */}
+          <div className="rounded-sm border bg-card p-6 shadow-sm space-y-4">
+            <h2 className="font-display-italic text-2xl text-secondary">Trust Strip (4 Guarantees)</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {trustItems.map((item, i) => (
+                <div key={item.id} className="p-3 border rounded bg-surface space-y-2">
+                  <span className="font-bold text-xs uppercase text-secondary">Guarantee {i + 1}</span>
+                  <Input
+                    value={item.title}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTrustItems(trustItems.map((t) => (t.id === item.id ? { ...t, title: val } : t)));
+                    }}
+                    placeholder="Title"
+                    className="h-8 text-xs font-semibold"
+                  />
+                  <Input
+                    value={item.text}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTrustItems(trustItems.map((t) => (t.id === item.id ? { ...t, text: val } : t)));
+                    }}
+                    placeholder="Subtitle"
+                    className="h-8 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Instagram Section */}
+          <div className="rounded-sm border bg-card p-6 shadow-sm space-y-4">
+            <div className="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h2 className="font-display-italic text-2xl text-secondary">Instagram Gallery</h2>
+                <p className="text-xs text-muted-foreground">Upload and reorder photos in the "Seen on the street" grid.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="insta-handle" className="text-xs font-semibold">Handle:</Label>
+                <Input
+                  id="insta-handle"
+                  value={instaHandle}
+                  onChange={(e) => setInstaHandle(e.target.value)}
+                  className="h-8 text-xs w-44"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+              {gallery.map((g, idx) => (
+                <div key={g.id || idx} className="border rounded p-2 bg-surface space-y-2">
+                  <ImageUploader
+                    value={g.image}
+                    onChange={(img) => {
+                      setGallery(gallery.map((x, i) => (i === idx ? { ...x, image: img } : x)));
+                    }}
+                    placeholderLabel={`IG Photo ${idx + 1}`}
+                    aspectRatio="square"
+                  />
+                  <Input
+                    value={g.link || ""}
+                    onChange={(e) => {
+                      const l = e.target.value;
+                      setGallery(gallery.map((x, i) => (i === idx ? { ...x, link: l } : x)));
+                    }}
+                    placeholder="https://..."
+                    className="h-7 text-[10px]"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Hero Slide Dialog */}
+      {editingSlide && (
+        <Dialog open={isSlideModalOpen} onOpenChange={setIsSlideModalOpen}>
+          <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="font-display-italic text-2xl text-secondary">
+                Edit Hero Slide
+              </DialogTitle>
+            </DialogHeader>
+
+            <form onSubmit={handleSaveSlide} className="space-y-4 pt-2">
+              <ImageUploader
+                label="Desktop Banner Image (1920x800)"
+                value={editingSlide.imageDesktop}
+                onChange={(img) => setEditingSlide({ ...editingSlide, imageDesktop: img })}
+                placeholderLabel="Hero Desktop 1920x800"
+                aspectRatio="hero"
+              />
+
+              <ImageUploader
+                label="Mobile Banner Image (Optional)"
+                value={editingSlide.imageMobile || ""}
+                onChange={(img) => setEditingSlide({ ...editingSlide, imageMobile: img })}
+                placeholderLabel="Hero Mobile 800x1000"
+                aspectRatio="portrait"
+              />
+
+              <div>
+                <Label htmlFor="slide-head" className="text-xs font-semibold">Headline</Label>
+                <Textarea
+                  id="slide-head"
+                  required
+                  rows={2}
+                  value={editingSlide.headline}
+                  onChange={(e) => setEditingSlide({ ...editingSlide, headline: e.target.value })}
+                  className="mt-1 text-xs"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="slide-sub" className="text-xs font-semibold">Subtext</Label>
+                <Textarea
+                  id="slide-sub"
+                  rows={2}
+                  value={editingSlide.subtext}
+                  onChange={(e) => setEditingSlide({ ...editingSlide, subtext: e.target.value })}
+                  className="mt-1 text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="slide-btn1" className="text-xs font-semibold">Primary Button Label</Label>
+                  <Input
+                    id="slide-btn1"
+                    value={editingSlide.primaryBtnText}
+                    onChange={(e) => setEditingSlide({ ...editingSlide, primaryBtnText: e.target.value })}
+                    className="mt-1 h-9 text-xs"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="slide-link1" className="text-xs font-semibold">Primary Button Link</Label>
+                  <Input
+                    id="slide-link1"
+                    value={editingSlide.primaryBtnLink}
+                    onChange={(e) => setEditingSlide({ ...editingSlide, primaryBtnLink: e.target.value })}
+                    className="mt-1 h-9 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="slide-btn2" className="text-xs font-semibold">Secondary Button Label</Label>
+                  <Input
+                    id="slide-btn2"
+                    value={editingSlide.secondaryBtnText}
+                    onChange={(e) => setEditingSlide({ ...editingSlide, secondaryBtnText: e.target.value })}
+                    className="mt-1 h-9 text-xs"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="slide-link2" className="text-xs font-semibold">Secondary Button Link</Label>
+                  <Input
+                    id="slide-link2"
+                    value={editingSlide.secondaryBtnLink}
+                    onChange={(e) => setEditingSlide({ ...editingSlide, secondaryBtnLink: e.target.value })}
+                    className="mt-1 h-9 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                <Switch
+                  id="slide-act"
+                  checked={editingSlide.active}
+                  onCheckedChange={(val) => setEditingSlide({ ...editingSlide, active: val })}
+                />
+                <Label htmlFor="slide-act" className="text-xs font-semibold">Active Slide</Label>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <Button type="button" variant="outline" onClick={() => setIsSlideModalOpen(false)}>Cancel</Button>
+                <Button type="submit">Save Slide</Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Category Tile Dialog */}
+      {editingCat && (
+        <Dialog open={isCatModalOpen} onOpenChange={setIsCatModalOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="font-display-italic text-2xl text-secondary">
+                Edit Category Tile
+              </DialogTitle>
+            </DialogHeader>
+
+            <form onSubmit={handleSaveCat} className="space-y-4 pt-2">
+              <ImageUploader
+                label="Category Photo"
+                value={editingCat.image}
+                onChange={(img) => setEditingCat({ ...editingCat, image: img })}
+                placeholderLabel={`${editingCat.name} 896x1152`}
+                aspectRatio="portrait"
+              />
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="cat-name" className="text-xs font-semibold">Name</Label>
+                  <Input
+                    id="cat-name"
+                    required
+                    value={editingCat.name}
+                    onChange={(e) => setEditingCat({ ...editingCat, name: e.target.value })}
+                    className="mt-1 h-9 text-xs"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="cat-slug" className="text-xs font-semibold">Slug (URL)</Label>
+                  <Input
+                    id="cat-slug"
+                    required
+                    value={editingCat.slug}
+                    onChange={(e) => setEditingCat({ ...editingCat, slug: e.target.value })}
+                    className="mt-1 h-9 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="cat-blurb" className="text-xs font-semibold">Blurb</Label>
+                <Input
+                  id="cat-blurb"
+                  value={editingCat.blurb}
+                  onChange={(e) => setEditingCat({ ...editingCat, blurb: e.target.value })}
+                  placeholder="e.g. Leather, braided & canvas"
+                  className="mt-1 h-9 text-xs"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="cat-menu"
+                    checked={editingCat.visibleInMenu}
+                    onCheckedChange={(val) => setEditingCat({ ...editingCat, visibleInMenu: val })}
+                  />
+                  <Label htmlFor="cat-menu" className="text-xs font-semibold">Visible in Menu</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="cat-act"
+                    checked={editingCat.active}
+                    onCheckedChange={(val) => setEditingCat({ ...editingCat, active: val })}
+                  />
+                  <Label htmlFor="cat-act" className="text-xs font-semibold">Active Tile</Label>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <Button type="button" variant="outline" onClick={() => setIsCatModalOpen(false)}>Cancel</Button>
+                <Button type="submit">Save Category</Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Live Preview Modal */}
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-4xl max-h-[85vh] p-0 overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between p-3 border-b bg-secondary text-secondary-foreground">
+            <span className="font-display-italic text-lg text-highlight">Storefront Live Preview</span>
+            <span className="text-xs text-white/70">Interactive Preview Frame</span>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4 bg-background">
+            <iframe
+              src="/"
+              title="Storefront Preview"
+              className="w-full h-[65vh] border rounded shadow-inner"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

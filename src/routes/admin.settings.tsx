@@ -1,0 +1,289 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { RefreshCw, RotateCcw, Save, Settings, ShieldCheck, Truck } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useShop, type StoreSettings } from "@/store/shop";
+
+export const Route = createFileRoute("/admin/settings")({
+  head: () => ({
+    meta: [{ title: "Store Settings — RYFT Admin" }],
+  }),
+  component: AdminSettingsPage,
+});
+
+function AdminSettingsPage() {
+  const shop = useShop();
+  const current = shop.storeSettings;
+
+  const [storeName, setStoreName] = useState(current.storeName);
+  const [tagline, setTagline] = useState(current.tagline);
+  const [freeThreshold, setFreeThreshold] = useState(current.freeShippingThreshold);
+  const [standardFee, setStandardFee] = useState(current.standardShippingFee);
+  const [expressFee, setExpressFee] = useState(current.expressShippingFee);
+  const [addressLines, setAddressLines] = useState(current.addressLines.join("\n"));
+  const [phone, setPhone] = useState(current.phone);
+  const [whatsapp, setWhatsapp] = useState(current.whatsapp);
+  const [email, setEmail] = useState(current.email);
+  const [instagram, setInstagram] = useState(current.instagram);
+  const [facebook, setFacebook] = useState(current.facebook);
+  const [youtube, setYoutube] = useState(current.youtube);
+  const [aboutText, setAboutText] = useState(current.aboutText);
+  const [footerAbout, setFooterAbout] = useState(current.footerAbout);
+  const [copyrightText, setCopyrightText] = useState(current.copyrightText);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const updated: Partial<StoreSettings> = {
+      storeName,
+      tagline,
+      freeShippingThreshold: Number(freeThreshold),
+      standardShippingFee: Number(standardFee),
+      expressShippingFee: Number(expressFee),
+      addressLines: addressLines.split("\n").map((l) => l.trim()).filter(Boolean),
+      phone,
+      whatsapp,
+      email,
+      instagram,
+      facebook,
+      youtube,
+      aboutText,
+      footerAbout,
+      copyrightText,
+    };
+
+    shop.updateStoreSettings(updated);
+    toast.success("Store settings updated successfully");
+  };
+
+  const handleResetDefaults = () => {
+    if (confirm("Reset store configuration to initial default values?")) {
+      shop.resetToDefaults();
+      toast.success("Store configuration restored to factory defaults");
+    }
+  };
+
+  return (
+    <div className="p-5 md:p-8 space-y-6 max-w-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
+        <div>
+          <h1 className="font-display-italic text-3xl md:text-5xl text-secondary">
+            Store & Courier Settings
+          </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Configure courier fees, free shipping milestones, Thalassery contact info, and footer text.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleResetDefaults}
+            className="text-xs text-muted-foreground hover:text-foreground gap-1"
+          >
+            <RotateCcw className="size-3" /> Reset to Defaults
+          </Button>
+          <Button
+            type="submit"
+            form="settings-form"
+            size="sm"
+            className="bg-primary hover:bg-primary-hover font-bold text-xs uppercase tracking-wider gap-1.5 shadow-sm"
+          >
+            <Save className="size-3.5" /> Save Settings
+          </Button>
+        </div>
+      </div>
+
+      <form id="settings-form" onSubmit={handleSave} className="space-y-6">
+        {/* Shipping & Delivery Configuration */}
+        <section className="rounded-sm border bg-card p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 border-b pb-3">
+            <Truck className="size-5 text-primary" />
+            <h2 className="font-display-italic text-2xl text-secondary">Shipping & Courier Fees</h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <Label htmlFor="free-thresh" className="text-xs font-semibold">
+                Free Shipping Threshold (₹)
+              </Label>
+              <Input
+                id="free-thresh"
+                type="number"
+                required
+                value={freeThreshold}
+                onChange={(e) => setFreeThreshold(Number(e.target.value))}
+                className="mt-1 h-9 text-xs"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">Orders above this get free courier delivery.</p>
+            </div>
+
+            <div>
+              <Label htmlFor="std-fee" className="text-xs font-semibold">
+                Standard Shipping Fee (₹)
+              </Label>
+              <Input
+                id="std-fee"
+                type="number"
+                required
+                value={standardFee}
+                onChange={(e) => setStandardFee(Number(e.target.value))}
+                className="mt-1 h-9 text-xs"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">Applied when cart is below threshold.</p>
+            </div>
+
+            <div>
+              <Label htmlFor="exp-fee" className="text-xs font-semibold">
+                Express Air Courier Fee (₹)
+              </Label>
+              <Input
+                id="exp-fee"
+                type="number"
+                required
+                value={expressFee}
+                onChange={(e) => setExpressFee(Number(e.target.value))}
+                className="mt-1 h-9 text-xs"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">Flat charge for 24h priority air courier.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Store Brand & Contact Information */}
+        <section className="rounded-sm border bg-card p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 border-b pb-3">
+            <Settings className="size-5 text-secondary" />
+            <h2 className="font-display-italic text-2xl text-secondary">Brand & Contact Details</h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="st-name" className="text-xs font-semibold">Store Name</Label>
+              <Input
+                id="st-name"
+                required
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="st-tag" className="text-xs font-semibold">Tagline</Label>
+              <Input
+                id="st-tag"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="st-phone" className="text-xs font-semibold">Store Phone</Label>
+              <Input
+                id="st-phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="st-wa" className="text-xs font-semibold">WhatsApp Chat URL / Number</Label>
+              <Input
+                id="st-wa"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="st-email" className="text-xs font-semibold">Support Email</Label>
+              <Input
+                id="st-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="st-insta" className="text-xs font-semibold">Instagram Handle</Label>
+              <Input
+                id="st-insta"
+                value={instagram}
+                onChange={(e) => setInstagram(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <Label htmlFor="st-addr" className="text-xs font-semibold">
+                Store Physical Address (One line per row)
+              </Label>
+              <Textarea
+                id="st-addr"
+                rows={3}
+                value={addressLines}
+                onChange={(e) => setAddressLines(e.target.value)}
+                className="mt-1 text-xs"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Footer & Content Customization */}
+        <section className="rounded-sm border bg-card p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 border-b pb-3">
+            <ShieldCheck className="size-5 text-secondary" />
+            <h2 className="font-display-italic text-2xl text-secondary">Footer & Brand Copy</h2>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="st-foot" className="text-xs font-semibold">Footer About Blurb</Label>
+              <Textarea
+                id="st-foot"
+                rows={2}
+                value={footerAbout}
+                onChange={(e) => setFooterAbout(e.target.value)}
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="st-about" className="text-xs font-semibold">About Page Main Story</Label>
+              <Textarea
+                id="st-about"
+                rows={3}
+                value={aboutText}
+                onChange={(e) => setAboutText(e.target.value)}
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="st-copy" className="text-xs font-semibold">Copyright Footer Text</Label>
+              <Input
+                id="st-copy"
+                value={copyrightText}
+                onChange={(e) => setCopyrightText(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+  );
+}
