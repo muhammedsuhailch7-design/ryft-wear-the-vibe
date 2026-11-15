@@ -78,7 +78,15 @@ function AdminHomepageManager() {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   // Save All Changes
-  const handleSaveAndPublish = () => {
+  const handleResetToDefault = () => {
+  if (window.confirm('Reset homepage to default settings? This will discard all unsaved changes.')) {
+    shop.resetToDefaults();
+    // Reload to sync state with defaults
+    window.location.reload();
+  }
+};
+
+const handleSaveAndPublish = () => {
     shop.updateAnnouncement({
       enabled: announcementEnabled,
       text: announcementText,
