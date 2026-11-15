@@ -222,6 +222,16 @@ const handleSaveAndPublish = () => {
 
           <Button
             type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleResetToDefault}
+            className="text-xs gap-1.5 border-destructive text-destructive hover:bg-destructive/10"
+          >
+            <RefreshCw className="size-3.5" /> Reset to Default
+          </Button>
+
+          <Button
+            type="button"
             onClick={handleSaveAndPublish}
             size="sm"
             className="bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs uppercase tracking-wider gap-1.5 shadow-sm"
