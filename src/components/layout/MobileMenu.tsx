@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useShop } from "@/store/shop";
 import { safeImageUrl } from "@/lib/placeholder";
-import logo from "@/assets/ryft-logo.png.asset.json";
+import { Logo } from "./Logo";
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
@@ -26,9 +26,7 @@ export function MobileMenu() {
       <SheetContent side="left" className="flex w-[86%] max-w-sm flex-col gap-0 overflow-y-auto p-0">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <div className="border-b px-5 py-4 flex items-center justify-between">
-          <Link to="/" onClick={close}>
-            <img src={logo.url} alt="Ryft" className="h-10 w-auto" />
-          </Link>
+          <Logo className="h-10" onClick={close} />
           {user?.role === "admin" && (
             <Link
               to="/admin"
@@ -46,8 +44,8 @@ export function MobileMenu() {
             onClick={close}
             className="flex items-center gap-3 border-b py-3 text-sm font-semibold uppercase tracking-[0.12em]"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-sm bg-surface font-display-italic text-lg text-primary">
-              ★
+            <span className="grid size-11 shrink-0 place-items-center rounded-sm bg-surface overflow-hidden">
+              <Logo imgClassName="h-7 w-auto" />
             </span>
             <span className="flex-1">New Arrivals</span>
             <ChevronRight className="size-4 text-muted-foreground" />

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowUp,
@@ -19,7 +19,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import {
@@ -32,7 +31,7 @@ import {
 
 export const Route = createFileRoute("/admin/homepage")({
   head: () => ({
-    meta: [{ title: "Homepage Manager — RYFT Admin" }],
+    meta: [{ title: "Homepage Manager â€” RYFT Admin" }],
   }),
   component: AdminHomepageManager,
 });
@@ -241,555 +240,258 @@ const handleSaveAndPublish = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <Tabs defaultValue="announcement" className="w-full">
-        <TabsList className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 mb-6 h-auto p-1 gap-1">
-          <TabsTrigger value="announcement" className="text-xs py-2">Announcement</TabsTrigger>
-          <TabsTrigger value="hero" className="text-xs py-2">Hero Banners</TabsTrigger>
-          <TabsTrigger value="categories" className="text-xs py-2">Category Tiles</TabsTrigger>
-          <TabsTrigger value="sections" className="text-xs py-2">Section Manager</TabsTrigger>
-          <TabsTrigger value="curation" className="text-xs py-2">Curation</TabsTrigger>
-          <TabsTrigger value="promo" className="text-xs py-2">Promo Banner</TabsTrigger>
-          <TabsTrigger value="extras" className="text-xs py-2">Trust & Instagram</TabsTrigger>
-        </TabsList>
+      {/* Single-page editor — all sections visible at once */}
+      <div className="space-y-10">
 
         {/* 1. Announcement Bar */}
-        <TabsContent value="announcement">
-          <div className="max-w-xl rounded-sm border bg-card p-6 shadow-sm space-y-5">
-            <div className="flex items-center justify-between border-b pb-4">
-              <div>
-                <h2 className="font-display-italic text-2xl text-secondary">Announcement Bar</h2>
-                <p className="text-xs text-muted-foreground">Top-most thin navy banner with yellow text.</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Label htmlFor="ann-toggle" className="text-xs font-semibold">Enabled</Label>
-                <Switch
-                  id="ann-toggle"
-                  checked={announcementEnabled}
-                  onCheckedChange={setAnnouncementEnabled}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="ann-text" className="text-xs font-semibold">Announcement Text</Label>
-                <Input
-                  id="ann-text"
-                  value={announcementText}
-                  onChange={(e) => setAnnouncementText(e.target.value)}
-                  placeholder="Free shipping across India on orders above ₹999 | Wear the Vibe"
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="ann-link" className="text-xs font-semibold">Click Destination Link</Label>
-                <Input
-                  id="ann-link"
-                  value={announcementLink}
-                  onChange={(e) => setAnnouncementLink(e.target.value)}
-                  placeholder="/shop or /shop/caps"
-                  className="mt-1"
-                />
-              </div>
-
-              {/* Preview Bar */}
-              <div className="pt-2">
-                <p className="eyebrow text-xs mb-1.5">Live Preview:</p>
-                {announcementEnabled ? (
-                  <div className="bg-secondary text-highlight p-2 text-center text-xs font-semibold uppercase tracking-wider rounded">
-                    {announcementText}
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground italic">(Announcement bar is currently disabled)</p>
-                )}
-              </div>
+        <section id="announcement" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">1</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Announcement Bar</h2>
+            <div className="ml-auto flex items-center gap-2">
+              <Label htmlFor="ann-toggle" className="text-xs font-semibold">Enabled</Label>
+              <Switch id="ann-toggle" checked={announcementEnabled} onCheckedChange={setAnnouncementEnabled} />
             </div>
           </div>
-        </TabsContent>
-
-        {/* 2. Hero Banners */}
-        <TabsContent value="hero" className="space-y-4">
-          <div className="flex justify-between items-center">
+          <div className="max-w-xl rounded-sm border bg-card p-5 shadow-sm space-y-4">
             <div>
-              <h2 className="font-display-italic text-2xl text-secondary">Hero Slides</h2>
-              <p className="text-xs text-muted-foreground">Manage multi-slide fullscreen banners on the landing page.</p>
+              <Label htmlFor="ann-text" className="text-xs font-semibold">Announcement Text</Label>
+              <Input id="ann-text" value={announcementText} onChange={(e) => setAnnouncementText(e.target.value)} placeholder="Free shipping across India on orders above ?999 | Wear the Vibe" className="mt-1" />
             </div>
-            <Button size="sm" onClick={handleOpenAddSlide}>
-              <Plus className="size-3.5" /> Add Slide
-            </Button>
+            <div>
+              <Label htmlFor="ann-link" className="text-xs font-semibold">Click Destination Link</Label>
+              <Input id="ann-link" value={announcementLink} onChange={(e) => setAnnouncementLink(e.target.value)} placeholder="/shop or /shop/caps" className="mt-1" />
+            </div>
+            <div className="pt-1">
+              <p className="eyebrow text-xs mb-1.5">Preview:</p>
+              {announcementEnabled ? (
+                <div className="bg-secondary text-highlight p-2 text-center text-xs font-semibold uppercase tracking-wider rounded">{announcementText}</div>
+              ) : (
+                <p className="text-xs text-muted-foreground italic">(Announcement bar is currently disabled)</p>
+              )}
+            </div>
           </div>
+        </section>
 
+        {/* 2. Hero Slides */}
+        <section id="hero" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">2</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Hero Slides</h2>
+            <p className="text-xs text-muted-foreground hidden sm:block">Manage full-screen banner slides.</p>
+            <Button size="sm" onClick={handleOpenAddSlide} className="ml-auto"><Plus className="size-3.5" /> Add Slide</Button>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {slides.map((s, idx) => (
               <div key={s.id} className="rounded-sm border bg-card p-4 shadow-sm space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-xs uppercase text-secondary">Slide {idx + 1}</span>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => moveSlide(idx, "up")}
-                      disabled={idx === 0}
-                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
-                      title="Move up"
-                    >
-                      <ArrowUp className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => moveSlide(idx, "down")}
-                      disabled={idx === slides.length - 1}
-                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
-                      title="Move down"
-                    >
-                      <ArrowDown className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSlides(slides.filter((x) => x.id !== s.id))}
-                      className="p-1 text-muted-foreground hover:text-destructive"
-                      title="Delete slide"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
+                    <button type="button" onClick={() => moveSlide(idx, "up")} disabled={idx === 0} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30" title="Move up"><ArrowUp className="size-3.5" /></button>
+                    <button type="button" onClick={() => moveSlide(idx, "down")} disabled={idx === slides.length - 1} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30" title="Move down"><ArrowDown className="size-3.5" /></button>
+                    <button type="button" onClick={() => setSlides(slides.filter((x) => x.id !== s.id))} className="p-1 text-muted-foreground hover:text-destructive" title="Delete slide"><Trash2 className="size-3.5" /></button>
                   </div>
                 </div>
-
                 <div className="aspect-[21/9] rounded overflow-hidden bg-surface border">
                   <img src={s.imageDesktop} alt={s.headline} className="size-full object-cover" />
                 </div>
-
                 <div>
                   <h3 className="font-bold text-sm text-foreground truncate">{s.headline.replace("\n", " ")}</h3>
                   <p className="text-xs text-muted-foreground line-clamp-1">{s.subtext}</p>
                 </div>
-
                 <div className="flex items-center justify-between border-t pt-2">
-                  <span className={`text-[11px] font-bold uppercase ${s.active ? "text-emerald-600" : "text-muted-foreground"}`}>
-                    {s.active ? "Active" : "Inactive"}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setEditingSlide(s);
-                      setIsSlideModalOpen(true);
-                    }}
-                    className="text-xs h-7"
-                  >
-                    Edit Slide
-                  </Button>
+                  <span className={`text-[11px] font-bold uppercase ${s.active ? "text-emerald-600" : "text-muted-foreground"}`}>{s.active ? "Active" : "Inactive"}</span>
+                  <Button size="sm" variant="outline" onClick={() => { setEditingSlide(s); setIsSlideModalOpen(true); }} className="text-xs h-7">Edit Slide</Button>
                 </div>
               </div>
             ))}
           </div>
-        </TabsContent>
+        </section>
 
         {/* 3. Category Tiles */}
-        <TabsContent value="categories" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h2 className="font-display-italic text-2xl text-secondary">Category Tiles</h2>
-              <p className="text-xs text-muted-foreground">The 4 main category cards (Belts, Caps, Wallets, Chains).</p>
-            </div>
-            <Button size="sm" onClick={handleOpenAddCat}>
-              <Plus className="size-3.5" /> Add Category Tile
-            </Button>
+        <section id="categories" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">3</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Category Tiles</h2>
+            <p className="text-xs text-muted-foreground hidden sm:block">The 4 main category cards shown on the homepage.</p>
+            <Button size="sm" onClick={handleOpenAddCat} className="ml-auto"><Plus className="size-3.5" /> Add Category Tile</Button>
           </div>
-
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {categoryTiles.map((c, idx) => (
               <div key={c.id} className="rounded-sm border bg-card p-4 shadow-sm space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-xs uppercase text-secondary">{c.name}</span>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => moveCat(idx, "up")}
-                      disabled={idx === 0}
-                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
-                    >
-                      <ArrowUp className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => moveCat(idx, "down")}
-                      disabled={idx === categoryTiles.length - 1}
-                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
-                    >
-                      <ArrowDown className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCategoryTiles(categoryTiles.filter((x) => x.id !== c.id))}
-                      className="p-1 text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
+                    <button type="button" onClick={() => moveCat(idx, "up")} disabled={idx === 0} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
+                    <button type="button" onClick={() => moveCat(idx, "down")} disabled={idx === categoryTiles.length - 1} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowDown className="size-3.5" /></button>
+                    <button type="button" onClick={() => setCategoryTiles(categoryTiles.filter((x) => x.id !== c.id))} className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /></button>
                   </div>
                 </div>
-
                 <div className="aspect-[3/4] rounded overflow-hidden bg-surface border">
                   <img src={c.image} alt={c.name} className="size-full object-cover" />
                 </div>
-
                 <p className="text-xs text-muted-foreground truncate">{c.blurb}</p>
+                <Button size="sm" variant="outline" onClick={() => { setEditingCat(c); setIsCatModalOpen(true); }} className="w-full text-xs h-7">Edit Category</Button>
+              </div>
+            ))}
+          </div>
+        </section>
 
-                <div className="flex justify-end pt-1">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setEditingCat(c);
-                      setIsCatModalOpen(true);
-                    }}
-                    className="w-full text-xs h-7"
-                  >
-                    Edit Category
-                  </Button>
+        {/* 4. Section Manager */}
+        <section id="sections" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">4</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Section Manager</h2>
+            <p className="text-xs text-muted-foreground hidden sm:block">Show / hide and reorder homepage sections.</p>
+          </div>
+          <div className="max-w-3xl rounded-sm border bg-card shadow-sm divide-y">
+            {[...sections].sort((a, b) => a.order - b.order).map((sec, idx) => (
+              <div key={sec.id} className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-surface/50">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-6 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">{idx + 1}</span>
+                  <div>
+                    <Input value={sec.title} onChange={(e) => { const val = e.target.value; setSections(sections.map((s) => (s.id === sec.id ? { ...s, title: val } : s))); }} className="h-8 font-semibold text-xs w-48 sm:w-60" />
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{sec.name}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <Label htmlFor={`sec-vis-${sec.id}`} className="text-xs text-muted-foreground">{sec.visible ? "Visible" : "Hidden"}</Label>
+                    <Switch id={`sec-vis-${sec.id}`} checked={sec.visible} onCheckedChange={(checked) => setSections(sections.map((s) => (s.id === sec.id ? { ...s, visible: checked } : s)))} />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button type="button" onClick={() => moveSection(idx, "up")} disabled={idx === 0} className="p-1 rounded hover:bg-accent disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                    <button type="button" onClick={() => moveSection(idx, "down")} disabled={idx === sections.length - 1} className="p-1 rounded hover:bg-accent disabled:opacity-30"><ArrowDown className="size-4" /></button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
-        </TabsContent>
-
-        {/* 4. Section Manager */}
-        <TabsContent value="sections">
-          <div className="max-w-3xl rounded-sm border bg-card p-6 shadow-sm space-y-4">
-            <div>
-              <h2 className="font-display-italic text-2xl text-secondary">Homepage Section Manager</h2>
-              <p className="text-xs text-muted-foreground">
-                Edit titles, show or hide sections, and reorder their sequence on the landing page.
-              </p>
-            </div>
-
-            <div className="divide-y border rounded">
-              {[...sections]
-                .sort((a, b) => a.order - b.order)
-                .map((sec, idx) => (
-                  <div key={sec.id} className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-surface/50">
-                    <div className="flex items-center gap-3">
-                      <span className="grid size-6 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">
-                        {idx + 1}
-                      </span>
-                      <div>
-                        <Input
-                          value={sec.title}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setSections(sections.map((s) => (s.id === sec.id ? { ...s, title: val } : s)));
-                          }}
-                          className="h-8 font-semibold text-xs w-48 sm:w-60"
-                        />
-                        <p className="text-[11px] text-muted-foreground mt-0.5">{sec.name}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-1.5">
-                        <Label htmlFor={`sec-vis-${sec.id}`} className="text-xs text-muted-foreground">
-                          {sec.visible ? "Visible" : "Hidden"}
-                        </Label>
-                        <Switch
-                          id={`sec-vis-${sec.id}`}
-                          checked={sec.visible}
-                          onCheckedChange={(checked) =>
-                            setSections(sections.map((s) => (s.id === sec.id ? { ...s, visible: checked } : s)))
-                          }
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => moveSection(idx, "up")}
-                          disabled={idx === 0}
-                          className="p-1 rounded hover:bg-accent disabled:opacity-30"
-                          title="Move up"
-                        >
-                          <ArrowUp className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveSection(idx, "down")}
-                          disabled={idx === sections.length - 1}
-                          className="p-1 rounded hover:bg-accent disabled:opacity-30"
-                          title="Move down"
-                        >
-                          <ArrowDown className="size-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          </div>
-        </TabsContent>
+        </section>
 
         {/* 5. Curation */}
-        <TabsContent value="curation">
+        <section id="curation" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">5</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Curation</h2>
+            <p className="text-xs text-muted-foreground hidden sm:block">Choose which products appear in New Arrivals and Best Sellers.</p>
+          </div>
           <div className="grid gap-6 sm:grid-cols-2">
-            {/* New Arrivals Curation */}
             <div className="rounded-sm border bg-card p-5 shadow-sm space-y-4">
-              <h2 className="font-display-italic text-2xl text-secondary">New Arrivals Selection</h2>
+              <h3 className="font-bold text-sm text-secondary">New Arrivals</h3>
               <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant={newArrivalsMode === "auto" ? "secondary" : "outline"}
-                  size="sm"
-                  onClick={() => setNewArrivalsMode("auto")}
-                  className="text-xs"
-                >
-                  Automatic (Latest / New Tag)
-                </Button>
-                <Button
-                  type="button"
-                  variant={newArrivalsMode === "manual" ? "secondary" : "outline"}
-                  size="sm"
-                  onClick={() => setNewArrivalsMode("manual")}
-                  className="text-xs"
-                >
-                  Manual Pick
-                </Button>
+                <Button type="button" variant={newArrivalsMode === "auto" ? "secondary" : "outline"} size="sm" onClick={() => setNewArrivalsMode("auto")} className="text-xs">Automatic</Button>
+                <Button type="button" variant={newArrivalsMode === "manual" ? "secondary" : "outline"} size="sm" onClick={() => setNewArrivalsMode("manual")} className="text-xs">Manual Pick</Button>
               </div>
-
               {newArrivalsMode === "manual" && (
-                <div className="max-h-60 overflow-y-auto divide-y border rounded p-2 text-xs">
-                  {shop.products.map((p) => {
-                    const checked = newArrivalIds.includes(p.id);
-                    return (
-                      <label key={p.id} className="flex items-center gap-2 p-1.5 cursor-pointer hover:bg-surface">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => {
-                            if (e.target.checked) setNewArrivalIds([...newArrivalIds, p.id]);
-                            else setNewArrivalIds(newArrivalIds.filter((id) => id !== p.id));
-                          }}
-                        />
-                        <span className="font-medium truncate">{p.name}</span>
-                      </label>
-                    );
-                  })}
+                <div className="max-h-48 overflow-y-auto divide-y border rounded p-2 text-xs">
+                  {shop.products.map((p) => { const checked = newArrivalIds.includes(p.id); return (
+                    <label key={p.id} className="flex items-center gap-2 p-1.5 cursor-pointer hover:bg-surface">
+                      <input type="checkbox" checked={checked} onChange={(e) => { if (e.target.checked) setNewArrivalIds([...newArrivalIds, p.id]); else setNewArrivalIds(newArrivalIds.filter((id) => id !== p.id)); }} />
+                      <span className="font-medium truncate">{p.name}</span>
+                    </label>
+                  ); })}
                 </div>
               )}
             </div>
-
-            {/* Best Sellers Curation */}
             <div className="rounded-sm border bg-card p-5 shadow-sm space-y-4">
-              <h2 className="font-display-italic text-2xl text-secondary">Best Sellers Selection</h2>
+              <h3 className="font-bold text-sm text-secondary">Best Sellers</h3>
               <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant={bestSellersMode === "auto" ? "secondary" : "outline"}
-                  size="sm"
-                  onClick={() => setBestSellersMode("auto")}
-                  className="text-xs"
-                >
-                  Automatic (Most Sold / Popularity)
-                </Button>
-                <Button
-                  type="button"
-                  variant={bestSellersMode === "manual" ? "secondary" : "outline"}
-                  size="sm"
-                  onClick={() => setBestSellersMode("manual")}
-                  className="text-xs"
-                >
-                  Manual Pick
-                </Button>
+                <Button type="button" variant={bestSellersMode === "auto" ? "secondary" : "outline"} size="sm" onClick={() => setBestSellersMode("auto")} className="text-xs">Automatic</Button>
+                <Button type="button" variant={bestSellersMode === "manual" ? "secondary" : "outline"} size="sm" onClick={() => setBestSellersMode("manual")} className="text-xs">Manual Pick</Button>
               </div>
-
               {bestSellersMode === "manual" && (
-                <div className="max-h-60 overflow-y-auto divide-y border rounded p-2 text-xs">
-                  {shop.products.map((p) => {
-                    const checked = bestSellerIds.includes(p.id);
-                    return (
-                      <label key={p.id} className="flex items-center gap-2 p-1.5 cursor-pointer hover:bg-surface">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => {
-                            if (e.target.checked) setBestSellerIds([...bestSellerIds, p.id]);
-                            else setBestSellerIds(bestSellerIds.filter((id) => id !== p.id));
-                          }}
-                        />
-                        <span className="font-medium truncate">{p.name}</span>
-                      </label>
-                    );
-                  })}
+                <div className="max-h-48 overflow-y-auto divide-y border rounded p-2 text-xs">
+                  {shop.products.map((p) => { const checked = bestSellerIds.includes(p.id); return (
+                    <label key={p.id} className="flex items-center gap-2 p-1.5 cursor-pointer hover:bg-surface">
+                      <input type="checkbox" checked={checked} onChange={(e) => { if (e.target.checked) setBestSellerIds([...bestSellerIds, p.id]); else setBestSellerIds(bestSellerIds.filter((id) => id !== p.id)); }} />
+                      <span className="font-medium truncate">{p.name}</span>
+                    </label>
+                  ); })}
                 </div>
               )}
             </div>
           </div>
-        </TabsContent>
+        </section>
 
         {/* 6. Promo Banner */}
-        <TabsContent value="promo">
-          <div className="max-w-xl rounded-sm border bg-card p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b pb-4">
-              <h2 className="font-display-italic text-2xl text-secondary">Promotional Split Banner</h2>
-              <div className="flex items-center gap-2">
-                <Label htmlFor="promo-active" className="text-xs font-semibold">Active</Label>
-                <Switch
-                  id="promo-active"
-                  checked={promoBanner.active}
-                  onCheckedChange={(val) => setPromoBanner({ ...promoBanner, active: val })}
-                />
-              </div>
+        <section id="promo" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">6</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Promotional Split Banner</h2>
+            <div className="ml-auto flex items-center gap-2">
+              <Label htmlFor="promo-active" className="text-xs font-semibold">Active</Label>
+              <Switch id="promo-active" checked={promoBanner.active} onCheckedChange={(val) => setPromoBanner({ ...promoBanner, active: val })} />
             </div>
-
-            <ImageUploader
-              label="Promotional Banner Photo"
-              value={promoBanner.image}
-              onChange={(img) => setPromoBanner({ ...promoBanner, image: img })}
-              placeholderLabel="Promo Banner 1024x1024"
-              aspectRatio="square"
-            />
-
+          </div>
+          <div className="max-w-xl rounded-sm border bg-card p-5 shadow-sm space-y-4">
+            <ImageUploader label="Promotional Banner Photo" value={promoBanner.image} onChange={(img) => setPromoBanner({ ...promoBanner, image: img })} placeholderLabel="Promo Banner 1024x1024" aspectRatio="square" />
             <div className="grid gap-3 sm:grid-cols-2">
+              <div><Label htmlFor="promo-eyebrow" className="text-xs font-semibold">Eyebrow Tag</Label><Input id="promo-eyebrow" value={promoBanner.eyebrow} onChange={(e) => setPromoBanner({ ...promoBanner, eyebrow: e.target.value })} className="mt-1 h-9 text-xs" /></div>
+              <div><Label htmlFor="promo-title" className="text-xs font-semibold">Headline</Label><Input id="promo-title" value={promoBanner.title} onChange={(e) => setPromoBanner({ ...promoBanner, title: e.target.value })} className="mt-1 h-9 text-xs" /></div>
+              <div className="sm:col-span-2"><Label htmlFor="promo-subtext" className="text-xs font-semibold">Subtext</Label><Textarea id="promo-subtext" value={promoBanner.subtext} onChange={(e) => setPromoBanner({ ...promoBanner, subtext: e.target.value })} className="mt-1 text-xs" /></div>
+              <div><Label htmlFor="promo-btn" className="text-xs font-semibold">Button Label</Label><Input id="promo-btn" value={promoBanner.buttonText} onChange={(e) => setPromoBanner({ ...promoBanner, buttonText: e.target.value })} className="mt-1 h-9 text-xs" /></div>
+              <div><Label htmlFor="promo-link" className="text-xs font-semibold">Button Link</Label><Input id="promo-link" value={promoBanner.buttonLink} onChange={(e) => setPromoBanner({ ...promoBanner, buttonLink: e.target.value })} className="mt-1 h-9 text-xs" /></div>
               <div>
-                <Label htmlFor="promo-eyebrow" className="text-xs font-semibold">Eyebrow Tag</Label>
-                <Input
-                  id="promo-eyebrow"
-                  value={promoBanner.eyebrow}
-                  onChange={(e) => setPromoBanner({ ...promoBanner, eyebrow: e.target.value })}
-                  className="mt-1 h-9 text-xs"
-                />
-              </div>
-              <div>
-                <Label htmlFor="promo-title" className="text-xs font-semibold">Headline</Label>
-                <Input
-                  id="promo-title"
-                  value={promoBanner.title}
-                  onChange={(e) => setPromoBanner({ ...promoBanner, title: e.target.value })}
-                  className="mt-1 h-9 text-xs"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <Label htmlFor="promo-subtext" className="text-xs font-semibold">Subtext</Label>
-                <Textarea
-                  id="promo-subtext"
-                  value={promoBanner.subtext}
-                  onChange={(e) => setPromoBanner({ ...promoBanner, subtext: e.target.value })}
-                  className="mt-1 text-xs"
-                />
-              </div>
-              <div>
-                <Label htmlFor="promo-btn" className="text-xs font-semibold">Button Label</Label>
-                <Input
-                  id="promo-btn"
-                  value={promoBanner.buttonText}
-                  onChange={(e) => setPromoBanner({ ...promoBanner, buttonText: e.target.value })}
-                  className="mt-1 h-9 text-xs"
-                />
-              </div>
-              <div>
-                <Label htmlFor="promo-link" className="text-xs font-semibold">Button Link</Label>
-                <Input
-                  id="promo-link"
-                  value={promoBanner.buttonLink}
-                  onChange={(e) => setPromoBanner({ ...promoBanner, buttonLink: e.target.value })}
-                  className="mt-1 h-9 text-xs"
-                />
-              </div>
-              <div>
-                <Label htmlFor="promo-bg" className="text-xs font-semibold">Background Color (Hex)</Label>
+                <Label htmlFor="promo-bg" className="text-xs font-semibold">Background Color</Label>
                 <div className="flex gap-2 mt-1">
-                  <Input
-                    id="promo-bg"
-                    type="color"
-                    value={promoBanner.bgColor || "#B3232F"}
-                    onChange={(e) => setPromoBanner({ ...promoBanner, bgColor: e.target.value })}
-                    className="size-9 p-1 shrink-0"
-                  />
-                  <Input
-                    value={promoBanner.bgColor || "#B3232F"}
-                    onChange={(e) => setPromoBanner({ ...promoBanner, bgColor: e.target.value })}
-                    className="h-9 text-xs uppercase"
-                  />
+                  <Input id="promo-bg" type="color" value={promoBanner.bgColor || "#B3232F"} onChange={(e) => setPromoBanner({ ...promoBanner, bgColor: e.target.value })} className="size-9 p-1 shrink-0" />
+                  <Input value={promoBanner.bgColor || "#B3232F"} onChange={(e) => setPromoBanner({ ...promoBanner, bgColor: e.target.value })} className="h-9 text-xs uppercase" />
                 </div>
               </div>
             </div>
           </div>
-        </TabsContent>
+        </section>
 
-        {/* 7. Trust Strip & Instagram */}
-        <TabsContent value="extras" className="space-y-6">
-          {/* Trust Strip */}
-          <div className="rounded-sm border bg-card p-6 shadow-sm space-y-4">
-            <h2 className="font-display-italic text-2xl text-secondary">Trust Strip (4 Guarantees)</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {trustItems.map((item, i) => (
-                <div key={item.id} className="p-3 border rounded bg-surface space-y-2">
-                  <span className="font-bold text-xs uppercase text-secondary">Guarantee {i + 1}</span>
-                  <Input
-                    value={item.title}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setTrustItems(trustItems.map((t) => (t.id === item.id ? { ...t, title: val } : t)));
-                    }}
-                    placeholder="Title"
-                    className="h-8 text-xs font-semibold"
-                  />
-                  <Input
-                    value={item.text}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setTrustItems(trustItems.map((t) => (t.id === item.id ? { ...t, text: val } : t)));
-                    }}
-                    placeholder="Subtitle"
-                    className="h-8 text-xs"
-                  />
-                </div>
-              ))}
+        {/* 7. Trust Strip */}
+        <section id="trust" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">7</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Trust Strip</h2>
+            <p className="text-xs text-muted-foreground hidden sm:block">The 4 guarantee icons below best-sellers.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {trustItems.map((item, i) => (
+              <div key={item.id} className="p-3 border rounded bg-card shadow-sm space-y-2">
+                <span className="font-bold text-xs uppercase text-secondary">Guarantee {i + 1}</span>
+                <Input value={item.title} onChange={(e) => { const val = e.target.value; setTrustItems(trustItems.map((t) => (t.id === item.id ? { ...t, title: val } : t))); }} placeholder="Title" className="h-8 text-xs font-semibold" />
+                <Input value={item.text} onChange={(e) => { const val = e.target.value; setTrustItems(trustItems.map((t) => (t.id === item.id ? { ...t, text: val } : t))); }} placeholder="Subtitle" className="h-8 text-xs" />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. Instagram Gallery */}
+        <section id="instagram" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">8</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Instagram Gallery</h2>
+            <div className="ml-auto flex items-center gap-2">
+              <Label htmlFor="insta-handle" className="text-xs font-semibold">Handle:</Label>
+              <Input id="insta-handle" value={instaHandle} onChange={(e) => setInstaHandle(e.target.value)} className="h-8 text-xs w-44" />
             </div>
           </div>
-
-          {/* Instagram Section */}
-          <div className="rounded-sm border bg-card p-6 shadow-sm space-y-4">
-            <div className="flex flex-wrap justify-between items-center gap-2">
-              <div>
-                <h2 className="font-display-italic text-2xl text-secondary">Instagram Gallery</h2>
-                <p className="text-xs text-muted-foreground">Upload and reorder photos in the "Seen on the street" grid.</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+            {gallery.map((g, idx) => (
+              <div key={g.id || idx} className="border rounded p-2 bg-card shadow-sm space-y-2">
+                <ImageUploader value={g.image} onChange={(img) => { setGallery(gallery.map((x, i) => (i === idx ? { ...x, image: img } : x))); }} placeholderLabel={`IG Photo ${idx + 1}`} aspectRatio="square" />
+                <Input value={g.link || ""} onChange={(e) => { const l = e.target.value; setGallery(gallery.map((x, i) => (i === idx ? { ...x, link: l } : x))); }} placeholder="https://..." className="h-7 text-[10px]" />
               </div>
-              <div className="flex items-center gap-2">
-                <Label htmlFor="insta-handle" className="text-xs font-semibold">Handle:</Label>
-                <Input
-                  id="insta-handle"
-                  value={instaHandle}
-                  onChange={(e) => setInstaHandle(e.target.value)}
-                  className="h-8 text-xs w-44"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-              {gallery.map((g, idx) => (
-                <div key={g.id || idx} className="border rounded p-2 bg-surface space-y-2">
-                  <ImageUploader
-                    value={g.image}
-                    onChange={(img) => {
-                      setGallery(gallery.map((x, i) => (i === idx ? { ...x, image: img } : x)));
-                    }}
-                    placeholderLabel={`IG Photo ${idx + 1}`}
-                    aspectRatio="square"
-                  />
-                  <Input
-                    value={g.link || ""}
-                    onChange={(e) => {
-                      const l = e.target.value;
-                      setGallery(gallery.map((x, i) => (i === idx ? { ...x, link: l } : x)));
-                    }}
-                    placeholder="https://..."
-                    className="h-7 text-[10px]"
-                  />
-                </div>
-              ))}
-            </div>
+            ))}
           </div>
-        </TabsContent>
-      </Tabs>
+        </section>
+
+        {/* Sticky bottom Save bar */}
+        <div className="sticky bottom-4 flex justify-end gap-2 pt-6 border-t bg-background/90 backdrop-blur py-3 px-1 rounded-sm">
+          <Button type="button" variant="outline" size="sm" onClick={handleResetToDefault} className="text-xs gap-1.5 border-destructive text-destructive hover:bg-destructive/10">
+            <RefreshCw className="size-3.5" /> Reset to Default
+          </Button>
+          <Button type="button" onClick={handleSaveAndPublish} className="bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs uppercase tracking-wider gap-1.5 shadow-sm">
+            <Save className="size-3.5" /> Save &amp; Publish
+          </Button>
+        </div>
+
+      </div>
 
       {/* Hero Slide Dialog */}
       {editingSlide && (
