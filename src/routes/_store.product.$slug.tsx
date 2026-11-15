@@ -1,0 +1,194 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ChevronRight, Heart, RotateCcw, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { useState } from "react";
+
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/components/layout/SectionHeading";
+import { Price } from "@/components/product/Price";
+import { ProductGallery } from "@/components/product/ProductGallery";
+import { ProductRow } from "@/components/product/ProductRow";
+import { QtyStepper } from "@/components/product/QtyStepper";
+import { CATEGORIES, discountPercent, getProduct, isOnSale, PRODUCTS } from "@/data/products";
+import { DELIVERY_OPTIONS, FREE_SHIPPING_THRESHOLD, formatINR } from "@/lib/pricing";
+import { cn } from "@/lib/utils";
+import { useShop } from "@/store/shop";
+
+export const Route = createFileRoute("/_store/product/$slug")({
+  loader: ({ params }) => {
+    const product = getProduct(params.slug);
+    if (!product) throw notFound();
+    return { product };
+  },
+  head: ({ loaderData }) => {
+    const p = loaderData?.product;
+    if (!p) return { meta: [{ title: "Product unavailable — RYFT" }, { name: "robots", content: "noindex" }] };
+    const title = `${p.name} — ${formatINR(p.price)} | RYFT`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: p.description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: p.description },
+        { property: "og:type", content: "product" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
+  component: ProductPage,
+});
+
+function ProductPage() {
+  const { product } = Route.useLoaderData();
+  return <ProductDetail key={product.id} productSlug={product.slug} />;
+}
+
+function ProductDetail({ productSlug }: { productSlug: string }) {
+  const product = getProduct(productSlug)!;
+  const [color, setColor] = useState(product.colors[0].name);
+  const [size, setSize] = useState(product.sizes?.[0]);
+  const [qty, setQty] = useState(1);
+  const addToCart = useShop((s) => s.addToCart);
+  const toggleFavorite = useShop((s) => s.toggleFavorite);
+  const isFav = useShop((s) => s.favorites.includes(product.id));
+  const category = CATEGORIES.find((c) => c.slug === product.category)!;
+
+  const related = [
+    ...PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id),
+    ...PRODUCTS.filter((p) => p.category !== product.category).sort((a, b) => b.popularity - a.popularity),
+  ].slice(0, 8);
+
+  return (
+    <>
+      <div className="container-page py-5 md:py-8">
+        <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+          <Link to="/" className="hover:text-foreground">Home</Link>
+          <ChevronRight className="size-3" />
+          <Link to="/shop/$category" params={{ category: product.category }} className="hover:text-foreground">
+            {category.name}
+          </Link>
+          <ChevronRight className="size-3" />
+          <span className="truncate text-foreground">{product.name}</span>
+        </nav>
+
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+          <ProductGallery images={product.images} name={product.name} />
+
+          <div className="md:sticky md:top-24 md:self-start">
+            <div className="flex gap-1.5">
+              {product.isNew && <Badge variant="new">New</Badge>}
+              {isOnSale(product) && <Badge variant="sale">{discountPercent(product)}% off</Badge>}
+            </div>
+            <h1 className="mt-3 font-display-italic text-4xl text-secondary md:text-5xl">{product.name}</h1>
+            <p className="mt-1 text-xs uppercase tracking-[0.14em] text-muted-foreground">{product.material}</p>
+            <Price price={product.price} compareAt={product.compareAt} large className="mt-4" />
+            <p className="mt-1 text-xs text-muted-foreground">Inclusive of all taxes</p>
+
+            <div className="mt-6">
+              <p className="eyebrow mb-3">
+                Colour: <span className="font-medium normal-case tracking-normal text-muted-foreground">{color}</span>
+              </p>
+              <div className="flex gap-3">
+                {product.colors.map((c) => (
+                  <button
+                    key={c.name}
+                    type="button"
+                    aria-label={c.name}
+                    aria-pressed={color === c.name}
+                    onClick={() => setColor(c.name)}
+                    className={cn(
+                      "size-9 rounded-full ring-offset-2 transition",
+                      color === c.name ? "ring-2 ring-secondary" : "ring-1 ring-border hover:ring-secondary/50",
+                    )}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {product.sizes && (
+              <div className="mt-6">
+                <p className="eyebrow mb-3">Size</p>
+                <div className="flex flex-wrap gap-2">
+                  {product.sizes.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      aria-pressed={size === s}
+                      onClick={() => setSize(s)}
+                      className={cn(
+                        "h-11 min-w-14 rounded-sm border px-4 text-sm font-medium transition",
+                        size === s ? "border-secondary bg-secondary text-secondary-foreground" : "hover:border-secondary",
+                      )}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-6">
+              <p className="eyebrow mb-3">Quantity</p>
+              <QtyStepper value={qty} onChange={setQty} />
+            </div>
+
+            <div className="mt-7 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+              <Button size="xl" onClick={() => addToCart(product.id, { color, size, qty })}>
+                <ShoppingBag /> Add to cart
+              </Button>
+              <Button
+                size="xl"
+                variant="outline"
+                onClick={() => toggleFavorite(product.id)}
+                aria-pressed={isFav}
+                aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
+                className="px-5"
+              >
+                <Heart className={cn(isFav && "fill-primary text-primary")} />
+                <span className="hidden sm:inline">{isFav ? "Saved" : "Favorite"}</span>
+              </Button>
+            </div>
+
+            <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-[11px] text-muted-foreground">
+              <li className="flex flex-col items-center gap-1.5 rounded-sm bg-surface p-3"><Truck className="size-4 text-secondary" />Free over ₹{FREE_SHIPPING_THRESHOLD}</li>
+              <li className="flex flex-col items-center gap-1.5 rounded-sm bg-surface p-3"><RotateCcw className="size-4 text-secondary" />7-day returns</li>
+              <li className="flex flex-col items-center gap-1.5 rounded-sm bg-surface p-3"><ShieldCheck className="size-4 text-secondary" />Secure payment</li>
+            </ul>
+
+            <Accordion type="multiple" defaultValue={["desc"]} className="mt-6 border-t">
+              <AccordionItem value="desc">
+                <AccordionTrigger className="text-[12px] font-semibold uppercase tracking-[0.14em] hover:no-underline">Description</AccordionTrigger>
+                <AccordionContent>
+                  <p className="leading-relaxed text-muted-foreground">{product.description}</p>
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
+                    {product.details.map((d) => <li key={d}>{d}</li>)}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="delivery">
+                <AccordionTrigger className="text-[12px] font-semibold uppercase tracking-[0.14em] hover:no-underline">Delivery & returns</AccordionTrigger>
+                <AccordionContent className="space-y-2 leading-relaxed text-muted-foreground">
+                  <p>
+                    <strong className="text-foreground">{DELIVERY_OPTIONS.standard.label}:</strong> {DELIVERY_OPTIONS.standard.minDays}–{DELIVERY_OPTIONS.standard.maxDays} business days, {formatINR(DELIVERY_OPTIONS.standard.fee)} — free on orders of {formatINR(FREE_SHIPPING_THRESHOLD)}+.
+                  </p>
+                  <p>
+                    <strong className="text-foreground">{DELIVERY_OPTIONS.express.label}:</strong> {DELIVERY_OPTIONS.express.minDays}–{DELIVERY_OPTIONS.express.maxDays} business days, {formatINR(DELIVERY_OPTIONS.express.fee)}.
+                  </p>
+                  <p>Easy returns within 7 days of delivery for unused items in original packaging.</p>
+                  <Link to="/shipping-returns" className="text-foreground underline underline-offset-2">Read the full policy</Link>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+      </div>
+
+      <section className="container-page border-t py-12 md:py-16">
+        <SectionHeading eyebrow="Complete the look" title="You may also like" />
+        <ProductRow products={related} label="You may also like" />
+      </section>
+    </>
+  );
+}
