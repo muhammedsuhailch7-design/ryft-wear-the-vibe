@@ -17,6 +17,7 @@ import { SectionHeading } from "@/components/layout/SectionHeading";
 import { NewsletterForm } from "@/components/layout/Newsletter";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductRow } from "@/components/product/ProductRow";
+import { LogoImage } from "@/components/layout/Logo";
 import { useShop, type HeroSlide } from "@/store/shop";
 import { safeImageUrl } from "@/lib/placeholder";
 
@@ -77,7 +78,9 @@ function Home() {
   const bestSellers =
     bestSellersMode === "manual" && bestSellerIds.length > 0
       ? bestSellerIds.map((id) => products.find((p) => p.id === id)).filter((p): p is typeof products[0] => !!p)
-      : [...products].sort((a, b) => b.popularity - a.popularity).slice(0, 8);
+      : [...products]
+          .sort((a, b) => Number(Boolean(b.isBestSeller)) - Number(Boolean(a.isBestSeller)) || b.popularity - a.popularity)
+          .slice(0, 8);
 
   const visibleSections = [...sections].filter((s) => s.visible).sort((a, b) => a.order - b.order);
 
@@ -186,7 +189,7 @@ function Home() {
                         "Courier delivery across India",
                       ].map((t) => (
                         <span key={t} className="flex items-center gap-10">
-                          {t} <span className="text-primary-foreground/70">•</span>
+                          {t} <LogoImage className="h-5 w-auto inline-block drop-shadow-sm select-none" />
                         </span>
                       ))}
                     </div>

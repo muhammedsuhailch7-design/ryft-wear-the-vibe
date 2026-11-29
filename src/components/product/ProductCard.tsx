@@ -49,6 +49,11 @@ export function ProductCard({ product, className, eager }: { product: Product; c
 
         <div className="pointer-events-none absolute left-2 top-2 flex flex-col gap-1">
           {product.isNew && <Badge variant="new">New</Badge>}
+          {product.isBestSeller && (
+            <Badge variant="secondary" className="bg-secondary text-highlight font-bold border-none">
+              Best Seller
+            </Badge>
+          )}
           {sale && <Badge variant="sale">Sale −{discountPercent(product)}%</Badge>}
         </div>
 

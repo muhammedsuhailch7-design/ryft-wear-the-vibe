@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { UrlPicker } from "@/components/admin/UrlPicker";
 import {
   useShop,
   type CategoryTile,
@@ -260,7 +261,7 @@ const handleSaveAndPublish = () => {
             </div>
             <div>
               <Label htmlFor="ann-link" className="text-xs font-semibold">Click Destination Link</Label>
-              <Input id="ann-link" value={announcementLink} onChange={(e) => setAnnouncementLink(e.target.value)} placeholder="/shop or /shop/caps" className="mt-1" />
+              <UrlPicker id="ann-link" value={announcementLink} onChange={setAnnouncementLink} className="mt-1" />
             </div>
             <div className="pt-1">
               <p className="eyebrow text-xs mb-1.5">Preview:</p>
@@ -431,7 +432,10 @@ const handleSaveAndPublish = () => {
               <div><Label htmlFor="promo-title" className="text-xs font-semibold">Headline</Label><Input id="promo-title" value={promoBanner.title} onChange={(e) => setPromoBanner({ ...promoBanner, title: e.target.value })} className="mt-1 h-9 text-xs" /></div>
               <div className="sm:col-span-2"><Label htmlFor="promo-subtext" className="text-xs font-semibold">Subtext</Label><Textarea id="promo-subtext" value={promoBanner.subtext} onChange={(e) => setPromoBanner({ ...promoBanner, subtext: e.target.value })} className="mt-1 text-xs" /></div>
               <div><Label htmlFor="promo-btn" className="text-xs font-semibold">Button Label</Label><Input id="promo-btn" value={promoBanner.buttonText} onChange={(e) => setPromoBanner({ ...promoBanner, buttonText: e.target.value })} className="mt-1 h-9 text-xs" /></div>
-              <div><Label htmlFor="promo-link" className="text-xs font-semibold">Button Link</Label><Input id="promo-link" value={promoBanner.buttonLink} onChange={(e) => setPromoBanner({ ...promoBanner, buttonLink: e.target.value })} className="mt-1 h-9 text-xs" /></div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="promo-link" className="text-xs font-semibold">Button Destination Link</Label>
+                <UrlPicker id="promo-link" value={promoBanner.buttonLink} onChange={(val) => setPromoBanner({ ...promoBanner, buttonLink: val })} className="mt-1" />
+              </div>
               <div>
                 <Label htmlFor="promo-bg" className="text-xs font-semibold">Background Color</Label>
                 <div className="flex gap-2 mt-1">
@@ -496,7 +500,7 @@ const handleSaveAndPublish = () => {
       {/* Hero Slide Dialog */}
       {editingSlide && (
         <Dialog open={isSlideModalOpen} onOpenChange={setIsSlideModalOpen}>
-          <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto pr-3">
             <DialogHeader>
               <DialogTitle className="font-display-italic text-2xl text-secondary">
                 Edit Hero Slide
@@ -543,45 +547,47 @@ const handleSaveAndPublish = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <Label htmlFor="slide-btn1" className="text-xs font-semibold">Primary Button Label</Label>
-                  <Input
-                    id="slide-btn1"
-                    value={editingSlide.primaryBtnText}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, primaryBtnText: e.target.value })}
-                    className="mt-1 h-9 text-xs"
-                  />
+              <div className="space-y-3 rounded-sm border bg-surface/40 p-3">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="slide-btn1" className="text-xs font-semibold">Primary Button Label</Label>
+                    <Input
+                      id="slide-btn1"
+                      value={editingSlide.primaryBtnText}
+                      onChange={(e) => setEditingSlide({ ...editingSlide, primaryBtnText: e.target.value })}
+                      className="mt-1 h-9 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="slide-link1" className="text-xs font-semibold">Primary Destination Link</Label>
+                    <UrlPicker
+                      id="slide-link1"
+                      value={editingSlide.primaryBtnLink}
+                      onChange={(val) => setEditingSlide({ ...editingSlide, primaryBtnLink: val })}
+                      className="mt-1"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label htmlFor="slide-link1" className="text-xs font-semibold">Primary Button Link</Label>
-                  <Input
-                    id="slide-link1"
-                    value={editingSlide.primaryBtnLink}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, primaryBtnLink: e.target.value })}
-                    className="mt-1 h-9 text-xs"
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <Label htmlFor="slide-btn2" className="text-xs font-semibold">Secondary Button Label</Label>
-                  <Input
-                    id="slide-btn2"
-                    value={editingSlide.secondaryBtnText}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, secondaryBtnText: e.target.value })}
-                    className="mt-1 h-9 text-xs"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="slide-link2" className="text-xs font-semibold">Secondary Button Link</Label>
-                  <Input
-                    id="slide-link2"
-                    value={editingSlide.secondaryBtnLink}
-                    onChange={(e) => setEditingSlide({ ...editingSlide, secondaryBtnLink: e.target.value })}
-                    className="mt-1 h-9 text-xs"
-                  />
+                <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t">
+                  <div>
+                    <Label htmlFor="slide-btn2" className="text-xs font-semibold">Secondary Button Label</Label>
+                    <Input
+                      id="slide-btn2"
+                      value={editingSlide.secondaryBtnText}
+                      onChange={(e) => setEditingSlide({ ...editingSlide, secondaryBtnText: e.target.value })}
+                      className="mt-1 h-9 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="slide-link2" className="text-xs font-semibold">Secondary Destination Link</Label>
+                    <UrlPicker
+                      id="slide-link2"
+                      value={editingSlide.secondaryBtnLink}
+                      onChange={(val) => setEditingSlide({ ...editingSlide, secondaryBtnLink: val })}
+                      className="mt-1"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -606,7 +612,7 @@ const handleSaveAndPublish = () => {
       {/* Category Tile Dialog */}
       {editingCat && (
         <Dialog open={isCatModalOpen} onOpenChange={setIsCatModalOpen}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto pr-3">
             <DialogHeader>
               <DialogTitle className="font-display-italic text-2xl text-secondary">
                 Edit Category Tile
@@ -629,7 +635,15 @@ const handleSaveAndPublish = () => {
                     id="cat-name"
                     required
                     value={editingCat.name}
-                    onChange={(e) => setEditingCat({ ...editingCat, name: e.target.value })}
+                    onChange={(e) => {
+                      const newName = e.target.value;
+                      const autoSlug = newName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+                      setEditingCat({
+                        ...editingCat,
+                        name: newName,
+                        slug: editingCat.slug === "new-category" || !editingCat.slug ? autoSlug : editingCat.slug,
+                      });
+                    }}
                     className="mt-1 h-9 text-xs"
                   />
                 </div>
@@ -637,13 +651,26 @@ const handleSaveAndPublish = () => {
                   <Label htmlFor="cat-slug" className="text-xs font-semibold">Slug (URL)</Label>
                   <Input
                     id="cat-slug"
+                    list="cat-slug-suggestions"
                     required
                     value={editingCat.slug}
-                    onChange={(e) => setEditingCat({ ...editingCat, slug: e.target.value })}
-                    className="mt-1 h-9 text-xs"
+                    onChange={(e) => setEditingCat({ ...editingCat, slug: e.target.value.toLowerCase().replace(/\s+/g, "-") })}
+                    className="mt-1 h-9 text-xs font-mono"
+                    placeholder="e.g. belts, caps"
                   />
+                  <datalist id="cat-slug-suggestions">
+                    <option value="belts">Belts Collection</option>
+                    <option value="caps">Caps & Headwear</option>
+                    <option value="wallets">Wallets & Holders</option>
+                    <option value="chains">Chains & Jewelry</option>
+                    <option value="sunglasses">Sunglasses & Eyewear</option>
+                    <option value="bracelets">Bracelets & Rings</option>
+                  </datalist>
                 </div>
               </div>
+              <p className="text-[11px] text-muted-foreground -mt-2">
+                Links to: <code className="text-secondary font-semibold">/shop/{editingCat.slug || "..."}</code>
+              </p>
 
               <div>
                 <Label htmlFor="cat-blurb" className="text-xs font-semibold">Blurb</Label>

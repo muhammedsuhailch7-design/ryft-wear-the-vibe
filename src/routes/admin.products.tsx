@@ -56,6 +56,7 @@ function AdminProductsManager() {
   const [material, setMaterial] = useState("Genuine Leather");
   const [stock, setStock] = useState<number>(20);
   const [isNew, setIsNew] = useState(false);
+  const [isBestSeller, setIsBestSeller] = useState(false);
   const [isPublished, setIsPublished] = useState(true);
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<string[]>([""]);
@@ -88,6 +89,7 @@ function AdminProductsManager() {
     setMaterial("Full-grain Leather");
     setStock(25);
     setIsNew(true);
+    setIsBestSeller(false);
     setIsPublished(true);
     setDescription("High quality streetwear fashion accessory crafted for daily wear.");
     setImages([""]);
@@ -105,7 +107,8 @@ function AdminProductsManager() {
     setCompareAt(p.compareAt);
     setMaterial(p.material);
     setStock(p.stock ?? 20);
-    setIsNew(p.isNew);
+    setIsNew(Boolean(p.isNew));
+    setIsBestSeller(Boolean(p.isBestSeller));
     setIsPublished(p.isPublished ?? true);
     setDescription(p.description);
     setImages(p.images && p.images.length > 0 ? [...p.images] : [""]);
@@ -152,13 +155,14 @@ function AdminProductsManager() {
       material,
       stock: Number(stock),
       isNew,
+      isBestSeller,
       isPublished,
       description,
       images: finalImages,
       colors: parsedColors.length > 0 ? parsedColors : [{ name: "Standard", hex: "#111111" }],
       sizes: parsedSizes.length > 0 ? parsedSizes : undefined,
       details: ["Streetwear certified", "Premium hardware", "Made for Indian streets"],
-      popularity: 80,
+      popularity: isBestSeller ? 98 : 80,
       addedOn: new Date().toISOString().split("T")[0],
     };
 
@@ -321,7 +325,19 @@ function AdminProductsManager() {
                         />
                         <div>
                           <p className="font-bold text-foreground text-xs">{p.name}</p>
-                          <p className="text-[11px] text-muted-foreground font-mono">/{p.slug}</p>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span className="text-[11px] text-muted-foreground font-mono">/{p.slug}</span>
+                            {p.isNew && (
+                              <span className="rounded bg-highlight px-1.5 py-0.2 text-[9px] font-bold text-highlight-foreground uppercase">
+                                NEW
+                              </span>
+                            )}
+                            {p.isBestSeller && (
+                              <span className="rounded bg-secondary px-1.5 py-0.2 text-[9px] font-bold text-highlight uppercase">
+                                BEST SELLER
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -389,7 +405,7 @@ function AdminProductsManager() {
 
       {/* Add / Edit Product Dialog */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-h-[88vh] overflow-y-auto pr-3">
           <DialogHeader>
             <DialogTitle className="font-display-italic text-2xl text-secondary">
               {editingId ? "Edit Product" : "Add New Fashion Accessory"}
@@ -569,12 +585,28 @@ function AdminProductsManager() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-3">
-              <div className="flex items-center gap-2">
-                <Switch id="prod-new" checked={isNew} onCheckedChange={setIsNew} />
-                <Label htmlFor="prod-new" className="text-xs font-semibold">Mark as "NEW" Drop</Label>
-              </div>
+            <div className="rounded-sm border bg-surface/50 p-3 space-y-3">
+              <Label className="text-xs font-semibold text-secondary uppercase tracking-wider">Product Badges & Curation</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex items-center justify-between rounded border bg-card p-2.5">
+                  <div>
+                    <Label htmlFor="prod-new" className="text-xs font-semibold block cursor-pointer">Mark as "NEW" Drop</Label>
+                    <p className="text-[11px] text-muted-foreground">Adds NEW badge & ranks in New Arrivals</p>
+                  </div>
+                  <Switch id="prod-new" checked={isNew} onCheckedChange={setIsNew} />
+                </div>
 
+                <div className="flex items-center justify-between rounded border bg-card p-2.5">
+                  <div>
+                    <Label htmlFor="prod-best" className="text-xs font-semibold block cursor-pointer">Mark as "BEST SELLER"</Label>
+                    <p className="text-[11px] text-muted-foreground">Adds Best Seller badge & ranks in Best Sellers</p>
+                  </div>
+                  <Switch id="prod-best" checked={isBestSeller} onCheckedChange={setIsBestSeller} />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t pt-3">
               <div className="flex items-center gap-2">
                 <Switch id="prod-pub" checked={isPublished} onCheckedChange={setIsPublished} />
                 <Label htmlFor="prod-pub" className="text-xs font-semibold">Published in Store</Label>

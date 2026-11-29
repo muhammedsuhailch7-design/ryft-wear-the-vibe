@@ -34,6 +34,7 @@ export type Product = {
   material: string;
   sizes?: string[];
   isNew: boolean;
+  isBestSeller?: boolean;
   popularity: number;
   addedOn: string;
   description: string;
