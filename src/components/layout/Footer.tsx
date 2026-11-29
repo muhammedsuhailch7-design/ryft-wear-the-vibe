@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Facebook, Instagram, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
 
-import logo from "@/assets/ryft-logo.png.asset.json";
 import { useShop } from "@/store/shop";
+import { Logo } from "./Logo";
 import { NAV_LINKS } from "./nav";
 import { NewsletterForm } from "./Newsletter";
 
@@ -23,9 +23,7 @@ export function Footer() {
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container-page grid gap-10 py-12 md:grid-cols-2 md:py-16 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div>
-          <Link to="/" className="inline-block">
-            <img src={logo.url} alt="Ryft — Wear the Vibe" className="h-14 w-auto" loading="lazy" />
-          </Link>
+          <Logo imgClassName="h-12 w-auto" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-secondary-foreground/80">
             {settings.footerAbout}
           </p>

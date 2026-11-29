@@ -17,10 +17,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import logo from "@/assets/ryft-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useShop, type User } from "@/store/shop";
+import { LogoImage } from "@/components/layout/Logo";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -127,7 +127,7 @@ function AdminLayout() {
         {/* Brand header */}
         <div className="h-16 flex items-center justify-between px-5 border-b border-white/10">
           <Link to="/admin" className="flex items-center gap-2">
-            <img src={logo.url} alt="Ryft" className="h-8 w-auto" />
+            <LogoImage className="h-8 w-auto" />
             <span className="font-display-italic text-lg tracking-wider text-highlight">
               ADMIN
             </span>
@@ -176,7 +176,7 @@ function AdminLayout() {
           >
             <Menu className="size-5" />
           </button>
-          <img src={logo.url} alt="Ryft" className="h-7 w-auto" />
+          <LogoImage className="h-7 w-auto" />
           <span className="font-display-italic text-sm text-highlight">ADMIN</span>
         </div>
 
@@ -190,7 +190,7 @@ function AdminLayout() {
         <SheetContent side="left" className="w-64 bg-secondary text-secondary-foreground p-0 flex flex-col">
           <SheetTitle className="sr-only">Admin Navigation</SheetTitle>
           <div className="h-14 flex items-center px-4 border-b border-white/10">
-            <img src={logo.url} alt="Ryft" className="h-7 w-auto" />
+            <LogoImage className="h-7 w-auto" />
             <span className="ml-2 font-display-italic text-sm text-highlight">ADMIN PANEL</span>
           </div>
           {renderNavLinks(() => setMobileDrawerOpen(false))}

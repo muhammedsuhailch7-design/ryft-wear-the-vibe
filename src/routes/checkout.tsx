@@ -14,7 +14,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
-import logo from "@/assets/ryft-logo.png.asset.json";
+import { LogoImage } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -202,7 +202,7 @@ function CheckoutPage() {
       <header className="border-b bg-card sticky top-0 z-30">
         <div className="container-page flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo.url} alt="RYFT" className="h-9 w-auto" />
+            <LogoImage className="h-9 w-auto" />
           </Link>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             <Lock className="size-4 text-emerald-600" />

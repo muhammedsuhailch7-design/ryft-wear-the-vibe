@@ -3,7 +3,7 @@ import { ArrowRight, Lock, Mail, Phone, ShieldCheck, Sparkles, UserCheck } from 
 import { useState } from "react";
 import { toast } from "sonner";
 
-import logo from "@/assets/ryft-logo.png.asset.json";
+import { LogoImage } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -132,7 +132,7 @@ function LoginPage() {
         {/* Header with Ryft logo */}
         <div className="text-center mb-6">
           <Link to="/" className="inline-block">
-            <img src={logo.url} alt="RYFT — Wear the Vibe" className="h-12 w-auto mx-auto" />
+            <LogoImage className="h-12 w-auto mx-auto" />
           </Link>
           <h1 className="mt-4 font-display-italic text-3xl text-secondary">
             Welcome to Ryft

@@ -186,7 +186,7 @@ function Home() {
                         "Courier delivery across India",
                       ].map((t) => (
                         <span key={t} className="flex items-center gap-10">
-                          {t} <span className="text-primary-foreground">★</span>
+                          {t} <span className="text-primary-foreground/70">•</span>
                         </span>
                       ))}
                     </div>

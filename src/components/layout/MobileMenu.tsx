@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useShop } from "@/store/shop";
 import { safeImageUrl } from "@/lib/placeholder";
-import { Logo } from "./Logo";
+import { Logo, LogoImage } from "./Logo";
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
@@ -44,8 +44,8 @@ export function MobileMenu() {
             onClick={close}
             className="flex items-center gap-3 border-b py-3 text-sm font-semibold uppercase tracking-[0.12em]"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-sm bg-surface overflow-hidden">
-              <Logo imgClassName="h-7 w-auto" />
+            <span className="grid size-11 shrink-0 place-items-center rounded-sm bg-surface overflow-hidden p-1">
+              <LogoImage className="h-6 w-auto" />
             </span>
             <span className="flex-1">New Arrivals</span>
             <ChevronRight className="size-4 text-muted-foreground" />
