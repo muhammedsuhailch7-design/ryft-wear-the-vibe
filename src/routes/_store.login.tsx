@@ -62,13 +62,15 @@ function loadGoogleScript(): Promise<void> {
   });
 }
 
+type LoginStep = "email" | "otp" | "admin-password";
+
 function LoginPage() {
   const navigate = useNavigate();
   const login = useShop((s) => s.login);
   const adminAuth = useShop((s) => s.adminAuth) || DEFAULT_ADMIN_AUTH;
 
   const [email, setEmail] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
+  const [step, setStep] = useState<LoginStep>("email");
   const [otp, setOtp] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [sending, setSending] = useState(false);
@@ -126,7 +128,7 @@ function LoginPage() {
   const handleGoogleLogin = async () => {
     if (!googleClientId) {
       toast.info("Google Sign-In is currently unavailable", {
-        description: "Please sign in with Email OTP below.",
+        description: "Please sign in with your email below.",
       });
       return;
     }
@@ -175,10 +177,16 @@ function LoginPage() {
     }
   };
 
-  const handleSendOtp = async (e?: React.FormEvent) => {
+  const handleEmailContinue = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!cleanEmail || !cleanEmail.includes("@")) {
       toast.error("Please enter a valid email address");
+      return;
+    }
+
+    if (isAdminEmail) {
+      setAdminPassword("");
+      setStep("admin-password");
       return;
     }
 
@@ -193,9 +201,8 @@ function LoginPage() {
         return;
       }
 
-      setOtpSent(true);
       setOtp("");
-      setAdminPassword("");
+      setStep("otp");
       setCooldown(60);
       toast.success(`Verification code sent to ${cleanEmail}`, {
         description: "Please check your inbox. Code expires in 5 minutes.",
@@ -214,20 +221,13 @@ function LoginPage() {
       return;
     }
 
-    if (isAdminEmail && adminPassword !== adminAuth.password) {
-      toast.error("Incorrect password", {
-        description: "Please enter the correct store owner password.",
-      });
-      return;
-    }
-
     setVerifying(true);
     try {
       const result = await verifyEmailOtpFn({ data: { email: cleanEmail, otp: otp.trim() } });
       if (!result.ok) {
         if (result.invalidated) {
           setOtp("");
-          setOtpSent(false);
+          setStep("email");
         }
         toast.error(result.error || "Invalid OTP code");
         return;
@@ -241,6 +241,23 @@ function LoginPage() {
     }
   };
 
+  const handleAdminPasswordLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (adminPassword !== adminAuth.password) {
+      toast.error("Incorrect password", {
+        description: "Please check your password and try again.",
+      });
+      return;
+    }
+    completeLoginForEmail(cleanEmail);
+  };
+
+  const resetToEmail = () => {
+    setStep("email");
+    setOtp("");
+    setAdminPassword("");
+  };
+
   return (
     <div className="container-page py-10 md:py-16 flex justify-center">
       <div className="w-full max-w-md rounded-sm border bg-card p-6 sm:p-8 shadow-sm">
@@ -252,7 +269,7 @@ function LoginPage() {
             Customer Login
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Sign in with your Google account or verified Email OTP.
+            Sign in with your Google account or email address.
           </p>
         </div>
 
@@ -289,13 +306,13 @@ function LoginPage() {
           <div className="relative flex items-center py-1">
             <div className="grow border-t" />
             <span className="mx-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-              or with email OTP
+              or continue with email
             </span>
             <div className="grow border-t" />
           </div>
 
-          {!otpSent ? (
-            <form onSubmit={handleSendOtp} className="space-y-4">
+          {step === "email" && (
+            <form onSubmit={handleEmailContinue} className="space-y-4">
               <div>
                 <Label htmlFor="login-email" className="text-xs font-semibold flex items-center gap-1.5">
                   <Mail className="size-3.5 text-muted-foreground" /> Email Address
@@ -322,11 +339,13 @@ function LoginPage() {
                   ? "Sending Code..."
                   : cooldown > 0
                     ? `Wait ${cooldown}s`
-                    : "Send OTP to Email"}{" "}
+                    : "Continue with Email"}{" "}
                 <ArrowRight className="size-4" />
               </Button>
             </form>
-          ) : (
+          )}
+
+          {step === "otp" && (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div className="rounded border border-primary/20 bg-primary/5 p-3 text-xs flex items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -337,11 +356,7 @@ function LoginPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setOtpSent(false);
-                    setOtp("");
-                    setAdminPassword("");
-                  }}
+                  onClick={resetToEmail}
                   className="text-[11px] font-bold text-primary underline hover:opacity-80 shrink-0"
                 >
                   Change
@@ -366,23 +381,6 @@ function LoginPage() {
                 />
               </div>
 
-              {isAdminEmail && (
-                <div>
-                  <Label htmlFor="admin-pass" className="text-xs font-semibold flex items-center gap-1.5">
-                    <Lock className="size-3.5 text-secondary" /> Password
-                  </Label>
-                  <Input
-                    id="admin-pass"
-                    type="password"
-                    required
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Enter password"
-                    className="mt-1.5 h-10 text-xs"
-                  />
-                </div>
-              )}
-
               <Button
                 type="submit"
                 size="lg"
@@ -396,12 +394,51 @@ function LoginPage() {
                 <button
                   type="button"
                   disabled={sending || cooldown > 0}
-                  onClick={() => void handleSendOtp()}
+                  onClick={() => void handleEmailContinue()}
                   className="text-xs text-muted-foreground hover:text-foreground underline disabled:opacity-50 disabled:no-underline"
                 >
                   {cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Didn't receive code? Resend OTP"}
                 </button>
               </div>
+            </form>
+          )}
+
+          {step === "admin-password" && (
+            <form onSubmit={handleAdminPasswordLogin} className="space-y-4">
+              <div className="rounded border bg-surface p-3 text-xs flex items-center justify-between gap-2">
+                <span className="font-semibold text-secondary truncate">{cleanEmail}</span>
+                <button
+                  type="button"
+                  onClick={resetToEmail}
+                  className="text-[11px] font-bold text-primary underline hover:opacity-80 shrink-0"
+                >
+                  Change
+                </button>
+              </div>
+
+              <div>
+                <Label htmlFor="admin-pass" className="text-xs font-semibold flex items-center gap-1.5">
+                  <Lock className="size-3.5 text-secondary" /> Password
+                </Label>
+                <Input
+                  id="admin-pass"
+                  type="password"
+                  required
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="mt-1.5 h-10 text-xs"
+                  autoFocus
+                />
+              </div>
+
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full bg-primary hover:bg-primary-hover text-xs font-bold uppercase tracking-wider h-11 shadow-sm"
+              >
+                Sign In <ArrowRight className="size-4" />
+              </Button>
             </form>
           )}
 
