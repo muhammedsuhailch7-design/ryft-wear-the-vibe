@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Lock, MessageSquare } from "lucide-react";
+import { ArrowRight, Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -13,92 +13,185 @@ export const Route = createFileRoute("/_store/login")({
   head: () => ({
     meta: [
       { title: "Customer Login — RYFT" },
-      { name: "description", content: "Sign in with your mobile number and OTP." },
+      { name: "description", content: "Sign in with Google or your email address." },
     ],
   }),
   component: LoginPage,
 });
 
-const normalizeIndianPhone = (value: string) => value.replace(/\D/g, "").slice(-10);
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        oauth2?: {
+          initTokenClient: (config: {
+            client_id: string;
+            scope: string;
+            callback: (resp: { access_token?: string; error?: string }) => void;
+          }) => { requestAccessToken: () => void };
+        };
+      };
+    };
+  }
+}
 
-const DEMO_OTP = "749216";
+function loadGoogleScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (window.google?.accounts?.oauth2) {
+      resolve();
+      return;
+    }
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://accounts.google.com/gsi/client"]',
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("Failed to load Google Sign-In")), {
+        once: true,
+      });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Google Sign-In"));
+    document.head.appendChild(script);
+  });
+}
 
 function LoginPage() {
   const navigate = useNavigate();
   const login = useShop((s) => s.login);
   const adminAuth = useShop((s) => s.adminAuth) || DEFAULT_ADMIN_AUTH;
 
-  const [phone, setPhone] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [adminPassword, setAdminPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  const cleanPhone = normalizeIndianPhone(phone);
-  const adminCleanPhone = normalizeIndianPhone(adminAuth.phone);
-  const isAdminPhone = Boolean(cleanPhone) && cleanPhone === adminCleanPhone;
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
-  const handleSendOtp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (cleanPhone.length !== 10) {
-      toast.error("Please enter a valid 10-digit mobile number");
-      return;
-    }
-    setOtpSent(true);
-    setOtp("");
-    setAdminPassword("");
-    toast.success(`OTP sent to +91 ${cleanPhone}`, {
-      description: `Test mode OTP: ${DEMO_OTP} (Connect an SMS provider for live SMS)`,
-    });
-  };
+  const completeLoginForEmail = (
+    userEmail: string,
+    profile?: { name?: string; avatar?: string },
+  ) => {
+    const cleanEmail = userEmail.trim().toLowerCase();
+    const isAdminEmail = cleanEmail === adminAuth.email.trim().toLowerCase();
 
-  const handleVerifyOtp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (otp.trim() !== DEMO_OTP) {
-      toast.error("Invalid OTP code", {
-        description: `Please enter the 6-digit OTP (${DEMO_OTP} in test mode).`,
-      });
-      return;
-    }
-
-    if (isAdminPhone) {
-      if (adminPassword !== adminAuth.password) {
-        toast.error("Incorrect Admin Password", {
-          description: "Please enter your store owner password to continue.",
-        });
-        return;
-      }
-
+    if (isAdminEmail) {
       const adminUser: User = {
         id: "u-admin",
         name: adminAuth.name,
         email: adminAuth.email,
         phone: adminAuth.phone,
+        avatar: profile?.avatar,
         role: "admin",
         createdAt: new Date().toISOString(),
       };
-
       login(adminUser);
       navigate({ to: "/admin" });
       return;
     }
 
-    const user: User = {
+    const fallbackName = cleanEmail.split("@")[0]?.replace(/[._-]+/g, " ") || "Ryft Shopper";
+    const customerUser: User = {
       id: `u-${Date.now().toString().slice(-4)}`,
-      name: `Ryft Shopper (${cleanPhone.slice(-4)})`,
-      email: `${cleanPhone}@customer.ryft.in`,
-      phone: `+91 ${cleanPhone}`,
+      name: profile?.name || fallbackName.replace(/\b\w/g, (c) => c.toUpperCase()),
+      email: cleanEmail,
+      phone: "",
+      avatar: profile?.avatar,
       role: "customer",
       createdAt: new Date().toISOString(),
     };
 
-    login(user);
+    login(customerUser);
     navigate({ to: "/profile" });
+  };
+
+  const handleGoogleLogin = async () => {
+    if (!googleClientId) {
+      toast.info("Google Sign-In is not configured yet", {
+        description: "Add VITE_GOOGLE_CLIENT_ID to your .env file, or sign in with email below.",
+      });
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      await loadGoogleScript();
+      const oauth2 = window.google?.accounts?.oauth2;
+      if (!oauth2) {
+        throw new Error("Google OAuth unavailable");
+      }
+
+      const client = oauth2.initTokenClient({
+        client_id: googleClientId,
+        scope: "openid email profile",
+        callback: async (resp) => {
+          if (resp.error || !resp.access_token) {
+            setGoogleLoading(false);
+            toast.error("Google sign-in cancelled");
+            return;
+          }
+          try {
+            const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: `Bearer ${resp.access_token}` },
+            });
+            const info = (await res.json()) as {
+              email?: string;
+              name?: string;
+              picture?: string;
+            };
+            if (!info.email) {
+              throw new Error("No email returned from Google");
+            }
+            completeLoginForEmail(info.email, { name: info.name, avatar: info.picture });
+          } catch {
+            toast.error("Could not fetch Google account details");
+          } finally {
+            setGoogleLoading(false);
+          }
+        },
+      });
+      client.requestAccessToken();
+    } catch {
+      setGoogleLoading(false);
+      toast.error("Unable to start Google Sign-In");
+    }
+  };
+
+  const handleEmailLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+
+    const isAdminEmail = cleanEmail === adminAuth.email.trim().toLowerCase();
+    if (isAdminEmail) {
+      if (password !== adminAuth.password) {
+        toast.error("Incorrect password", {
+          description: "Please check your password and try again.",
+        });
+        return;
+      }
+      completeLoginForEmail(cleanEmail);
+      return;
+    }
+
+    if (password.length < 4) {
+      toast.error("Please enter a password (minimum 4 characters)");
+      return;
+    }
+
+    completeLoginForEmail(cleanEmail);
   };
 
   return (
     <div className="container-page py-10 md:py-16 flex justify-center">
       <div className="w-full max-w-md rounded-sm border bg-card p-6 sm:p-8 shadow-sm">
-        {/* Header with Ryft logo */}
         <div className="text-center mb-6">
           <Link to="/" className="inline-block">
             <LogoImage className="h-12 w-auto mx-auto" />
@@ -107,126 +200,95 @@ function LoginPage() {
             Customer Login
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Enter your mobile number to receive a one-time password (OTP).
+            Sign in with your Google account or email address.
           </p>
         </div>
 
         <div className="space-y-4">
-          {!otpSent ? (
-            <form onSubmit={handleSendOtp} className="space-y-4">
-              <div>
-                <Label htmlFor="cust-phone" className="text-xs font-semibold">
-                  10-Digit Mobile Number
-                </Label>
-                <div className="flex gap-2 mt-1.5">
-                  <span className="grid place-items-center rounded border bg-surface px-3 text-xs font-mono font-bold text-secondary">
-                    +91
-                  </span>
-                  <Input
-                    id="cust-phone"
-                    type="tel"
-                    required
-                    maxLength={14}
-                    placeholder="98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="h-10 text-sm font-mono tracking-wider"
-                    autoFocus
-                  />
-                </div>
-                <p className="mt-1.5 text-[11px] text-muted-foreground">
-                  Courier delivery updates & order receipts will be sent to this number.
-                </p>
-              </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={googleLoading}
+            onClick={handleGoogleLogin}
+            className="w-full h-11 text-xs font-bold tracking-wide gap-2.5 bg-background hover:bg-surface"
+          >
+            <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+              />
+            </svg>
+            {googleLoading ? "Connecting to Google..." : "Continue with Google"}
+          </Button>
 
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full bg-primary hover:bg-primary-hover text-xs font-bold uppercase tracking-wider h-11 shadow-sm"
-              >
-                <MessageSquare className="size-4" /> Send OTP Code
-              </Button>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <div className="rounded border border-primary/20 bg-primary/5 p-3 text-xs flex items-center justify-between">
-                <div>
-                  <p className="font-semibold text-secondary">OTP sent to +91 {cleanPhone}</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Enter the 6-digit code sent to your mobile
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOtpSent(false);
-                    setOtp("");
-                    setAdminPassword("");
-                  }}
-                  className="text-[11px] font-bold text-primary underline hover:opacity-80"
-                >
-                  Change
-                </button>
-              </div>
+          <div className="relative flex items-center py-1">
+            <div className="grow border-t" />
+            <span className="mx-3 text-[11px] uppercase tracking-wider text-muted-foreground">
+              or with email
+            </span>
+            <div className="grow border-t" />
+          </div>
 
-              <div>
-                <Label htmlFor="otp-input" className="text-xs font-semibold">
-                  Enter 6-Digit OTP Code
-                </Label>
-                <Input
-                  id="otp-input"
-                  type="text"
-                  inputMode="numeric"
-                  required
-                  maxLength={6}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  placeholder="Enter OTP"
-                  className="mt-1.5 h-11 text-center font-mono text-xl tracking-[0.3em] font-bold"
-                  autoFocus
-                />
-              </div>
+          <form onSubmit={handleEmailLogin} className="space-y-4">
+            <div>
+              <Label htmlFor="login-email" className="text-xs font-semibold flex items-center gap-1.5">
+                <Mail className="size-3.5 text-muted-foreground" /> Email Address
+              </Label>
+              <Input
+                id="login-email"
+                type="email"
+                required
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1.5 h-10 text-xs"
+                autoFocus
+              />
+            </div>
 
-              {isAdminPhone && (
-                <div>
-                  <Label htmlFor="admin-pass" className="text-xs font-semibold flex items-center gap-1.5">
-                    <Lock className="size-3.5 text-secondary" /> Password
-                  </Label>
-                  <Input
-                    id="admin-pass"
-                    type="password"
-                    required
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Enter password"
-                    className="mt-1.5 h-10 text-xs"
-                  />
-                </div>
-              )}
+            <div>
+              <Label htmlFor="login-password" className="text-xs font-semibold flex items-center gap-1.5">
+                <Lock className="size-3.5 text-muted-foreground" /> Password
+              </Label>
+              <Input
+                id="login-password"
+                type="password"
+                required
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1.5 h-10 text-xs"
+              />
+            </div>
 
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full bg-primary hover:bg-primary-hover text-xs font-bold uppercase tracking-wider h-11 shadow-sm"
-              >
-                Verify & Sign In <ArrowRight className="size-4" />
-              </Button>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full bg-primary hover:bg-primary-hover text-xs font-bold uppercase tracking-wider h-11 shadow-sm"
+            >
+              Sign In <ArrowRight className="size-4" />
+            </Button>
+          </form>
 
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    toast.success(`New OTP sent to +91 ${cleanPhone}`, {
-                      description: `Test mode OTP: ${DEMO_OTP}`,
-                    });
-                  }}
-                  className="text-xs text-muted-foreground hover:text-foreground underline"
-                >
-                  Didn't receive code? Resend OTP
-                </button>
-              </div>
-            </form>
-          )}
+          <p className="pt-2 text-center text-xs text-muted-foreground">
+            New to Ryft?{" "}
+            <Link to="/signup" className="font-semibold text-primary hover:underline">
+              Create an account
+            </Link>
+          </p>
         </div>
       </div>
     </div>

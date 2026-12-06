@@ -7,7 +7,7 @@ import { LogoImage } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useShop, type User } from "@/store/shop";
+import { DEFAULT_ADMIN_AUTH, useShop, type User } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/signup")({
   head: () => ({
@@ -28,6 +28,8 @@ function SignupPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
+  const adminAuth = useShop((s) => s.adminAuth) || DEFAULT_ADMIN_AUTH;
+
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email) {
@@ -35,12 +37,18 @@ function SignupPage() {
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail === adminAuth.email.trim().toLowerCase()) {
+      toast.error("This email is reserved. Please use the login page.");
+      return;
+    }
+
     const newUser: User = {
       id: `u-${Date.now().toString().slice(-4)}`,
-      name,
-      email: email.toLowerCase(),
-      phone: phone ? `+91 ${phone.replace("+91", "").trim()}` : "+91 98765 43210",
-      role: email.toLowerCase() === "admin@ryft.in" ? "admin" : "customer",
+      name: name.trim(),
+      email: normalizedEmail,
+      phone: phone ? `+91 ${phone.replace("+91", "").trim()}` : "",
+      role: "customer",
       createdAt: new Date().toISOString(),
     };
 
