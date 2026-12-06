@@ -272,13 +272,14 @@ const DEFAULT_SETTINGS: StoreSettings = {
   standardShippingFee: 79,
   expressShippingFee: 149,
   addressLines: [
-    "Ryft Accessories, 12/340 Logan's Road",
-    "Near Old Bus Stand, Thalassery",
-    "Kannur, Kerala 670101",
+    "RYFT STORE",
+    "Near Axis Bank, New Complex",
+    "Graphe Tower, 1st Floor",
+    "Thalassery, Kerala 670101",
   ],
-  phone: "+91 98765 43210",
-  whatsapp: "https://wa.me/919876543210",
-  email: "hello@ryft.in",
+  phone: "+91 9207877079",
+  whatsapp: "https://wa.me/919207877079",
+  email: "",
   instagram: "@ryft.thalassery",
   facebook: "https://facebook.com/ryft.thalassery",
   youtube: "https://youtube.com/@ryft-thalassery",
@@ -712,7 +713,7 @@ export const useShop = create<ShopState>()(
       merge: (persisted, current) => {
         const old = persisted as Partial<ShopState>;
         const { user: _user, userRoles: _roles, addresses: _addresses, orders: _orders, adminAuth: _auth, ...safe } = old;
-        return { ...current, ...safe, user: null, addresses: [], orders: [], accountReady: false };
+        return { ...current, ...safe, storeSettings: { ...current.storeSettings, ...safe.storeSettings, addressLines: DEFAULT_SETTINGS.addressLines, phone: DEFAULT_SETTINGS.phone, whatsapp: DEFAULT_SETTINGS.whatsapp, email: DEFAULT_SETTINGS.email }, user: null, addresses: [], orders: [], accountReady: false };
       },
       partialize: (s) => ({
         cart: s.cart,

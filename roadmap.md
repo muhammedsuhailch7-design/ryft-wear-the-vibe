@@ -10,4 +10,7 @@
 - [x] Confirm the more cost-friendly payment option
 - [ ] Connect Razorpay and verify payments — blocked: user needs Razorpay test credentials
 - [x] Explain Razorpay account setup and obtaining test keys
-- [ ] Confirm real store contact details — blocked: owner must supply address, phone, WhatsApp, email, and social links
+- [x] Update confirmed store address — near Axis Bank, New Complex, Graphe Tower, 1st Floor, Thalassery, Kerala 670101
+- [x] Update confirmed phone and WhatsApp number — +91 9207877079
+- [x] Omit customer-support email as requested
+- [ ] Confirm social links — blocked: owner must supply social links

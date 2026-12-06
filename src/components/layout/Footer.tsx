@@ -102,9 +102,11 @@ export function Footer() {
             <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className={`flex items-center gap-3 ${linkCls}`}>
               <Phone className="size-4 shrink-0 text-highlight" /> {settings.phone}
             </a>
-            <a href={`mailto:${settings.email}`} className={`flex items-center gap-3 break-all ${linkCls}`}>
-              <Mail className="size-4 shrink-0 text-highlight" /> {settings.email}
-            </a>
+            {settings.email && (
+              <a href={`mailto:${settings.email}`} className={`flex items-center gap-3 break-all ${linkCls}`}>
+                <Mail className="size-4 shrink-0 text-highlight" /> {settings.email}
+              </a>
+            )}
           </div>
           <div className="mt-6">
             <ColTitle>Get the drop first</ColTitle>

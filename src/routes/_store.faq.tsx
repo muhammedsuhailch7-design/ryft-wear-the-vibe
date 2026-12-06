@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_store/faq")({
 const FAQS = [
   {
     q: "Where is Ryft located and where do you ship?",
-    a: "Ryft is based in Thalassery, Kerala, India (on Logan's Road near Old Bus Stand). We ship courier packages across every serviceable PIN code in India, including all major metros, tier-2, and tier-3 towns.",
+    a: "RYFT STORE is near Axis Bank, New Complex, Graphe Tower, 1st Floor, Thalassery, Kerala, PIN 670101. We ship courier packages across every serviceable PIN code in India, including all major metros, tier-2, and tier-3 towns.",
   },
   {
     q: "How do I choose the correct belt size?",
@@ -89,11 +89,13 @@ function FAQPage() {
               Call {settings.phone}
             </a>
           </Button>
-          <Button asChild variant="outline" size="sm">
-            <a href={`mailto:${settings.email}`}>
-              <Mail className="size-4" /> Email Us
-            </a>
-          </Button>
+          {settings.email && (
+            <Button asChild variant="outline" size="sm">
+              <a href={`mailto:${settings.email}`}>
+                <Mail className="size-4" /> Email Us
+              </a>
+            </Button>
+          )}
         </div>
       </div>
     </div>

@@ -11,9 +11,9 @@ export const NAV_LINKS: { label: string; collection: ShopCollection }[] = [
 
 export const STORE = {
   name: "Ryft",
-  address: ["Ryft Accessories, 12/340 Logan's Road", "Near Old Bus Stand, Thalassery", "Kannur, Kerala 670101"],
-  phone: "+91 98765 43210",
-  whatsapp: "https://wa.me/919876543210",
-  email: "hello@ryft.in",
+  address: ["RYFT STORE", "Near Axis Bank, New Complex", "Graphe Tower, 1st Floor", "Thalassery, Kerala 670101"],
+  phone: "+91 9207877079",
+  whatsapp: "https://wa.me/919207877079",
+  email: "",
   instagram: "@ryft.thalassery",
 };

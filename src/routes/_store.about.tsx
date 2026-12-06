@@ -41,7 +41,7 @@ function AboutPage() {
           <div className="my-8 rounded-sm border bg-surface p-6 sm:p-8">
             <h2 className="font-display-italic text-3xl text-secondary">Our Thalassery Roots</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Located on Logan's Road near Old Bus Stand, our Thalassery store is an open house for everyone who loves urban style. While our heritage is grounded in Northern Kerala's coast, our couriers deliver daily to all corners of India — from Mumbai and Bengaluru to Delhi and Kolkata.
+              Located near Axis Bank in New Complex, Graphe Tower, 1st Floor, our Thalassery store is an open house for everyone who loves urban style. While our heritage is grounded in Northern Kerala's coast, our couriers deliver daily to all corners of India — from Mumbai and Bengaluru to Delhi and Kolkata.
             </p>
             <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-secondary">
               <MapPin className="size-4 text-primary" />
