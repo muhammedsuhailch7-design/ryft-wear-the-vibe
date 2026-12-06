@@ -124,6 +124,9 @@ export type Database = {
           created_at: string
           data: NonNullable<Json>
           id: string
+          payment_creation_token: string | null
+          payment_creation_until: string | null
+          razorpay_order_id: string | null
           request_id: string
           user_id: string
         }
@@ -132,6 +135,9 @@ export type Database = {
           created_at?: string
           data: NonNullable<Json>
           id?: string
+          payment_creation_token?: string | null
+          payment_creation_until?: string | null
+          razorpay_order_id?: string | null
           request_id: string
           user_id: string
         }
@@ -139,6 +145,9 @@ export type Database = {
           created_at?: string
           data?: NonNullable<Json>
           id?: string
+          payment_creation_token?: string | null
+          payment_creation_until?: string | null
+          razorpay_order_id?: string | null
           request_id?: string
           user_id?: string
         }
@@ -185,6 +194,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      attach_razorpay_order: {
+        Args: { order_id: string; provider_id: string; token: string }
+        Returns: boolean
+      }
+      claim_razorpay_creation: {
+        Args: { order_id: string; token: string }
+        Returns: boolean
+      }
+      mark_razorpay_paid: {
+        Args: {
+          is_test: boolean
+          order_id: string
+          paid_paise: number
+          provider_id: string
+        }
+        Returns: boolean
+      }
+      prepare_razorpay_order: {
+        Args: {
+          coupon_code?: string
+          delivery_method: string
+          lines: Json
+          request_id: string
+          shipping_address: Json
+        }
+        Returns: Json
+      }
       submit_cod_order: {
         Args: {
           coupon_code?: string

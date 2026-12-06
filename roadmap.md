@@ -8,7 +8,11 @@
 
 - [x] Compare Shopify and Razorpay for RYFT
 - [x] Confirm the more cost-friendly payment option
-- [ ] Connect Razorpay and verify payments — blocked: user needs Razorpay test credentials
+- [x] Connect Razorpay test account
+- [ ] Add verified Razorpay checkout and pending-payment recovery
+- [ ] Add payment webhook and payment regression tests
+- [ ] Verify online checkout with the connected test account
+- [ ] Activate live payments — blocked: live Razorpay credentials and account activation
 - [x] Explain Razorpay account setup and obtaining test keys
 - [x] Update confirmed store address — near Axis Bank, New Complex, Graphe Tower, 1st Floor, Thalassery, Kerala 670101
 - [x] Update confirmed phone and WhatsApp number — +91 9207877079

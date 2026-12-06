@@ -33,6 +33,7 @@ import { Route as StoreOrderConfirmationOrderIdRouteImport } from './routes/_sto
 import { Route as StoreProductSlugRouteImport } from './routes/_store.product.$slug'
 import { Route as StoreShopIndexRouteImport } from './routes/_store.shop.index'
 import { Route as StoreShopCategoryRouteImport } from './routes/_store.shop.$category'
+import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay-webhook'
 
 const StoreRoute = StoreRouteImport.update({
   id: '/_store',
@@ -154,6 +155,12 @@ const StoreShopCategoryRoute = StoreShopCategoryRouteImport.update({
   path: '/shop/$category',
   getParentRoute: () => StoreRoute,
 } as any)
+const ApiPublicRazorpayWebhookRoute =
+  ApiPublicRazorpayWebhookRouteImport.update({
+    id: '/api/public/razorpay-webhook',
+    path: '/api/public/razorpay-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof StoreIndexRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
   '/product/$slug': typeof StoreProductSlugRoute
   '/shop/$category': typeof StoreShopCategoryRoute
+  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
   '/shop/': typeof StoreShopIndexRoute
 }
 export interface FileRoutesByTo {
@@ -202,6 +210,7 @@ export interface FileRoutesByTo {
   '/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
   '/product/$slug': typeof StoreProductSlugRoute
   '/shop/$category': typeof StoreShopCategoryRoute
+  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
   '/shop': typeof StoreShopIndexRoute
 }
 export interface FileRoutesById {
@@ -229,6 +238,7 @@ export interface FileRoutesById {
   '/_store/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
   '/_store/product/$slug': typeof StoreProductSlugRoute
   '/_store/shop/$category': typeof StoreShopCategoryRoute
+  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
   '/_store/shop/': typeof StoreShopIndexRoute
 }
 export interface FileRouteTypes {
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/order-confirmation/$orderId'
     | '/product/$slug'
     | '/shop/$category'
+    | '/api/public/razorpay-webhook'
     | '/shop/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '/order-confirmation/$orderId'
     | '/product/$slug'
     | '/shop/$category'
+    | '/api/public/razorpay-webhook'
     | '/shop'
   id:
     | '__root__'
@@ -306,6 +318,7 @@ export interface FileRouteTypes {
     | '/_store/order-confirmation/$orderId'
     | '/_store/product/$slug'
     | '/_store/shop/$category'
+    | '/api/public/razorpay-webhook'
     | '/_store/shop/'
   fileRoutesById: FileRoutesById
 }
@@ -313,6 +326,7 @@ export interface RootRouteChildren {
   StoreRoute: typeof StoreRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   CheckoutRoute: typeof CheckoutRoute
+  ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -485,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreShopCategoryRouteImport
       parentRoute: typeof StoreRoute
     }
+    '/api/public/razorpay-webhook': {
+      id: '/api/public/razorpay-webhook'
+      path: '/api/public/razorpay-webhook'
+      fullPath: '/api/public/razorpay-webhook'
+      preLoaderRoute: typeof ApiPublicRazorpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -550,6 +571,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoreRoute: StoreRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   CheckoutRoute: CheckoutRoute,
+  ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
