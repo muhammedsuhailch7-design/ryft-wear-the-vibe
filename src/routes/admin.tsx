@@ -45,7 +45,7 @@ const NAV_ITEMS = [
 
 function AdminLayout() {
   const user = useShop((s) => s.user);
-  const login = useShop((s) => s.login);
+
   const logout = useShop((s) => s.logout);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -54,17 +54,7 @@ function AdminLayout() {
   // If user is not admin, show access gate
   const isAdmin = user?.role === "admin";
 
-  const handleAdminQuickLogin = () => {
-    const adminUser: User = {
-      id: "u-admin",
-      name: "Ryft Store Owner",
-      email: "admin@ryft.in",
-      phone: "+91 98765 43210",
-      role: "admin",
-      createdAt: "2026-01-01",
-    };
-    login(adminUser);
-  };
+
 
   if (!isAdmin) {
     return (
@@ -82,11 +72,11 @@ function AdminLayout() {
 
           <div className="mt-6 space-y-3">
             <Button
-              onClick={handleAdminQuickLogin}
+              asChild
               size="lg"
               className="w-full bg-primary hover:bg-primary-hover font-bold text-xs uppercase tracking-wider"
             >
-              Log in as Store Owner (Admin)
+              <Link to="/login">Sign in</Link>
             </Button>
             <Button asChild variant="outline" size="sm" className="w-full">
               <Link to="/">← Return to Storefront</Link>

@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
-import { useShop } from "@/store/shop";
+import { CustomerSession } from "@/components/auth/CustomerSession";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -131,13 +131,11 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
-  useEffect(() => {
-    // Cart, favorites and account live in localStorage; load them after hydration to avoid SSR mismatches.
-    Promise.resolve(useShop.persist.rehydrate()).then(() => useShop.setState({ hydrated: true }));
-  }, []);
+
 
   return (
     <QueryClientProvider client={queryClient}>
+      <CustomerSession />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster position="top-center" richColors closeButton />

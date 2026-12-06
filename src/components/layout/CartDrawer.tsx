@@ -14,7 +14,8 @@ export function CartDrawer() {
   const cart = useShop((s) => s.cart);
   const updateQty = useShop((s) => s.updateQty);
   const remove = useShop((s) => s.removeFromCart);
-  const lines = cartLines(cart);
+  const products = useShop(s => s.products);
+  const lines = cartLines(cart, products);
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
   const close = () => setOpen(false);
 

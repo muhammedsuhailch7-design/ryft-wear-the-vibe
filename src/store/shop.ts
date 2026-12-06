@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { saveCustomerProfile, saveCustomerAddress, deleteCustomerAddress, saveCustomerFavorites } from "@/lib/customer-account";
 
 import heroImg from "@/assets/hero.jpg";
 import promoCaps from "@/assets/promo-caps.jpg";
@@ -347,6 +349,7 @@ export type ExtendedProduct = Product & { stock: number; isPublished: boolean };
 
 type ShopState = {
   hydrated: boolean;
+  accountReady: boolean;
   cart: CartItem[];
   favorites: string[];
   user: User | null;
@@ -385,9 +388,9 @@ type ShopState = {
   moveToCart: (productId: string) => void;
   login: (user: User) => void;
   logout: () => void;
-  updateUser: (patch: Partial<User>) => void;
-  saveAddress: (a: Omit<Address, "id"> & { id?: string }) => void;
-  deleteAddress: (id: string) => void;
+  updateUser: (patch: Partial<User>) => Promise<void>;
+  saveAddress: (a: Omit<Address, "id"> & { id?: string }) => Promise<void>;
+  deleteAddress: (id: string) => Promise<void>;
   placeOrder: (o: Omit<Order, "id" | "createdAt" | "status" | "history">) => Order;
 
   // Actions - Admin
@@ -425,6 +428,7 @@ export const useShop = create<ShopState>()(
   persist(
     (set, get) => ({
       hydrated: false,
+      accountReady: false,
       cart: [],
       favorites: [],
       user: null,
@@ -432,8 +436,8 @@ export const useShop = create<ShopState>()(
         "admin@ryft.in": "admin",
         "suhail@example.com": "customer",
       },
-      addresses: [DEMO_ADDRESS],
-      orders: INITIAL_ORDERS,
+      addresses: [],
+      orders: [],
       cartOpen: false,
       searchOpen: false,
 
@@ -495,43 +499,45 @@ export const useShop = create<ShopState>()(
           set({ favorites: [productId, ...favs] });
           toast.success("Added to favorites", { description: product?.name });
         }
+        const user = get().user;
+        if (user) void saveCustomerFavorites(user.id, get().favorites).catch(() => { set({ favorites: favs }); toast.error("Could not save favorites. Please try again."); });
       },
 
       moveToCart: (productId) => {
         set({ favorites: get().favorites.filter((f) => f !== productId) });
+        const user = get().user;
+        if (user) void saveCustomerFavorites(user.id, get().favorites).catch(() => toast.error("Could not update your saved favorites."));
         get().addToCart(productId);
       },
 
-      login: (user) => {
-        const roles = get().userRoles;
-        const assignedRole = roles[user.email.toLowerCase()] ?? user.role ?? "customer";
-        const enrichedUser: User = { ...user, role: assignedRole };
-        set({ user: enrichedUser });
-        toast.success(`Welcome back, ${user.name.split(" ")[0]}!`, {
-          description: assignedRole === "admin" ? "Logged in with Admin privileges" : "Customer account",
+      login: (user) => set({ user: { ...user, role: "customer" } }),
+
+      logout: () => {
+        void supabase.auth.signOut().then(({ error }) => {
+          if (error) { toast.error(error.message); return; }
+          set({ user: null, addresses: [], orders: [], favorites: [] });
+          toast("You have been logged out");
         });
       },
 
-      logout: () => {
-        set({ user: null });
-        toast("You have been logged out");
+      updateUser: async (patch) => {
+        const user = get().user;
+        if (!user) throw new Error("Sign in to edit your profile");
+        await saveCustomerProfile(user.id, patch);
+        set({ user: { ...user, name: patch.name ?? user.name, phone: patch.phone ?? user.phone } });
       },
 
-      updateUser: (patch) => {
-        const u = get().user;
-        if (u) set({ user: { ...u, ...patch } });
+      saveAddress: async (address) => {
+        const user = get().user;
+        if (!user) throw new Error("Sign in to save an address");
+        const saved = await saveCustomerAddress(user.id, address);
+        set({ addresses: [saved, ...get().addresses.filter(a => a.id !== saved.id)] });
       },
 
-      saveAddress: (a) => {
-        const list = get().addresses;
-        if (a.id && list.some((x) => x.id === a.id)) {
-          set({ addresses: list.map((x) => (x.id === a.id ? ({ ...x, ...a } as Address) : x)) });
-        } else {
-          set({ addresses: [...list, { ...a, id: `addr-${Date.now()}` } as Address] });
-        }
+      deleteAddress: async (id) => {
+        await deleteCustomerAddress(id);
+        set({ addresses: get().addresses.filter(a => a.id !== id) });
       },
-
-      deleteAddress: (id) => set({ addresses: get().addresses.filter((a) => a.id !== id) }),
 
       placeOrder: (o) => {
         const now = new Date().toISOString();
@@ -701,13 +707,15 @@ export const useShop = create<ShopState>()(
       name: "ryft-store-v2",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      merge: (persisted, current) => {
+        const old = persisted as Partial<ShopState>;
+        const { user: _user, userRoles: _roles, addresses: _addresses, orders: _orders, adminAuth: _auth, ...safe } = old;
+        return { ...current, ...safe, user: null, addresses: [], orders: [], accountReady: false };
+      },
       partialize: (s) => ({
         cart: s.cart,
         favorites: s.favorites,
-        user: s.user,
-        userRoles: s.userRoles,
-        addresses: s.addresses,
-        orders: s.orders,
+
         announcement: s.announcement,
         heroSlides: s.heroSlides,
         categoryTiles: s.categoryTiles,

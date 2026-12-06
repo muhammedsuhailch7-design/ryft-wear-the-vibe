@@ -32,15 +32,15 @@ function CartPage() {
   const clearCart = useShop((s) => s.clearCart);
 
   const [couponInput, setCouponInput] = useState("");
-  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>("VIBE10");
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
 
   const lines = cartLines(cart, products);
   const subtotal = cartSubtotal(cart, products);
   const totalCount = cartCount(cart);
 
   const activeCoupon = coupons.find((c) => c.code === appliedCouponCode && c.active);
-  const discount = activeCoupon ? couponDiscount(activeCoupon as any, subtotal) : 0;
-  const isFreeShipping = subtotal >= storeSettings.freeShippingThreshold;
+  const discount = activeCoupon ? couponDiscount(activeCoupon, subtotal) : 0;
+  const isFreeShipping = subtotal > storeSettings.freeShippingThreshold;
   const shipping = subtotal > 0 ? (isFreeShipping ? 0 : storeSettings.standardShippingFee) : 0;
   const grandTotal = Math.max(0, subtotal - discount + shipping);
 

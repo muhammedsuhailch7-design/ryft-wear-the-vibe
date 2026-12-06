@@ -20,7 +20,9 @@ function OrderConfirmationPage() {
   const { orderId } = useParams({ from: "/_store/order-confirmation/$orderId" });
   const orders = useShop((s) => s.orders);
 
-  const order = orders.find((o) => o.id === orderId) || orders[0];
+  const ready = useShop(s => s.accountReady);
+  if (!ready) return <div className="container-page py-16" role="status">Loading order…</div>;
+  const order = orders.find((o) => o.id === orderId);
 
   if (!order) {
     return (
@@ -44,11 +46,11 @@ function OrderConfirmationPage() {
         <p className="mt-4 font-semibold uppercase tracking-widest text-xs text-primary">
           Thank you for your order!
         </p>
-        <h1 className="mt-2 font-display-italic text-4xl text-secondary md:text-6xl">
+        <h1 className="mt-2 break-words font-display-italic text-3xl text-secondary md:text-5xl">
           Order #{order.id}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          We've sent an order confirmation and courier tracking link to <strong>{order.email}</strong>.
+          Your order is saved in your account. Courier details will appear after dispatch.
         </p>
       </div>
 
@@ -153,7 +155,7 @@ function OrderConfirmationPage() {
             </span>
           </div>
           <div className="flex justify-between border-t pt-3 text-base font-bold text-foreground">
-            <span>Total Paid ({order.payment.toUpperCase()})</span>
+            <span>{order.payment === "cod" ? "Amount due on delivery" : "Order total"}</span>
             <span className="tabular-nums text-primary text-xl">{formatINR(order.total)}</span>
           </div>
         </div>

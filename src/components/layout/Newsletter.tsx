@@ -1,20 +1,28 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 export function NewsletterForm({ tone = "light", className }: { tone?: "light" | "dark"; className?: string }) {
   const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (!/^\S+@\S+\.\S+$/.test(email)) {
           toast.error("Please enter a valid email");
           return;
         }
-        toast.success("You're on the list!", { description: "Watch your inbox for new drops and offers." });
-        setEmail("");
+        setBusy(true);
+        try {
+          const { error } = await supabase.rpc("subscribe_newsletter", { subscriber_email: email });
+          if (error) throw error;
+          toast.success("You're on the list!");
+          setEmail("");
+        } catch { toast.error("Could not subscribe. Please try again."); }
+        finally { setBusy(false); }
       }}
       className={cn("flex w-full gap-2", className)}
     >
@@ -34,8 +42,8 @@ export function NewsletterForm({ tone = "light", className }: { tone?: "light" |
             : "border-input bg-background focus:ring-ring",
         )}
       />
-      <Button type="submit" variant={tone === "dark" ? "highlight" : "default"}>
-        Subscribe
+      <Button type="submit" disabled={busy} variant={tone === "dark" ? "highlight" : "default"}>
+        {busy ? "Subscribing…" : "Subscribe"}
       </Button>
     </form>
   );

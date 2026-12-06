@@ -32,6 +32,7 @@ import {
 } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
 import { safeImageUrl } from "@/lib/placeholder";
+import { deliveryAddressSchema } from "@/lib/checkout-validation";
 
 export const Route = createFileRoute("/_store/profile")({
   head: () => ({
@@ -46,6 +47,7 @@ export const Route = createFileRoute("/_store/profile")({
 function ProfilePage() {
   const navigate = useNavigate();
   const user = useShop((s) => s.user);
+  const ready = useShop((s) => s.accountReady);
   const logout = useShop((s) => s.logout);
   const updateUser = useShop((s) => s.updateUser);
   const orders = useShop((s) => s.orders);
@@ -57,9 +59,9 @@ function ProfilePage() {
 
   // Edit Profile Modal
   const [editProfileOpen, setEditProfileOpen] = useState(false);
-  const [profName, setProfName] = useState(user?.name || "Muhammed Suhail");
-  const [profEmail, setProfEmail] = useState(user?.email || "suhail@example.com");
-  const [profPhone, setProfPhone] = useState(user?.phone || "+91 98765 43210");
+  const [profName, setProfName] = useState(user?.name || "Not provided");
+  const [profEmail, setProfEmail] = useState(user?.email || "");
+  const [profPhone, setProfPhone] = useState(user?.phone || "Not provided");
 
   // Address Modal
   const [addressModalOpen, setAddressModalOpen] = useState(false);
@@ -76,18 +78,20 @@ function ProfilePage() {
   // Tracking Modal
   const [trackingOrder, setTrackingOrder] = useState<Order | null>(null);
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateUser({ name: profName, email: profEmail, phone: profPhone });
-    setEditProfileOpen(false);
-    toast.success("Profile updated successfully");
+    try {
+      await updateUser({ name: profName, phone: profPhone });
+      setEditProfileOpen(false);
+      toast.success("Profile updated successfully");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not save profile"); }
   };
 
   const handleOpenAddAddress = () => {
     setEditingAddrId(null);
     setAddrLabel("Home");
-    setAddrName(user?.name || "");
-    setAddrPhone(user?.phone || "");
+    setAddrName(user?.name || "Not provided");
+    setAddrPhone(user?.phone || "Not provided");
     setAddrPincode("670101");
     setAddrText("");
     setAddrCity("Thalassery");
@@ -109,10 +113,13 @@ function ProfilePage() {
     setAddressModalOpen(true);
   };
 
-  const handleSaveAddress = (e: React.FormEvent) => {
+  const handleSaveAddress = async (e: React.FormEvent) => {
     e.preventDefault();
-    saveAddress({
-      id: editingAddrId || undefined,
+    const valid = deliveryAddressSchema.safeParse({ name: addrName, phone: addrPhone, pincode: addrPincode, address: addrText, city: addrCity, state: addrState, landmark: addrLandmark });
+    if (!valid.success) { toast.error(valid.error.issues[0]?.message || "Check your address"); return; }
+    try {
+    await saveAddress({
+      ...(editingAddrId ? { id: editingAddrId } : {}),
       label: addrLabel,
       name: addrName,
       phone: addrPhone,
@@ -124,6 +131,7 @@ function ProfilePage() {
     });
     setAddressModalOpen(false);
     toast.success(editingAddrId ? "Address updated" : "New address saved");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not save address"); }
   };
 
   const getStatusColor = (status: OrderStatus) => {
@@ -144,6 +152,9 @@ function ProfilePage() {
         return "bg-surface text-foreground";
     }
   };
+
+  if (!ready) return <div className="container-page py-16" role="status">Loading your account…</div>;
+  if (!user) return <div className="container-page py-16 text-center"><UserIcon className="mx-auto size-12 text-secondary" /><h1 className="mt-4 font-display-italic text-3xl text-secondary">Your RYFT account</h1><Button asChild className="mt-6"><Link to="/login">Sign in to view your account</Link></Button></div>;
 
   return (
     <div className="container-page py-6 md:py-10">
@@ -175,7 +186,7 @@ function ProfilePage() {
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {user?.email || "suhail@example.com"} · {user?.phone || "+91 98765 43210"}
+              {user?.email || ""} · {user?.phone || "Not provided"}
             </p>
           </div>
         </div>
@@ -203,7 +214,7 @@ function ProfilePage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="mb-8 grid w-full grid-cols-4 lg:w-fit lg:grid-cols-4">
+        <TabsList className="mb-8 flex h-auto w-full flex-wrap justify-start gap-1 bg-surface lg:w-fit">
           <TabsTrigger value="orders" className="text-xs font-semibold">
             <Package className="size-3.5" /> My Orders ({orders.length})
           </TabsTrigger>
@@ -264,8 +275,8 @@ function ProfilePage() {
 
                 <div className="divide-y py-3">
                   {order.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between py-2 text-xs">
-                      <div className="flex items-center gap-2">
+                    <div key={idx} className="flex items-start justify-between gap-3 py-2 text-xs">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="font-semibold text-secondary">{item.qty}×</span>
                         <span className="font-medium">{item.name}</span>
                         <span className="text-muted-foreground">
@@ -305,7 +316,7 @@ function ProfilePage() {
           <div className="max-w-xl rounded-sm border bg-card p-6 shadow-sm">
             <div className="flex items-center justify-between border-b pb-4 mb-5">
               <h2 className="font-display-italic text-2xl text-secondary">Personal Information</h2>
-              <Button size="sm" variant="outline" onClick={() => setEditProfileOpen(true)}>
+              <Button size="sm" variant="outline" onClick={() => { setProfName(user.name); setProfEmail(user.email); setProfPhone(user.phone); setEditProfileOpen(true); }}>
                 <Edit2 className="size-3.5" /> Edit Profile
               </Button>
             </div>
@@ -313,15 +324,15 @@ function ProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2 text-sm">
               <div>
                 <p className="eyebrow text-xs text-muted-foreground">Full Name</p>
-                <p className="font-semibold text-foreground mt-0.5">{user?.name || "Muhammed Suhail"}</p>
+                <p className="font-semibold text-foreground mt-0.5">{user?.name || "Not provided"}</p>
               </div>
               <div>
                 <p className="eyebrow text-xs text-muted-foreground">Email Address</p>
-                <p className="font-semibold text-foreground mt-0.5">{user?.email || "suhail@example.com"}</p>
+                <p className="font-semibold text-foreground mt-0.5">{user?.email || ""}</p>
               </div>
               <div>
                 <p className="eyebrow text-xs text-muted-foreground">Phone Number</p>
-                <p className="font-semibold text-foreground mt-0.5">{user?.phone || "+91 98765 43210"}</p>
+                <p className="font-semibold text-foreground mt-0.5">{user?.phone || "Not provided"}</p>
               </div>
               <div>
                 <p className="eyebrow text-xs text-muted-foreground">Account Type</p>
@@ -361,7 +372,7 @@ function ProfilePage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteAddress(a.id)}
+                        onClick={() => void deleteAddress(a.id).catch(() => toast.error("Could not delete address"))}
                         className="text-muted-foreground hover:text-destructive p-1"
                         aria-label="Delete address"
                       >
@@ -413,11 +424,11 @@ function ProfilePage() {
               <div className="rounded bg-surface p-3 text-xs">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Courier:</span>
-                  <strong className="text-foreground">{trackingOrder.courierName || "Blue Dart Express"}</strong>
+                  <strong className="text-foreground">{trackingOrder.courierName || "Not assigned yet"}</strong>
                 </div>
                 <div className="flex justify-between mt-1">
                   <span className="text-muted-foreground">Tracking ID:</span>
-                  <strong className="font-mono text-foreground">{trackingOrder.trackingId || "BD98273618IN"}</strong>
+                  <strong className="font-mono text-foreground">{trackingOrder.trackingId || "Available after dispatch"}</strong>
                 </div>
                 <div className="flex justify-between mt-1">
                   <span className="text-muted-foreground">Estimated Delivery:</span>
@@ -479,7 +490,7 @@ function ProfilePage() {
             </div>
             <div>
               <Label htmlFor="prof-email" className="text-xs font-semibold">Email Address</Label>
-              <Input id="prof-email" type="email" required value={profEmail} onChange={(e) => setProfEmail(e.target.value)} className="mt-1" />
+              <Input id="prof-email" type="email" required value={profEmail} readOnly className="mt-1" />
             </div>
             <div>
               <Label htmlFor="prof-phone" className="text-xs font-semibold">Phone Number</Label>

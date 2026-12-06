@@ -11,7 +11,7 @@ export const DELIVERY_OPTIONS: Record<
     fee: 79,
     minDays: 3,
     maxDays: 6,
-    note: `Free on orders of ₹${FREE_SHIPPING_THRESHOLD} and above`,
+    note: `Free on orders above ₹${FREE_SHIPPING_THRESHOLD}`,
   },
   express: { label: "Express", fee: 149, minDays: 1, maxDays: 3, note: "Priority dispatch" },
 };
@@ -19,7 +19,7 @@ export const DELIVERY_OPTIONS: Record<
 /** Standard courier is free once the subtotal reaches the free-shipping threshold. */
 export function shippingFee(subtotal: number, method: DeliveryMethod): number {
   if (subtotal <= 0) return 0;
-  if (method === "standard") return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : DELIVERY_OPTIONS.standard.fee;
+  if (method === "standard") return subtotal > FREE_SHIPPING_THRESHOLD ? 0 : DELIVERY_OPTIONS.standard.fee;
   return DELIVERY_OPTIONS.express.fee;
 }
 
@@ -34,8 +34,8 @@ export function findCoupon(code: string): Coupon | undefined {
   return COUPONS.find((c) => c.code === code.trim().toUpperCase());
 }
 
-export function couponDiscount(coupon: Coupon | undefined, subtotal: number): number {
-  if (!coupon || subtotal < coupon.minSubtotal) return 0;
+export function couponDiscount(coupon: (Omit<Coupon, "minSubtotal"> & { minSubtotal?: number; minOrder?: number }) | undefined, subtotal: number): number {
+  if (!coupon || subtotal < (coupon.minSubtotal ?? coupon.minOrder ?? 0)) return 0;
   const d = coupon.type === "percent" ? Math.round((subtotal * coupon.value) / 100) : coupon.value;
   return Math.min(d, subtotal);
 }
