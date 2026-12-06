@@ -18,6 +18,7 @@ import { useShop, type OrderStatus } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/")({
+  head: () => ({ meta: [{ title: "Store Overview — RYFT Admin" }, { name: "description", content: "RYFT store overview and order activity." }, { property: "og:title", content: "Store Overview — RYFT Admin" }, { property: "og:description", content: "RYFT store overview and order activity." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminDashboardIndex,
 });
 

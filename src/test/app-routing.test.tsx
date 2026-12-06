@@ -67,7 +67,8 @@ describe("App Routing", () => {
 describe("Pricing and Courier Calculations", () => {
   it("calculates standard shipping free above ₹999", () => {
     expect(shippingFee(1299, "standard")).toBe(0);
-    expect(shippingFee(999, "standard")).toBe(0);
+    expect(shippingFee(999, "standard")).toBe(79);
+    expect(shippingFee(1000, "standard")).toBe(0);
     expect(shippingFee(799, "standard")).toBe(79);
   });
 

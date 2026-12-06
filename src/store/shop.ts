@@ -246,8 +246,8 @@ const DEFAULT_PROMO_BANNER: PromoBannerConfig = {
 const DEFAULT_TRUST_ITEMS: TrustItem[] = [
   { id: "t1", icon: "Truck", title: "Free shipping", text: "On orders above ₹999", active: true },
   { id: "t2", icon: "RotateCcw", title: "Easy returns", text: "7-day hassle-free returns", active: true },
-  { id: "t3", icon: "ShieldCheck", title: "Secure payment", text: "UPI, cards, net banking & COD", active: true },
-  { id: "t4", icon: "PackageSearch", title: "Order tracking", text: "Live updates till your door", active: true },
+  { id: "t3", icon: "ShieldCheck", title: "Secure payment", text: "Cash on delivery available", active: true },
+  { id: "t4", icon: "PackageSearch", title: "Order tracking", text: "Check your order status", active: true },
 ];
 
 const DEFAULT_GALLERY: InstagramItem[] = [
@@ -466,11 +466,13 @@ export const useShop = create<ShopState>()(
       setSearchOpen: (searchOpen) => set({ searchOpen }),
 
       addToCart: (productId, opts = {}) => {
-        const product = get().products.find((p) => p.id === productId) || DEFAULT_PRODUCTS.find((p) => p.id === productId);
+        const product = get().products.find((p) => p.id === productId);
         if (!product) return;
-        const color = opts.color ?? product.colors[0].name;
+        if (product.stock < 1 || !product.isPublished) { toast.error("This product is unavailable"); return; }
+        const color = opts.color ?? product.colors[0]?.name;
+        if (!color) return;
         const size = opts.size ?? product.sizes?.[0];
-        const qty = opts.qty ?? 1;
+        const qty = Math.max(1, Math.min(10, opts.qty ?? 1));
         const key = [productId, color, size ?? ""].join("|");
         const cart = [...get().cart];
         const existing = cart.find((c) => c.key === key);
@@ -700,7 +702,7 @@ export const useShop = create<ShopState>()(
           coupons: DEFAULT_COUPONS,
           storeSettings: DEFAULT_SETTINGS,
           adminAuth: DEFAULT_ADMIN_AUTH,
-          orders: INITIAL_ORDERS,
+
         }),
     }),
     {
@@ -731,7 +733,7 @@ export const useShop = create<ShopState>()(
         products: s.products,
         coupons: s.coupons,
         storeSettings: s.storeSettings,
-        adminAuth: s.adminAuth,
+
       }),
     },
   ),

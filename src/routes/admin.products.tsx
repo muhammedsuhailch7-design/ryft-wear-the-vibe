@@ -26,7 +26,14 @@ import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/admin/products")({
   head: () => ({
-    meta: [{ title: "Products Manager — RYFT Admin" }],
+    meta: [
+      { title: "Products Manager — RYFT Admin" },
+      { name: "description", content: "Manage products manager for the RYFT fashion accessories store." },
+      { property: "og:title", content: "Products Manager \u2014 RYFT Admin" },
+      { property: "og:description", content: "Manage products manager for the RYFT fashion accessories store." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: AdminProductsManager,
 });

@@ -16,6 +16,10 @@ export const Route = createFileRoute("/_store/cart")({
     meta: [
       { title: "Shopping Cart — RYFT" },
       { name: "description", content: "Review your cart and proceed to checkout at Ryft." },
+      { property: "og:title", content: "Shopping Cart \u2014 RYFT" },
+      { property: "og:description", content: "Review your cart and proceed to checkout at Ryft." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CartPage,

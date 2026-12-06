@@ -11,6 +11,10 @@ export const Route = createFileRoute("/_store/order-confirmation/$orderId")({
     meta: [
       { title: "Order Confirmed — RYFT" },
       { name: "description", content: "Thank you for shopping with Ryft." },
+      { property: "og:title", content: "Order Confirmed \u2014 RYFT" },
+      { property: "og:description", content: "Thank you for shopping with Ryft." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: OrderConfirmationPage,

@@ -10,7 +10,7 @@ import { Price } from "@/components/product/Price";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductRow } from "@/components/product/ProductRow";
 import { QtyStepper } from "@/components/product/QtyStepper";
-import { CATEGORIES, discountPercent, getProduct, isOnSale, PRODUCTS } from "@/data/products";
+import { CATEGORIES, discountPercent, getProduct, isOnSale, PRODUCTS, type Product } from "@/data/products";
 import { DELIVERY_OPTIONS, FREE_SHIPPING_THRESHOLD, formatINR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useShop } from "@/store/shop";
@@ -41,18 +41,18 @@ export const Route = createFileRoute("/_store/product/$slug")({
 
 function ProductPage() {
   const { product } = Route.useLoaderData();
-  return <ProductDetail key={product.id} productSlug={product.slug} />;
+  const live = useShop(s => s.products.find(p => p.id === product.id));
+  return <ProductDetail key={product.id} product={live ?? product} stock={live?.stock ?? 0} />;
 }
 
-function ProductDetail({ productSlug }: { productSlug: string }) {
-  const product = getProduct(productSlug)!;
+function ProductDetail({ product, stock }: { product: Product; stock: number }) {
   const [color, setColor] = useState(product.colors[0].name);
   const [size, setSize] = useState(product.sizes?.[0]);
   const [qty, setQty] = useState(1);
   const addToCart = useShop((s) => s.addToCart);
   const toggleFavorite = useShop((s) => s.toggleFavorite);
   const isFav = useShop((s) => s.favorites.includes(product.id));
-  const category = CATEGORIES.find((c) => c.slug === product.category)!;
+  const category = CATEGORIES.find((c) => c.slug === product.category);
 
   const related = [
     ...PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id),
@@ -66,7 +66,7 @@ function ProductDetail({ productSlug }: { productSlug: string }) {
           <Link to="/" className="hover:text-foreground">Home</Link>
           <ChevronRight className="size-3" />
           <Link to="/shop/$category" params={{ category: product.category }} className="hover:text-foreground">
-            {category.name}
+            {category?.name ?? product.category}
           </Link>
           <ChevronRight className="size-3" />
           <span className="truncate text-foreground">{product.name}</span>
@@ -91,7 +91,7 @@ function ProductDetail({ productSlug }: { productSlug: string }) {
               </p>
               <div className="flex gap-3">
                 {product.colors.map((c) => (
-                  <button
+                  <Button variant="outline"
                     key={c.name}
                     type="button"
                     aria-label={c.name}
@@ -112,7 +112,7 @@ function ProductDetail({ productSlug }: { productSlug: string }) {
                 <p className="eyebrow mb-3">Size</p>
                 <div className="flex flex-wrap gap-2">
                   {product.sizes.map((s) => (
-                    <button
+                    <Button variant="outline"
                       key={s}
                       type="button"
                       aria-pressed={size === s}
@@ -123,7 +123,7 @@ function ProductDetail({ productSlug }: { productSlug: string }) {
                       )}
                     >
                       {s}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -135,8 +135,8 @@ function ProductDetail({ productSlug }: { productSlug: string }) {
             </div>
 
             <div className="mt-7 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <Button size="xl" onClick={() => addToCart(product.id, { color, size, qty })}>
-                <ShoppingBag /> Add to cart
+              <Button size="xl" disabled={stock < qty} onClick={() => addToCart(product.id, { color, size, qty })}>
+                <ShoppingBag /> {stock < qty ? "Out of stock" : "Add to cart"}
               </Button>
               <Button
                 size="xl"
@@ -171,7 +171,7 @@ function ProductDetail({ productSlug }: { productSlug: string }) {
                 <AccordionTrigger className="text-[12px] font-semibold uppercase tracking-[0.14em] hover:no-underline">Delivery & returns</AccordionTrigger>
                 <AccordionContent className="space-y-2 leading-relaxed text-muted-foreground">
                   <p>
-                    <strong className="text-foreground">{DELIVERY_OPTIONS.standard.label}:</strong> {DELIVERY_OPTIONS.standard.minDays}–{DELIVERY_OPTIONS.standard.maxDays} business days, {formatINR(DELIVERY_OPTIONS.standard.fee)} — free on orders of {formatINR(FREE_SHIPPING_THRESHOLD)}+.
+                    <strong className="text-foreground">{DELIVERY_OPTIONS.standard.label}:</strong> {DELIVERY_OPTIONS.standard.minDays}–{DELIVERY_OPTIONS.standard.maxDays} business days, {formatINR(DELIVERY_OPTIONS.standard.fee)} — free on orders above {formatINR(FREE_SHIPPING_THRESHOLD)}.
                   </p>
                   <p>
                     <strong className="text-foreground">{DELIVERY_OPTIONS.express.label}:</strong> {DELIVERY_OPTIONS.express.minDays}–{DELIVERY_OPTIONS.express.maxDays} business days, {formatINR(DELIVERY_OPTIONS.express.fee)}.

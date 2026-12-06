@@ -9,6 +9,10 @@ export const Route = createFileRoute("/_store/about")({
     meta: [
       { title: "About Ryft — Thalassery Streetwear Accessories" },
       { name: "description", content: "Learn about Ryft: Thalassery, Kerala's premier streetwear accessories brand. Wear the Vibe." },
+      { property: "og:title", content: "About Ryft \u2014 Thalassery Streetwear Accessories" },
+      { property: "og:description", content: "Learn about Ryft: Thalassery, Kerala's premier streetwear accessories brand. Wear the Vibe." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AboutPage,

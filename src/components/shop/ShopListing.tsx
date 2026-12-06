@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ProductCard, ProductCardSkeleton } from "@/components/product/ProductCard";
-import { COLLECTIONS, CATEGORIES, productsForCollection, type ShopCollection } from "@/data/products";
+import { COLLECTIONS, CATEGORIES, isOnSale, type ShopCollection } from "@/data/products";
 import { activeFilterCount, applyFilters, EMPTY_FILTERS, sortProducts, type Filters, type SortKey } from "./filters";
+import { useShop } from "@/store/shop";
 import { FilterPanel } from "./FilterPanel";
 
 const PAGE_SIZE = 8;
@@ -20,6 +21,7 @@ const SORTS: { value: SortKey; label: string }[] = [
 ];
 
 export function ShopListing({ collection, q }: { collection?: ShopCollection; q?: string }) {
+  const products = useShop(s => s.products);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortKey>("newest");
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -38,8 +40,8 @@ export function ShopListing({ collection, q }: { collection?: ShopCollection; q?
   useEffect(() => setVisible(PAGE_SIZE), [filters, sort, collection, q]);
 
   const results = useMemo(
-    () => sortProducts(applyFilters(productsForCollection(collection), filters, q), sort),
-    [collection, filters, sort, q],
+    () => sortProducts(applyFilters(products.filter(p => p.isPublished && (!collection || (collection === "new-arrivals" ? p.isNew : collection === "sale" ? isOnSale(p) : p.category === collection))), filters, q), sort),
+    [products, collection, filters, sort, q],
   );
   const active = activeFilterCount(filters);
   const shown = results.slice(0, visible);

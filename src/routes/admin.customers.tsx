@@ -19,7 +19,14 @@ import { formatINR, formatDate } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/customers")({
   head: () => ({
-    meta: [{ title: "Customer Management — RYFT Admin" }],
+    meta: [
+      { title: "Customer Management — RYFT Admin" },
+      { name: "description", content: "Manage customer management for the RYFT fashion accessories store." },
+      { property: "og:title", content: "Customer Management \u2014 RYFT Admin" },
+      { property: "og:description", content: "Manage customer management for the RYFT fashion accessories store." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: AdminCustomersManager,
 });

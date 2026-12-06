@@ -57,7 +57,7 @@ export function ProductCard({ product, className, eager }: { product: Product; c
           {sale && <Badge variant="sale">Sale −{discountPercent(product)}%</Badge>}
         </div>
 
-        <button
+        <Button variant="ghost" size="icon"
           type="button"
           onClick={() => toggleFavorite(product.id)}
           aria-label={isFav ? `Remove ${product.name} from favorites` : `Add ${product.name} to favorites`}
@@ -65,7 +65,7 @@ export function ProductCard({ product, className, eager }: { product: Product; c
           className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-background/90 shadow-card transition-transform hover:scale-110"
         >
           <Heart className={cn("size-4 transition-colors", isFav ? "fill-primary text-primary" : "text-foreground")} />
-        </button>
+        </Button>
 
         <div className="absolute inset-x-2 bottom-2 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 max-md:hidden">
           <Button className="w-full" size="sm" onClick={() => addToCart(product.id)}>
@@ -83,14 +83,14 @@ export function ProductCard({ product, className, eager }: { product: Product; c
           >
             {product.name}
           </Link>
-          <button
+          <Button variant="ghost" size="icon"
             type="button"
             onClick={() => addToCart(product.id)}
             aria-label={`Add ${product.name} to cart`}
             className="-mr-1 grid size-7 shrink-0 place-items-center rounded-sm text-foreground hover:bg-accent md:hidden"
           >
             <ShoppingBag className="size-4" />
-          </button>
+          </Button>
         </div>
         <Price price={product.price} compareAt={product.compareAt} />
         <ColorDots colors={product.colors} className="mt-0.5" />

@@ -95,7 +95,7 @@ function Home() {
             return (
               <section
                 key={sec.id}
-                className="relative isolate h-[78svh] min-h-[520px] overflow-hidden md:h-[86vh] md:max-h-[860px]"
+                className="relative isolate h-[70svh] min-h-[480px] overflow-hidden md:h-[86vh] md:max-h-[860px]"
               >
                 <picture className="absolute inset-0 -z-10 size-full">
                   {activeSlide.imageMobile && (

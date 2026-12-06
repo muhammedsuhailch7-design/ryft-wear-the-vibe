@@ -1,4 +1,5 @@
 import { Minus, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function QtyStepper({
@@ -16,7 +17,7 @@ export function QtyStepper({
   const w = size === "sm" ? "w-8" : "w-11";
   return (
     <div className={cn("inline-flex items-center rounded-sm border border-input", h, className)}>
-      <button
+      <Button variant="ghost" size="icon"
         type="button"
         aria-label="Decrease quantity"
         onClick={() => onChange(Math.max(1, value - 1))}
@@ -24,11 +25,11 @@ export function QtyStepper({
         className={cn("grid place-items-center transition-colors hover:bg-accent disabled:opacity-40", w, h)}
       >
         <Minus className="size-3.5" />
-      </button>
+      </Button>
       <span className="min-w-8 text-center text-sm font-semibold tabular-nums" aria-live="polite">
         {value}
       </span>
-      <button
+      <Button variant="ghost" size="icon"
         type="button"
         aria-label="Increase quantity"
         onClick={() => onChange(Math.min(10, value + 1))}
@@ -36,7 +37,7 @@ export function QtyStepper({
         className={cn("grid place-items-center transition-colors hover:bg-accent disabled:opacity-40", w, h)}
       >
         <Plus className="size-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

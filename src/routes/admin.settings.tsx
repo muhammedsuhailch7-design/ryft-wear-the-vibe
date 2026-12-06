@@ -11,7 +11,14 @@ import { DEFAULT_ADMIN_AUTH, useShop, type StoreSettings } from "@/store/shop";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
-    meta: [{ title: "Store Settings — RYFT Admin" }],
+    meta: [
+      { title: "Store Settings — RYFT Admin" },
+      { name: "description", content: "Manage store settings for the RYFT fashion accessories store." },
+      { property: "og:title", content: "Store Settings \u2014 RYFT Admin" },
+      { property: "og:description", content: "Manage store settings for the RYFT fashion accessories store." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: AdminSettingsPage,
 });

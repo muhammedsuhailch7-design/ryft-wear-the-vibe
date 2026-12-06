@@ -10,6 +10,10 @@ export const Route = createFileRoute("/_store/shipping-returns")({
     meta: [
       { title: "Shipping & Returns Policy — RYFT" },
       { name: "description", content: "Details on courier shipping across India and our 7-day hassle-free returns policy." },
+      { property: "og:title", content: "Shipping & Returns Policy \u2014 RYFT" },
+      { property: "og:description", content: "Details on courier shipping across India and our 7-day hassle-free returns policy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ShippingReturnsPage,

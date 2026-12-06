@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Storefront architecture
+
+- Cloud Auth is the only trusted customer identity; never restore customer identity or privileges from browser storage. This prevents account and role spoofing.
+- Customer profiles, addresses, favorites, and orders are owner-scoped Cloud records; only the guest cart remains browser-local. This lets customers retrieve their data across devices.
+- Orders are created through the authenticated checkout function and atomic database procedure, which validates catalog prices, stock, variants, and coupons and deduplicates retries. Client totals are never trusted.
+- Keep the imported admin screens isolated from live customer data until a separately authorized admin workflow is implemented. Local editing tools do not grant server privileges.
+- External payment code is added only after the selected provider connection succeeds; an unconnected payment option must never simulate a paid order.

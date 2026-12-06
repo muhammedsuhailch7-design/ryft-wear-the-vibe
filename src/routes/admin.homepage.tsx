@@ -32,7 +32,14 @@ import {
 
 export const Route = createFileRoute("/admin/homepage")({
   head: () => ({
-    meta: [{ title: "Homepage Manager â€” RYFT Admin" }],
+    meta: [
+      { title: "Homepage Manager — RYFT Admin" },
+      { name: "description", content: "Manage homepage manager for the RYFT fashion accessories store." },
+      { property: "og:title", content: "Homepage Manager \u2014 RYFT Admin" },
+      { property: "og:description", content: "Manage homepage manager for the RYFT fashion accessories store." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: AdminHomepageManager,
 });

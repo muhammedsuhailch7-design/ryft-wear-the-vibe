@@ -39,6 +39,10 @@ export const Route = createFileRoute("/_store/profile")({
     meta: [
       { title: "My Account & Orders — RYFT" },
       { name: "description", content: "Manage your profile, view orders, and track shipments at Ryft." },
+      { property: "og:title", content: "My Account & Orders \u2014 RYFT" },
+      { property: "og:description", content: "Manage your profile, view orders, and track shipments at Ryft." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ProfilePage,
@@ -90,8 +94,8 @@ function ProfilePage() {
   const handleOpenAddAddress = () => {
     setEditingAddrId(null);
     setAddrLabel("Home");
-    setAddrName(user?.name || "Not provided");
-    setAddrPhone(user?.phone || "Not provided");
+    setAddrName(user?.name || "");
+    setAddrPhone(user?.phone || "");
     setAddrPincode("670101");
     setAddrText("");
     setAddrCity("Thalassery");

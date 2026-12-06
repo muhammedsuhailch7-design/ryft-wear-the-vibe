@@ -6,7 +6,7 @@ import { Logo } from "./Logo";
 import { NAV_LINKS } from "./nav";
 import { NewsletterForm } from "./Newsletter";
 
-const PAYMENTS = ["UPI", "VISA", "Mastercard", "RuPay", "Net Banking", "COD"];
+const PAYMENTS = ["Cash on delivery"];
 
 function ColTitle({ children }: { children: string }) {
   return <h3 className="eyebrow mb-4 text-highlight">{children}</h3>;

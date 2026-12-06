@@ -13,6 +13,10 @@ export const Route = createFileRoute("/_store/favorites")({
     meta: [
       { title: "My Favorites — RYFT" },
       { name: "description", content: "View your saved items and wishlist accessories at Ryft." },
+      { property: "og:title", content: "My Favorites \u2014 RYFT" },
+      { property: "og:description", content: "View your saved items and wishlist accessories at Ryft." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: FavoritesPage,

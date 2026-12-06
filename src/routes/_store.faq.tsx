@@ -8,6 +8,10 @@ export const Route = createFileRoute("/_store/faq")({
     meta: [
       { title: "FAQ — Frequently Asked Questions | RYFT" },
       { name: "description", content: "Answers about Ryft products, sizes, courier delivery, payments and care." },
+      { property: "og:title", content: "FAQ \u2014 Frequently Asked Questions | RYFT" },
+      { property: "og:description", content: "Answers about Ryft products, sizes, courier delivery, payments and care." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: FAQPage,
@@ -28,11 +32,11 @@ const FAQS = [
   },
   {
     q: "What payment methods are supported?",
-    a: "We accept UPI (GPay, PhonePe, Paytm, BHIM), Credit and Debit cards (Visa, MasterCard, RuPay), Net Banking, and Cash on Delivery (COD).",
+    a: "Cash on Delivery (COD) is currently available. Online payments will be available after our payment service is connected.",
   },
   {
     q: "How can I track my shipment?",
-    a: "Once dispatched from Thalassery, you'll receive an SMS/email with a courier tracking ID (Blue Dart or Delhivery). You can also click 'Track order' in your Ryft Profile at any time to view real-time delivery milestones.",
+    a: "Open My Orders in your RYFT account and select Track order. Your order starts as Placed; courier details appear when the store dispatches it.",
   },
   {
     q: "What is your return policy?",

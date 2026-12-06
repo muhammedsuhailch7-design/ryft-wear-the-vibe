@@ -13,7 +13,14 @@ import { formatINR } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/coupons")({
   head: () => ({
-    meta: [{ title: "Coupons Manager — RYFT Admin" }],
+    meta: [
+      { title: "Coupons Manager — RYFT Admin" },
+      { name: "description", content: "Manage coupons manager for the RYFT fashion accessories store." },
+      { property: "og:title", content: "Coupons Manager \u2014 RYFT Admin" },
+      { property: "og:description", content: "Manage coupons manager for the RYFT fashion accessories store." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: AdminCouponsManager,
 });

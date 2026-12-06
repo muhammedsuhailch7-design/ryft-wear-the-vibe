@@ -27,6 +27,11 @@ export const Route = createFileRoute("/admin")({
     meta: [
       { title: "Ryft Admin Dashboard — Store Management" },
       { name: "robots", content: "noindex, nofollow" },
+      { name: "description", content: "Manage ryft admin dashboard for the RYFT fashion accessories store." },
+      { property: "og:title", content: "Ryft Admin Dashboard \u2014 Store Management" },
+      { property: "og:description", content: "Manage ryft admin dashboard for the RYFT fashion accessories store." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AdminLayout,
