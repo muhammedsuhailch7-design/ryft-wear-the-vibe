@@ -226,7 +226,7 @@ const DEFAULT_SECTIONS: HomepageSection[] = [
   { id: "promoBanner", name: "Promo Split Banner", title: "Flat 20% off caps", subtitle: "Limited time · Caps week", visible: true, order: 5 },
   { id: "bestSellers", name: "Best Sellers", title: "Best Sellers", subtitle: "Most loved", visible: true, order: 6 },
   { id: "trustStrip", name: "Trust Strip", title: "Why shop with Ryft", subtitle: "Guaranteed quality & service", visible: true, order: 7 },
-  { id: "instagramGallery", name: "Instagram Gallery", title: "Seen on the street", subtitle: "@ryft.thalassery", visible: true, order: 8 },
+  { id: "instagramGallery", name: "Instagram Gallery", title: "Seen on the street", subtitle: "@ryft.___", visible: true, order: 8 },
   { id: "newsletter", name: "Newsletter Signup", title: "Join the crew", subtitle: "First dibs on new drops & 10% off", visible: true, order: 9 },
 ];
 
@@ -251,12 +251,12 @@ const DEFAULT_TRUST_ITEMS: TrustItem[] = [
 ];
 
 const DEFAULT_GALLERY: InstagramItem[] = [
-  { id: "g1", image: friends, link: "https://instagram.com" },
-  { id: "g2", image: catWallets, link: "https://instagram.com" },
-  { id: "g3", image: flatlay, link: "https://instagram.com" },
-  { id: "g4", image: catChains, link: "https://instagram.com" },
-  { id: "g5", image: promoCaps, link: "https://instagram.com" },
-  { id: "g6", image: catCaps, link: "https://instagram.com" },
+  { id: "g1", image: friends, link: "https://www.instagram.com/ryft.___/" },
+  { id: "g2", image: catWallets, link: "https://www.instagram.com/ryft.___/" },
+  { id: "g3", image: flatlay, link: "https://www.instagram.com/ryft.___/" },
+  { id: "g4", image: catChains, link: "https://www.instagram.com/ryft.___/" },
+  { id: "g5", image: promoCaps, link: "https://www.instagram.com/ryft.___/" },
+  { id: "g6", image: catCaps, link: "https://www.instagram.com/ryft.___/" },
 ];
 
 const DEFAULT_COUPONS: Coupon[] = [
@@ -280,9 +280,9 @@ const DEFAULT_SETTINGS: StoreSettings = {
   phone: "+91 9207877079",
   whatsapp: "https://wa.me/919207877079",
   email: "",
-  instagram: "@ryft.thalassery",
-  facebook: "https://facebook.com/ryft.thalassery",
-  youtube: "https://youtube.com/@ryft-thalassery",
+  instagram: "https://www.instagram.com/ryft.___/",
+  facebook: "",
+  youtube: "",
   aboutText: "Ryft is Thalassery's independent streetwear accessories boutique, bringing high-quality belts, caps, wallets, and chains built to match the young Kerala vibe.",
   footerAbout: "Ryft is Thalassery's home for streetwear accessories — belts, caps, wallets and chains picked to match your vibe, delivered anywhere in India.",
   copyrightText: "© 2026 Ryft, Thalassery. All rights reserved.",
@@ -453,7 +453,7 @@ export const useShop = create<ShopState>()(
       promoBanner: DEFAULT_PROMO_BANNER,
       trustStrip: DEFAULT_TRUST_ITEMS,
       instagramGallery: DEFAULT_GALLERY,
-      instagramHandle: "@ryft.thalassery",
+      instagramHandle: "@ryft.___",
       newArrivalsMode: "auto",
       newArrivalIds: [],
       bestSellersMode: "auto",
@@ -694,7 +694,7 @@ export const useShop = create<ShopState>()(
           promoBanner: DEFAULT_PROMO_BANNER,
           trustStrip: DEFAULT_TRUST_ITEMS,
           instagramGallery: DEFAULT_GALLERY,
-          instagramHandle: "@ryft.thalassery",
+          instagramHandle: "@ryft.___",
           newArrivalsMode: "auto",
           newArrivalIds: [],
           bestSellersMode: "auto",
@@ -713,7 +713,24 @@ export const useShop = create<ShopState>()(
       merge: (persisted, current) => {
         const old = persisted as Partial<ShopState>;
         const { user: _user, userRoles: _roles, addresses: _addresses, orders: _orders, adminAuth: _auth, ...safe } = old;
-        return { ...current, ...safe, storeSettings: { ...current.storeSettings, ...safe.storeSettings, addressLines: DEFAULT_SETTINGS.addressLines, phone: DEFAULT_SETTINGS.phone, whatsapp: DEFAULT_SETTINGS.whatsapp, email: DEFAULT_SETTINGS.email }, user: null, addresses: [], orders: [], accountReady: false };
+        return {
+          ...current,
+          ...safe,
+          instagramHandle: "@ryft.___",
+          instagramGallery: (safe.instagramGallery ?? current.instagramGallery).map((item) => ({ ...item, link: DEFAULT_SETTINGS.instagram })),
+          storeSettings: {
+            ...current.storeSettings,
+            ...safe.storeSettings,
+            addressLines: DEFAULT_SETTINGS.addressLines,
+            phone: DEFAULT_SETTINGS.phone,
+            whatsapp: DEFAULT_SETTINGS.whatsapp,
+            email: DEFAULT_SETTINGS.email,
+            instagram: DEFAULT_SETTINGS.instagram,
+            facebook: DEFAULT_SETTINGS.facebook,
+            youtube: DEFAULT_SETTINGS.youtube,
+          },
+          user: null, addresses: [], orders: [], accountReady: false,
+        };
       },
       partialize: (s) => ({
         cart: s.cart,

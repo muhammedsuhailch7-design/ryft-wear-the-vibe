@@ -15,5 +15,5 @@ export const STORE = {
   phone: "+91 9207877079",
   whatsapp: "https://wa.me/919207877079",
   email: "",
-  instagram: "@ryft.thalassery",
+  instagram: "@ryft.___",
 };

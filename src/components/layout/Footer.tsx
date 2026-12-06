@@ -33,7 +33,7 @@ export function Footer() {
               { icon: Facebook, label: "Facebook", href: settings.facebook },
               { icon: Youtube, label: "YouTube", href: settings.youtube },
               { icon: MessageCircle, label: "WhatsApp", href: settings.whatsapp },
-            ].map((s) => (
+            ].filter((s) => s.href).map((s) => (
               <a
                 key={s.label}
                 href={s.href}

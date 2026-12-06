@@ -13,4 +13,4 @@
 - [x] Update confirmed store address — near Axis Bank, New Complex, Graphe Tower, 1st Floor, Thalassery, Kerala 670101
 - [x] Update confirmed phone and WhatsApp number — +91 9207877079
 - [x] Omit customer-support email as requested
-- [ ] Confirm social links — blocked: owner must supply social links
+- [x] Add confirmed Instagram profile @ryft.___ and remove sample social links
