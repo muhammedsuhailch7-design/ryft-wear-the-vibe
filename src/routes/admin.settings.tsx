@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useShop, type StoreSettings } from "@/store/shop";
+import { DEFAULT_ADMIN_AUTH, useShop, type StoreSettings } from "@/store/shop";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
@@ -37,12 +37,7 @@ function AdminSettingsPage() {
   const [copyrightText, setCopyrightText] = useState(current.copyrightText);
 
   // Admin Profile & Security State
-  const adminAuth = shop.adminAuth || {
-    name: "Ryft Store Owner",
-    email: "admin@ryft.in",
-    phone: "+91 98765 43210",
-    password: "admin",
-  };
+  const adminAuth = shop.adminAuth || DEFAULT_ADMIN_AUTH;
   const [adminName, setAdminName] = useState(adminAuth.name);
   const [adminEmail, setAdminEmail] = useState(adminAuth.email);
   const [adminPhone, setAdminPhone] = useState(adminAuth.phone);

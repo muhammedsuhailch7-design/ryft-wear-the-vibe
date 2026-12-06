@@ -167,7 +167,7 @@ export type AdminAuth = {
 export const DEFAULT_ADMIN_AUTH: AdminAuth = {
   name: "Ryft Store Owner",
   email: "admin@ryft.in",
-  phone: "+91 98765 43210",
+  phone: "+91 90000 00001",
   password: "admin",
 };
 
