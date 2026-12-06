@@ -13,6 +13,7 @@ import catChains from "@/assets/cat-chains.jpg";
 
 import { CATEGORIES as DEFAULT_CATEGORIES, PRODUCTS as DEFAULT_PRODUCTS, type Product } from "@/data/products";
 import type { DeliveryMethod } from "@/lib/pricing";
+export type { DeliveryMethod, Product };
 
 export type CartItem = { key: string; productId: string; color: string; size?: string; qty: number };
 
@@ -342,7 +343,7 @@ const INITIAL_ORDERS: Order[] = [
   },
 ];
 
-type ExtendedProduct = Product & { stock: number; isPublished: boolean };
+export type ExtendedProduct = Product & { stock: number; isPublished: boolean };
 
 type ShopState = {
   hydrated: boolean;
