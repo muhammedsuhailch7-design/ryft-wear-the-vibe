@@ -157,6 +157,20 @@ export type StoreSettings = {
   copyrightText: string;
 };
 
+export type AdminAuth = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+};
+
+export const DEFAULT_ADMIN_AUTH: AdminAuth = {
+  name: "Ryft Store Owner",
+  email: "admin@ryft.in",
+  phone: "+91 98765 43210",
+  password: "admin",
+};
+
 const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
 
 const DEMO_ADDRESS: Address = {
@@ -357,6 +371,7 @@ type ShopState = {
   products: ExtendedProduct[];
   coupons: Coupon[];
   storeSettings: StoreSettings;
+  adminAuth: AdminAuth;
 
   // Actions - Storefront
   setCartOpen: (open: boolean) => void;
@@ -401,6 +416,7 @@ type ShopState = {
   updateCoupon: (code: string, patch: Partial<Coupon>) => void;
   deleteCoupon: (code: string) => void;
   updateStoreSettings: (patch: Partial<StoreSettings>) => void;
+  updateAdminCredentials: (data: { name?: string; email?: string; phone?: string; password?: string }) => void;
   resetToDefaults: () => void;
 };
 
@@ -439,6 +455,7 @@ export const useShop = create<ShopState>()(
       products: DEFAULT_STORE_PRODUCTS,
       coupons: DEFAULT_COUPONS,
       storeSettings: DEFAULT_SETTINGS,
+      adminAuth: DEFAULT_ADMIN_AUTH,
 
       setCartOpen: (cartOpen) => set({ cartOpen }),
       setSearchOpen: (searchOpen) => set({ searchOpen }),
@@ -625,6 +642,35 @@ export const useShop = create<ShopState>()(
       updateStoreSettings: (patch) =>
         set((state) => ({ storeSettings: { ...state.storeSettings, ...patch } })),
 
+      updateAdminCredentials: (data) =>
+        set((state) => {
+          const base = state.adminAuth || DEFAULT_ADMIN_AUTH;
+          const updated: AdminAuth = {
+            name: data.name ?? base.name,
+            email: data.email ?? base.email,
+            phone: data.phone ?? base.phone,
+            password: data.password ?? base.password,
+          };
+          const newRoles = { ...state.userRoles };
+          if (data.email) {
+            newRoles[data.email.toLowerCase()] = "admin";
+          }
+          let updatedUser = state.user;
+          if (updatedUser?.role === "admin") {
+            updatedUser = {
+              ...updatedUser,
+              name: updated.name,
+              email: updated.email,
+              phone: updated.phone,
+            };
+          }
+          return {
+            adminAuth: updated,
+            userRoles: newRoles,
+            user: updatedUser,
+          };
+        }),
+
       resetToDefaults: () =>
         set({
           announcement: {
@@ -646,6 +692,7 @@ export const useShop = create<ShopState>()(
           products: DEFAULT_STORE_PRODUCTS,
           coupons: DEFAULT_COUPONS,
           storeSettings: DEFAULT_SETTINGS,
+          adminAuth: DEFAULT_ADMIN_AUTH,
           orders: INITIAL_ORDERS,
         }),
     }),
@@ -675,6 +722,7 @@ export const useShop = create<ShopState>()(
         products: s.products,
         coupons: s.coupons,
         storeSettings: s.storeSettings,
+        adminAuth: s.adminAuth,
       }),
     },
   ),

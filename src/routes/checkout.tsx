@@ -7,6 +7,7 @@ import {
   CreditCard,
   Lock,
   Package,
+  ShieldAlert,
   ShieldCheck,
   Truck,
   Wallet,
@@ -65,6 +66,7 @@ function CheckoutPage() {
   const coupons = useShop((s) => s.coupons);
   const storeSettings = useShop((s) => s.storeSettings);
   const user = useShop((s) => s.user);
+  const logout = useShop((s) => s.logout);
   const savedAddresses = useShop((s) => s.addresses);
   const placeOrder = useShop((s) => s.placeOrder);
 
@@ -138,6 +140,13 @@ function CheckoutPage() {
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (user?.role === "admin") {
+      toast.error("Store Admins Cannot Place Orders", {
+        description: "Admins cannot buy products to prevent dirtying revenue and stock logs. Please sign out or switch to a customer account.",
+      });
+      return;
+    }
 
     if (!name.trim() || !phone.trim() || !address.trim() || !city.trim() || !pincode.trim()) {
       toast.error("Please fill in all required shipping address fields.");
@@ -218,6 +227,20 @@ function CheckoutPage() {
       </header>
 
       <main className="container-page py-8 md:py-12">
+        {user?.role === "admin" && (
+          <div className="mb-6 rounded border-2 border-primary/20 bg-primary/5 p-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <ShieldAlert className="size-5 text-primary shrink-0" />
+              <div className="text-xs">
+                <p className="font-bold text-foreground">Signed in as Store Owner ({user.email})</p>
+                <p className="text-muted-foreground">Admin accounts cannot place live orders. Order creation is disabled on this account.</p>
+              </div>
+            </div>
+            <Button asChild size="sm" variant="outline" className="text-xs shrink-0">
+              <Link to="/admin">Go to Admin</Link>
+            </Button>
+          </div>
+        )}
         <form onSubmit={handlePlaceOrder} className="grid gap-10 lg:grid-cols-[1fr_420px]">
           {/* Left Step Flow */}
           <div className="space-y-8">
@@ -659,15 +682,44 @@ function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Big Red Place Order Button */}
-              <Button
-                type="submit"
-                size="lg"
-                disabled={isSubmitting}
-                className="w-full bg-primary hover:bg-primary-hover text-primary-foreground font-display-italic text-2xl tracking-wider uppercase py-6 shadow-md transition-all active:scale-[0.99]"
-              >
-                {isSubmitting ? "Placing Order..." : `Place Order · ${formatINR(total)}`}
-              </Button>
+              {/* Big Red Place Order Button OR Admin Checkout Guard */}
+              {user?.role === "admin" ? (
+                <div className="rounded-sm border-2 border-primary/20 bg-primary/5 p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                    <ShieldAlert className="size-4 shrink-0" />
+                    <span>Admin Checkout Restricted</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    You are signed in as Store Owner (<strong>{user.email}</strong>). Store administrators cannot place live orders to avoid polluting revenue reports and inventory counts.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <Button asChild variant="outline" size="sm" className="text-xs">
+                      <Link to="/admin">Go to Admin</Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => {
+                        logout();
+                        navigate({ to: "/login" });
+                      }}
+                      className="text-xs bg-primary hover:bg-primary-hover"
+                    >
+                      Sign Out to Buy
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={isSubmitting}
+                  className="w-full bg-primary hover:bg-primary-hover text-primary-foreground font-display-italic text-2xl tracking-wider uppercase py-6 shadow-md transition-all active:scale-[0.99]"
+                >
+                  {isSubmitting ? "Placing Order..." : `Place Order · ${formatINR(total)}`}
+                </Button>
+              )}
 
               <div className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground">
                 <ShieldCheck className="size-4 text-emerald-600" />

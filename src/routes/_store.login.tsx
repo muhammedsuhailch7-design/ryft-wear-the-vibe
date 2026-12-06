@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Lock, Mail, Phone, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock, MessageSquare, Phone, ShieldAlert, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -7,14 +7,13 @@ import { LogoImage } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useShop, type User } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/login")({
   head: () => ({
     meta: [
       { title: "Log In — RYFT" },
-      { name: "description", content: "Sign in to your Ryft account with email or phone OTP." },
+      { name: "description", content: "Fast mobile OTP login for Ryft shoppers." },
     ],
   }),
   component: LoginPage,
@@ -23,62 +22,49 @@ export const Route = createFileRoute("/_store/login")({
 function LoginPage() {
   const navigate = useNavigate();
   const login = useShop((s) => s.login);
+  const adminAuth = useShop((s) => s.adminAuth);
 
-  const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
-  const [email, setEmail] = useState("suhail@example.com");
+  // View state: 'customer' (Phone OTP) vs 'admin' (Password)
+  const [isAdminMode, setIsAdminMode] = useState(false);
+
+  // Customer Phone OTP State
   const [phone, setPhone] = useState("9876543210");
-  const [password, setPassword] = useState("••••••••");
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
 
-  const handleEmailLogin = (e: React.FormEvent) => {
+  // Admin Credentials State
+  const [adminEmail, setAdminEmail] = useState(adminAuth?.email || "admin@ryft.in");
+  const [adminPassword, setAdminPassword] = useState("");
+
+  // 1. Customer: Send OTP
+  const handleSendOtp = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) {
-      toast.error("Please enter your email");
-      return;
-    }
-
-    const isAdmin = email.toLowerCase() === "admin@ryft.in";
-
-    const user: User = {
-      id: isAdmin ? "u-admin" : `u-${Date.now().toString().slice(-4)}`,
-      name: isAdmin ? "Ryft Store Owner" : "Muhammed Suhail",
-      email: email.toLowerCase(),
-      phone: phone || "+91 98765 43210",
-      role: isAdmin ? "admin" : "customer",
-      createdAt: new Date().toISOString(),
-    };
-
-    login(user);
-    if (isAdmin) {
-      navigate({ to: "/admin" });
-    } else {
-      navigate({ to: "/profile" });
-    }
-  };
-
-  const handleSendOtp = () => {
-    if (!phone || phone.length < 10) {
-      toast.error("Please enter a valid 10-digit phone number");
+    const cleanPhone = phone.trim().replace(/\D/g, "");
+    if (cleanPhone.length < 10) {
+      toast.error("Please enter a valid 10-digit mobile number");
       return;
     }
     setOtpSent(true);
-    setOtp("749216"); // prefill demo OTP
-    toast.success("OTP Sent!", { description: "Use demo OTP 749216" });
+    setOtp("749216"); // Prefilled for instant demo testing
+    toast.success("OTP Sent Successfully!", {
+      description: `SMS OTP sent to +91 ${cleanPhone}. (Demo OTP: 749216)`,
+    });
   };
 
+  // 2. Customer: Verify OTP
   const handleVerifyOtp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!otp || otp.length < 4) {
-      toast.error("Please enter the 6-digit OTP");
+      toast.error("Please enter the 6-digit OTP code");
       return;
     }
 
+    const cleanPhone = phone.trim().replace(/\D/g, "");
     const user: User = {
       id: `u-${Date.now().toString().slice(-4)}`,
-      name: "Suhail (Mobile)",
-      email: `${phone}@ryft.in`,
-      phone: `+91 ${phone}`,
+      name: `Ryft Shopper (${cleanPhone.slice(-4)})`,
+      email: `${cleanPhone}@customer.ryft.in`,
+      phone: `+91 ${cleanPhone}`,
       role: "customer",
       createdAt: new Date().toISOString(),
     };
@@ -87,26 +73,47 @@ function LoginPage() {
     navigate({ to: "/profile" });
   };
 
-  const handleGoogleLogin = () => {
-    const user: User = {
-      id: "u-google",
-      name: "Google Customer",
-      email: "google.user@example.com",
-      phone: "+91 98471 23456",
-      role: "customer",
+  // 3. Admin: Secure Password Login
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const expectedEmail = (adminAuth?.email || "admin@ryft.in").trim().toLowerCase();
+    const expectedPassword = adminAuth?.password || "admin";
+
+    if (adminEmail.trim().toLowerCase() !== expectedEmail) {
+      toast.error("Unrecognized Admin Email", {
+        description: "Please enter the registered store owner email.",
+      });
+      return;
+    }
+
+    if (adminPassword !== expectedPassword) {
+      toast.error("Incorrect Admin Password", {
+        description: "Please check your password or reset it from settings.",
+      });
+      return;
+    }
+
+    const adminUser: User = {
+      id: "u-admin",
+      name: adminAuth?.name || "Ryft Store Owner",
+      email: adminAuth?.email || "admin@ryft.in",
+      phone: adminAuth?.phone || "+91 98765 43210",
+      role: "admin",
       createdAt: new Date().toISOString(),
     };
-    login(user);
-    navigate({ to: "/profile" });
+
+    login(adminUser);
+    navigate({ to: "/admin" });
   };
 
+  // Fast Demo Shortcut for client presentation
   const handleQuickDemo = (type: "customer" | "admin") => {
     if (type === "admin") {
       const adminUser: User = {
         id: "u-admin",
-        name: "Ryft Store Owner",
-        email: "admin@ryft.in",
-        phone: "+91 98765 43210",
+        name: adminAuth?.name || "Ryft Store Owner",
+        email: adminAuth?.email || "admin@ryft.in",
+        phone: adminAuth?.phone || "+91 98765 43210",
         role: "admin",
         createdAt: "2026-01-01",
       };
@@ -134,18 +141,199 @@ function LoginPage() {
           <Link to="/" className="inline-block">
             <LogoImage className="h-12 w-auto mx-auto" />
           </Link>
-          <h1 className="mt-4 font-display-italic text-3xl text-secondary">
-            Welcome to Ryft
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Sign in to track orders, manage addresses and save favorites.
-          </p>
+
+          {!isAdminMode ? (
+            <>
+              <h1 className="mt-4 font-display-italic text-3xl text-secondary">
+                Customer Mobile Login
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Enter your mobile number to receive a one-time password (OTP). No passwords to remember!
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="mt-4 inline-flex items-center gap-1.5 rounded bg-secondary px-2.5 py-1 text-[11px] font-bold text-highlight uppercase tracking-wider">
+                <ShieldAlert className="size-3.5" /> Store Owner Access
+              </div>
+              <h1 className="mt-2 font-display-italic text-3xl text-secondary">
+                Store Admin Login
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Sign in with your private store owner email and password.
+              </p>
+            </>
+          )}
         </div>
 
-        {/* Demo Fast Logins for reviewers / store owner */}
-        <div className="mb-6 rounded border border-highlight/40 bg-highlight/10 p-3 text-xs">
+        {/* CUSTOMER OTP LOGIN FLOW */}
+        {!isAdminMode ? (
+          <div className="space-y-4">
+            {!otpSent ? (
+              <form onSubmit={handleSendOtp} className="space-y-4">
+                <div>
+                  <Label htmlFor="cust-phone" className="text-xs font-semibold">
+                    10-Digit Mobile Number
+                  </Label>
+                  <div className="flex gap-2 mt-1.5">
+                    <span className="grid place-items-center rounded border bg-surface px-3 text-xs font-mono font-bold text-secondary">
+                      🇮🇳 +91
+                    </span>
+                    <Input
+                      id="cust-phone"
+                      type="tel"
+                      required
+                      maxLength={10}
+                      placeholder="98765 43210"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="h-10 text-sm font-mono tracking-wider"
+                      autoFocus
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-muted-foreground">
+                    Courier delivery updates & order receipts will be sent to this number.
+                  </p>
+                </div>
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full bg-primary hover:bg-primary-hover text-xs font-bold uppercase tracking-wider h-11 shadow-sm"
+                >
+                  <MessageSquare className="size-4" /> Send OTP Code via SMS
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <div className="rounded border border-primary/20 bg-primary/5 p-3 text-xs flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-secondary">OTP sent to +91 {phone}</p>
+                    <p className="text-[11px] text-muted-foreground">Demo code <strong>749216</strong> prefilled</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOtpSent(false)}
+                    className="text-[11px] font-bold text-primary underline hover:opacity-80"
+                  >
+                    Change
+                  </button>
+                </div>
+
+                <div>
+                  <Label htmlFor="otp-input" className="text-xs font-semibold">
+                    Enter 6-Digit OTP Code
+                  </Label>
+                  <Input
+                    id="otp-input"
+                    type="text"
+                    required
+                    maxLength={6}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="749216"
+                    className="mt-1.5 h-11 text-center font-mono text-xl tracking-[0.3em] font-bold"
+                    autoFocus
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full bg-primary hover:bg-primary-hover text-xs font-bold uppercase tracking-wider h-11 shadow-sm"
+                >
+                  Verify & Sign In <ArrowRight className="size-4" />
+                </Button>
+
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toast.success("New OTP Sent!", { description: "Use code 749216" });
+                    }}
+                    className="text-xs text-muted-foreground hover:text-foreground underline"
+                  >
+                    Didn't receive code? Resend OTP
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Switch to Admin Mode */}
+            <div className="pt-6 border-t text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAdminMode(true);
+                  setAdminPassword("");
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-primary transition-colors"
+              >
+                <Lock className="size-3.5" /> Store Owner / Admin Login →
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* ADMIN PASSWORD LOGIN FLOW */
+          <form onSubmit={handleAdminLogin} className="space-y-4">
+            <div>
+              <Label htmlFor="admin-email" className="text-xs font-semibold">
+                Store Owner Email
+              </Label>
+              <Input
+                id="admin-email"
+                type="email"
+                required
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                placeholder="admin@ryft.in"
+                className="mt-1.5 h-10 text-xs"
+                autoFocus
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="admin-pass" className="text-xs font-semibold">
+                  Admin Password
+                </Label>
+                <span className="text-[11px] text-muted-foreground">Demo pass: <code>admin</code></span>
+              </div>
+              <Input
+                id="admin-pass"
+                type="password"
+                required
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="••••••••"
+                className="mt-1.5 h-10 text-xs"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full bg-secondary hover:bg-secondary/90 text-highlight text-xs font-bold uppercase tracking-wider h-11 shadow-sm"
+            >
+              <ShieldCheck className="size-4" /> Sign In to Admin Panel
+            </Button>
+
+            <div className="pt-4 border-t text-center">
+              <button
+                type="button"
+                onClick={() => setIsAdminMode(false)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="size-3.5" /> Back to Customer Mobile Login
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Demo Fast Access for client review */}
+        <div className="mt-8 rounded border border-highlight/40 bg-highlight/10 p-3 text-xs">
           <p className="font-bold text-secondary flex items-center gap-1.5 mb-2">
-            <Sparkles className="size-3.5 text-primary" /> Fast Demo Access:
+            <Sparkles className="size-3.5 text-primary" /> Fast Demo Review:
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Button
@@ -164,164 +352,10 @@ function LoginPage() {
               onClick={() => handleQuickDemo("admin")}
               className="text-xs h-8 bg-secondary text-highlight hover:bg-secondary/90"
             >
-              <Lock className="size-3.5" /> Store Admin Panel
+              <Lock className="size-3.5" /> Store Admin View
             </Button>
           </div>
         </div>
-
-        {/* Google OAuth Button */}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleGoogleLogin}
-          className="w-full flex items-center justify-center gap-2 mb-4 h-10 text-xs font-semibold"
-        >
-          <svg className="size-4" viewBox="0 0 24 24">
-            <path
-              fill="#4285F4"
-              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-            />
-            <path
-              fill="#EA4335"
-              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-            />
-          </svg>
-          Continue with Google
-        </Button>
-
-        <div className="relative mb-5 text-center text-xs text-muted-foreground after:absolute after:inset-x-0 after:top-1/2 after:-z-10 after:border-t">
-          <span className="bg-card px-2">or continue with</span>
-        </div>
-
-        {/* Auth Tabs: Email vs Phone OTP */}
-        <Tabs value={authMethod} onValueChange={(v) => setAuthMethod(v as any)}>
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="email" className="text-xs">
-              <Mail className="size-3.5" /> Email
-            </TabsTrigger>
-            <TabsTrigger value="phone" className="text-xs">
-              <Phone className="size-3.5" /> Phone OTP
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Email Tab */}
-          <TabsContent value="email">
-            <form onSubmit={handleEmailLogin} className="space-y-3">
-              <div>
-                <Label htmlFor="login-email" className="text-xs font-semibold">
-                  Email Address
-                </Label>
-                <Input
-                  id="login-email"
-                  type="email"
-                  required
-                  placeholder="suhail@example.com (or admin@ryft.in)"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 h-9 text-xs"
-                />
-              </div>
-              <div>
-                <Label htmlFor="login-password" className="text-xs font-semibold">
-                  Password
-                </Label>
-                <Input
-                  id="login-password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 h-9 text-xs"
-                />
-              </div>
-              <Button type="submit" size="lg" className="w-full mt-2 text-xs font-bold uppercase tracking-wider">
-                Sign In <ArrowRight className="size-4" />
-              </Button>
-            </form>
-          </TabsContent>
-
-          {/* Phone OTP Tab */}
-          <TabsContent value="phone">
-            {!otpSent ? (
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="login-phone" className="text-xs font-semibold">
-                    10-digit Mobile Number
-                  </Label>
-                  <div className="flex gap-2 mt-1">
-                    <span className="grid place-items-center rounded border bg-surface px-2.5 text-xs font-mono">
-                      +91
-                    </span>
-                    <Input
-                      id="login-phone"
-                      type="tel"
-                      placeholder="9876543210"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      maxLength={10}
-                      className="h-9 text-xs"
-                    />
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  onClick={handleSendOtp}
-                  size="lg"
-                  className="w-full mt-2 text-xs font-bold uppercase tracking-wider"
-                >
-                  Send OTP Code
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleVerifyOtp} className="space-y-3">
-                <p className="text-xs text-muted-foreground">
-                  OTP sent to <strong>+91 {phone}</strong>
-                </p>
-                <div>
-                  <Label htmlFor="otp-input" className="text-xs font-semibold">
-                    Enter 6-digit OTP
-                  </Label>
-                  <Input
-                    id="otp-input"
-                    type="text"
-                    required
-                    placeholder="749216"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    maxLength={6}
-                    className="mt-1 h-9 text-center font-mono text-base tracking-widest"
-                  />
-                </div>
-                <Button type="submit" size="lg" className="w-full mt-2 text-xs font-bold uppercase tracking-wider">
-                  Verify & Log In
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => setOtpSent(false)}
-                  className="w-full text-center text-xs text-muted-foreground hover:text-foreground mt-2"
-                >
-                  Change phone number
-                </button>
-              </form>
-            )}
-          </TabsContent>
-        </Tabs>
-
-        {/* Switch to Signup */}
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Don't have an account?{" "}
-          <Link to="/signup" className="font-semibold text-primary underline underline-offset-2">
-            Create an account
-          </Link>
-        </p>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronRight, ShieldCheck, ShoppingBag, Trash2, Tag, Truck } from "lucide-react";
+import { ArrowRight, ChevronRight, ShieldAlert, ShieldCheck, ShoppingBag, Trash2, Tag, Truck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_store/cart")({
 
 function CartPage() {
   const cart = useShop((s) => s.cart);
+  const user = useShop((s) => s.user);
   const products = useShop((s) => s.products);
   const coupons = useShop((s) => s.coupons);
   const storeSettings = useShop((s) => s.storeSettings);
@@ -273,6 +274,13 @@ function CartPage() {
               Tax included. Courier delivery across India.
             </p>
           </div>
+
+          {user?.role === "admin" && (
+            <div className="rounded border border-primary/20 bg-primary/5 p-2.5 text-[11px] text-muted-foreground flex items-center gap-2">
+              <ShieldAlert className="size-4 text-primary shrink-0" />
+              <span>Admin account detected. Checkout order creation is restricted for store owners.</span>
+            </div>
+          )}
 
           <Button asChild size="lg" className="w-full text-sm font-bold uppercase tracking-wider">
             <Link to="/checkout">
