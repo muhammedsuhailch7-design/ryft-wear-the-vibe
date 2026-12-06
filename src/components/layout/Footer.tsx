@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
+import { Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
 
 import { useShop } from "@/store/shop";
 import { Logo } from "./Logo";
@@ -98,9 +98,14 @@ export function Footer() {
               ))}
             </span>
           </address>
-          <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className={`mt-3 flex items-center gap-3 ${linkCls}`}>
-            <Phone className="size-4 text-highlight" /> {settings.phone}
-          </a>
+          <div className="mt-3 space-y-2.5">
+            <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className={`flex items-center gap-3 ${linkCls}`}>
+              <Phone className="size-4 shrink-0 text-highlight" /> {settings.phone}
+            </a>
+            <a href={`mailto:${settings.email}`} className={`flex items-center gap-3 break-all ${linkCls}`}>
+              <Mail className="size-4 shrink-0 text-highlight" /> {settings.email}
+            </a>
+          </div>
           <div className="mt-6">
             <ColTitle>Get the drop first</ColTitle>
             <NewsletterForm tone="dark" />

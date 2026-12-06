@@ -10,4 +10,4 @@
 - [x] Confirm the more cost-friendly payment option
 - [ ] Connect Razorpay and verify payments — blocked: user needs Razorpay test credentials
 - [x] Explain Razorpay account setup and obtaining test keys
-- [ ] Confirm real store contact details — blocked: owner must supply address, phone, WhatsApp, and social links
+- [ ] Confirm real store contact details — blocked: owner must supply address, phone, WhatsApp, email, and social links

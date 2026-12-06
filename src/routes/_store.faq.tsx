@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Mail } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/store/shop";
@@ -86,6 +87,11 @@ function FAQPage() {
           <Button asChild variant="outline" size="sm">
             <a href={`tel:${settings.phone.replace(/\s/g, "")}`}>
               Call {settings.phone}
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href={`mailto:${settings.email}`}>
+              <Mail className="size-4" /> Email Us
             </a>
           </Button>
         </div>
