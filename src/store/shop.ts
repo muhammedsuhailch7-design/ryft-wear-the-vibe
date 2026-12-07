@@ -44,9 +44,9 @@ export type Address = {
 };
 
 export const ORDER_STEPS = ["Placed", "Packed", "Shipped", "Out for delivery", "Delivered", "Cancelled"] as const;
-export type OrderStatus = (typeof ORDER_STEPS)[number];
+export type OrderStatus = (typeof ORDER_STEPS)[number] | "Pending payment";
 
-export type PaymentMethod = "upi" | "card" | "netbanking" | "cod";
+export type PaymentMethod = "upi" | "card" | "netbanking" | "cod" | "razorpay";
 
 export type OrderItem = { productId: string; name: string; color: string; size?: string; qty: number; price: number; image?: string };
 
@@ -67,6 +67,8 @@ export type Order = {
   email: string;
   deliveryMethod: DeliveryMethod;
   payment: PaymentMethod;
+  paymentStatus?: "pending" | "paid";
+  paymentTestMode?: boolean;
   courierName?: string;
   trackingId?: string;
   etaFrom: string;
