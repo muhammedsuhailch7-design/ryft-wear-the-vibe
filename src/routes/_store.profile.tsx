@@ -443,7 +443,7 @@ function ProfilePage() {
               {/* Visual Step-by-Step Timeline */}
               <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
                 {ORDER_STEPS.filter((s) => s !== "Cancelled").map((step, idx) => {
-                  const stepIndex = ORDER_STEPS.indexOf(trackingOrder.status);
+                  const stepIndex = ORDER_STEPS.findIndex((status) => status === trackingOrder.status);
                   const thisIndex = ORDER_STEPS.indexOf(step);
                   const isDone = thisIndex <= stepIndex && trackingOrder.status !== "Cancelled";
                   const isCurrent = thisIndex === stepIndex;
