@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useShop } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
 import { safeImageUrl } from "@/lib/placeholder";
+import { PendingPayment } from '@/components/PendingPayment';
 
 export const Route = createFileRoute("/_store/order-confirmation/$orderId")({
   head: () => ({
@@ -39,24 +40,26 @@ function OrderConfirmationPage() {
       </div>
     );
   }
+  const pending = order.payment === 'razorpay' && order.paymentStatus !== 'paid';
 
   return (
     <div className="container-page max-w-3xl py-8 md:py-16">
       {/* Success banner */}
       <div className="text-center">
-        <div className="mx-auto grid size-20 place-items-center rounded-full bg-emerald-100 text-emerald-600">
-          <CheckCircle2 className="size-12" />
+        <div className="mx-auto grid size-20 place-items-center rounded-full bg-success/10 text-success">
+          {pending ? <Package className="size-12" /> : <CheckCircle2 className="size-12" />}
         </div>
         <p className="mt-4 font-semibold uppercase tracking-widest text-xs text-primary">
-          Thank you for your order!
+          {pending ? 'Payment pending' : order.paymentTestMode ? 'Test payment verified — no real money collected' : 'Thank you for your order!'}
         </p>
         <h1 className="mt-2 break-words font-display-italic text-3xl text-secondary md:text-5xl">
           Order #{order.id}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Your order is saved in your account. Courier details will appear after dispatch.
+          {pending ? 'Your order is saved, but payment has not been confirmed.' : 'Your order is saved in your account. Courier details will appear after dispatch.'}
         </p>
       </div>
+      {pending && <PendingPayment order={order} />}
 
       {/* Delivery details card */}
       <div className="mt-8 rounded-sm border bg-card p-6 shadow-sm">

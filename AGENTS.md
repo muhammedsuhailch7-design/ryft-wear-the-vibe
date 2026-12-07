@@ -36,3 +36,4 @@ use the editor.
 - Orders are created through the authenticated checkout function and atomic database procedure, which validates catalog prices, stock, variants, and coupons and deduplicates retries. Client totals are never trusted.
 - Keep the imported admin screens isolated from live customer data until a separately authorized admin workflow is implemented. Local editing tools do not grant server privileges.
 - External payment code is added only after the selected provider connection succeeds; an unconnected payment option must never simulate a paid order.
+- Pending online orders use the shared payment recovery screen, which rechecks provider-confirmed status on opening and focus and reuses the stored provider order for retries; this prevents duplicate charges and false confirmation.

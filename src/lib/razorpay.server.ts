@@ -17,7 +17,7 @@ export async function razorpay(path: string, body?: unknown) {
     method: body ? 'POST' : 'GET', headers: { Authorization: `Bearer ${lovableKey}`, 'X-Connection-Api-Key': connectionKey, 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(4000),
   });
-  if (!response.ok) { const detail = await response.text(); console.error(`Razorpay failed [${response.status}]: ${detail}`); throw new Error(`Payment service error (${response.status}). Please retry or contact the store.`); }
+  if (!response.ok) { const detail = await response.text(); console.error(`Razorpay failed [${response.status}]: ${detail}`); throw new Error(`Payment service error (${response.status}): ${detail}`); }
   return response.json() as Promise<unknown>;
 }
 export function orderDto(row: { id: string; created_at: string; data: unknown }) {

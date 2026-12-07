@@ -266,14 +266,14 @@ function ProfilePage() {
                     >
                       {order.status}
                     </span>
-                    <Button
+                    {order.payment === 'razorpay' && order.paymentStatus !== 'paid' ? <Button asChild size="sm" variant="secondary" className="text-xs h-7"><Link to="/order-confirmation/$orderId" params={{ orderId: order.id }}>Complete payment</Link></Button> : <Button
                       size="sm"
                       variant="secondary"
                       onClick={() => setTrackingOrder(order)}
                       className="text-xs h-7"
                     >
                       <Truck className="size-3.5" /> Track order
-                    </Button>
+                    </Button>}
                   </div>
                 </div>
 

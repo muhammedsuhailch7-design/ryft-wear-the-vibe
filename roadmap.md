@@ -9,9 +9,10 @@
 - [x] Compare Shopify and Razorpay for RYFT
 - [x] Confirm the more cost-friendly payment option
 - [x] Connect Razorpay test account
-- [ ] Add verified Razorpay checkout and pending-payment recovery
-- [ ] Add payment webhook and payment regression tests
-- [ ] Verify online checkout with the connected test account
+- [x] Complete requested payment selector, verified checkout, and pending-payment recovery
+- [x] Add payment webhook and payment regression tests
+- [ ] Complete a paid test transaction — checkout opens with ₹528 and pending recovery is verified; Razorpay browser verification requires the user to finish payment
+- [ ] Register test and live webhooks in Razorpay Dashboard — requires owner action
 - [ ] Activate live payments — blocked: live Razorpay credentials and account activation
 - [x] Explain Razorpay account setup and obtaining test keys
 - [x] Update confirmed store address — near Axis Bank, New Complex, Graphe Tower, 1st Floor, Thalassery, Kerala 670101

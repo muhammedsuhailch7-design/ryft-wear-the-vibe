@@ -13,6 +13,9 @@ import { cartLines, cartSubtotal, useShop } from '@/store/shop';
 import { formatINR, couponDiscount, shippingFee, estimatedDelivery, formatDate, type DeliveryMethod } from '@/lib/pricing';
 import { deliveryAddressSchema } from '@/lib/checkout-validation';
 import { submitCodOrder } from '@/lib/checkout.functions';
+import { getPaymentAvailability, startOnlinePayment, confirmOnlinePayment } from '@/lib/razorpay.functions';
+import { openRazorpay } from '@/lib/razorpay-checkout';
+import { loadCustomerAccount } from '@/lib/customer-account';
 
 export const Route = createFileRoute('/checkout')({ head: () => ({ ...pageMeta('Checkout — RYFT', 'Complete your RYFT accessories order with courier delivery across India.'), meta: [...pageMeta('Checkout — RYFT', 'Complete your RYFT accessories order with courier delivery across India.').meta, { name: 'robots', content: 'noindex' }] }), component: CheckoutPage });
 const EMPTY_ADDRESS = { name: '', phone: '', pincode: '', address: '', city: '', state: 'Kerala', landmark: '' };
@@ -21,6 +24,12 @@ const STATES = ['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Prades
 function CheckoutPage() {
   const navigate = useNavigate();
   const submitOrder = useServerFn(submitCodOrder);
+  const startPayment = useServerFn(startOnlinePayment);
+  const confirmPayment = useServerFn(confirmOnlinePayment);
+  const availability = useServerFn(getPaymentAvailability);
+  const [payment, setPayment] = useState<'cod' | 'razorpay'>('cod');
+  const [paymentInfo, setPaymentInfo] = useState<{ available: boolean; testMode: boolean } | null>(null);
+  useEffect(() => { void availability().then(setPaymentInfo).catch(() => setPaymentInfo({ available: false, testMode: false })); }, [availability]);
   const cart = useShop(s => s.cart);
   const products = useShop(s => s.products);
   const user = useShop(s => s.user);
@@ -62,11 +71,29 @@ function CheckoutPage() {
     submission.current = true; setBusy(true);
     requestId.current ??= crypto.randomUUID();
     try {
-      const order = await submitOrder({ data: { requestId: requestId.current, lines: lines.map(l => ({ productId: l.productId, color: l.color, ...(l.size ? { size: l.size } : {}), qty: l.qty })), address: parsed.data, deliveryMethod: delivery, ...(couponCode ? { couponCode } : {}) } });
-      useShop.setState(s => ({ orders: [order, ...s.orders.filter(o => o.id !== order.id)], cart: [], cartOpen: false }));
-      toast.success('Order received');
-      await navigate({ to: '/order-confirmation/$orderId', params: { orderId: order.id } });
-    } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not place your order. Please try again.'); }
+      const data = { requestId: requestId.current, lines: lines.map(l => ({ productId: l.productId, color: l.color, ...(l.size ? { size: l.size } : {}), qty: l.qty })), address: parsed.data, deliveryMethod: delivery, ...(couponCode ? { couponCode } : {}) };
+      if (payment === 'razorpay') {
+        if (!paymentInfo?.available) throw new Error('Online payments are not set up yet.');
+        const result = await startPayment({ data });
+        useShop.setState(s => ({ orders: [result.order, ...s.orders.filter(o => o.id !== result.order.id)], cart: [], cartOpen: false }));
+        try {
+          if (result.session) await openRazorpay(result.session, { email: user.email, name: parsed.data.name, phone: parsed.data.phone }, text => toast.error(text));
+          const verified = await confirmPayment({ data: { orderId: result.order.id } });
+          useShop.setState(s => ({ orders: s.orders.map(o => o.id === verified.id ? verified : o) }));
+          if (verified.paymentStatus === 'paid') toast.success(verified.paymentTestMode ? 'Test payment verified' : 'Payment verified');
+        } catch (error) { toast.error(error instanceof Error ? error.message : 'Payment is pending. Check your order for updates.'); }
+        await navigate({ to: '/order-confirmation/$orderId', params: { orderId: result.order.id } });
+      } else {
+        const order = await submitOrder({ data });
+        useShop.setState(s => ({ orders: [order, ...s.orders.filter(o => o.id !== order.id)], cart: [], cartOpen: false }));
+        toast.success('Order received');
+        await navigate({ to: '/order-confirmation/$orderId', params: { orderId: order.id } });
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not place your order. Please try again.');
+      const account = await loadCustomerAccount().catch(() => null);
+      if (account) useShop.setState({ orders: account.orders });
+    }
     finally { submission.current = false; setBusy(false); }
   }
   return <div className="min-h-screen bg-background">
@@ -75,7 +102,7 @@ function CheckoutPage() {
       <h1 className="mb-8 font-display-italic text-4xl text-secondary">Checkout</h1>
       {!ready ? <p role="status">Loading your account…</p> : !lines.length ? <div className="py-12 text-center"><h2 className="font-display-italic text-3xl text-secondary">Your cart is empty</h2><Button asChild className="mt-6"><Link to="/shop">Shop accessories</Link></Button></div> : !user ? <div className="max-w-lg py-8"><h2 className="font-display-italic text-2xl text-secondary">Sign in to place your order</h2><p className="mt-2 text-sm text-muted-foreground">Keep your orders and delivery details together in your account.</p><Button asChild className="mt-6"><Link to="/login" onClick={() => sessionStorage.setItem('ryft-signin-next', '/checkout')}>Sign in to checkout</Link></Button></div> :
       <form onSubmit={placeOrder} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 space-y-8">
+        <fieldset disabled={busy} className="min-w-0 space-y-8">
           <section className="border-b pb-6"><h2 className="font-display-italic text-2xl text-secondary">1. Contact information</h2><p className="mt-3 break-words text-sm">{user.email}</p></section>
           <section className="border-b pb-8"><h2 className="mb-5 font-display-italic text-2xl text-secondary">2. Shipping address</h2>
             {addresses.length > 0 && <div className="mb-5"><Label htmlFor="saved-address">Saved address</Label><select id="saved-address" defaultValue={addresses[0]?.id} onChange={e => { const a = addresses.find(a => a.id === e.target.value); if (a) setAddress({ name:a.name, phone:a.phone, pincode:a.pincode,address:a.address,city:a.city,state:a.state,landmark:a.landmark??'' }); }} className="mt-1 h-11 w-full rounded-sm border bg-background px-3 text-sm">{addresses.map(a => <option key={a.id} value={a.id}>{a.label} — {a.city}</option>)}</select></div>}
@@ -85,12 +112,18 @@ function CheckoutPage() {
             </div>
           </section>
           <section className="border-b pb-8"><h2 className="mb-4 font-display-italic text-2xl text-secondary">3. Delivery method</h2><RadioGroup value={delivery} onValueChange={v => setDelivery(v as DeliveryMethod)}>{(['standard','express'] as const).map(method => <Label key={method} htmlFor={`delivery-${method}`} className="flex cursor-pointer items-center justify-between gap-3 border-b py-4"><span className="flex items-center gap-3"><RadioGroupItem id={`delivery-${method}`} value={method} /><Truck className="size-4" />{method === 'standard' ? 'Standard courier' : 'Express courier'}</span><span>{formatINR(shippingFee(subtotal, method))}</span></Label>)}</RadioGroup><p className="mt-3 text-xs text-muted-foreground">Estimated delivery: {formatDate(eta.from)} – {formatDate(eta.to)}</p></section>
-          <section><h2 className="mb-4 font-display-italic text-2xl text-secondary">4. Payment</h2><div className="flex items-center gap-3 border-b py-4 text-sm"><CreditCard className="size-5 text-primary" /><div><p className="font-semibold">Cash on delivery</p><p className="mt-1 text-xs text-muted-foreground">Pay when your order arrives.</p></div></div><p className="mt-3 text-xs text-muted-foreground">Online payments are not set up yet.</p></section>
-        </div>
+          <section><h2 className="mb-4 font-display-italic text-2xl text-secondary">4. Payment</h2>
+            <RadioGroup value={payment} onValueChange={v => { if (v === 'cod' || v === 'razorpay') setPayment(v); }}>
+              <Label htmlFor="payment-cod" className="flex cursor-pointer items-center gap-3 border-b py-4"><RadioGroupItem id="payment-cod" value="cod" /><Truck className="size-5 text-primary" /><span><span className="block font-semibold">Cash on delivery</span><span className="mt-1 block text-xs text-muted-foreground">Pay when your order arrives.</span></span></Label>
+              <Label htmlFor="payment-razorpay" className="flex cursor-pointer items-center gap-3 border-b py-4"><RadioGroupItem id="payment-razorpay" value="razorpay" disabled={!paymentInfo?.available} /><CreditCard className="size-5 text-primary" /><span><span className="block font-semibold">Razorpay{paymentInfo?.testMode ? ' · Test mode' : ''}</span><span className="mt-1 block text-xs text-muted-foreground">{paymentInfo === null ? 'Checking availability…' : !paymentInfo.available ? 'Online payments are not set up yet.' : 'UPI, cards and net banking'}</span></span></Label>
+            </RadioGroup>
+            {payment === 'razorpay' && paymentInfo?.testMode && <p className="mt-3 text-xs text-muted-foreground">Test payment only — no real money will be collected.</p>}
+          </section>
+        </fieldset>
         <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start"><h2 className="border-b pb-4 font-display-italic text-2xl text-secondary">Order summary</h2><ul className="divide-y">{lines.map(l => <li key={l.key} className="flex items-center gap-3 py-4"><img src={l.product.images[0]} alt={l.product.name} className="h-20 w-16 shrink-0 object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-medium">{l.product.name}</p><p className="mt-1 text-xs text-muted-foreground">{l.qty} × {l.color}{l.size ? ` · ${l.size}` : ''}</p></div><span className="shrink-0 text-sm font-semibold">{formatINR(l.lineTotal)}</span></li>)}</ul>
           <div className="flex gap-2 border-t py-5">{couponCode ? <><span className="flex-1 text-sm text-primary">{couponCode}</span><Button type="button" variant="ghost" size="sm" onClick={() => setCouponCode(undefined)}>Remove</Button></> : <><Input aria-label="Coupon code" placeholder="Coupon code" value={couponInput} onChange={e => setCouponInput(e.target.value)} /><Button type="button" variant="secondary" onClick={applyCoupon}>Apply</Button></>}</div>
           <dl className="space-y-3 border-t py-5 text-sm">{[['Subtotal',subtotal],['Shipping',shipping],['Discount',-discount],['Total',total]].map(([label,value]) => <div key={label} className="flex justify-between gap-3"><dt>{label}</dt><dd className={label === 'Total' ? 'text-lg font-bold text-primary' : 'tabular-nums'}>{formatINR(Number(value))}</dd></div>)}</dl>
-          <Button type="submit" size="lg" disabled={busy} className="w-full">{busy ? 'Placing order…' : `Place order · ${formatINR(total)}`}</Button><p className="mt-3 text-center text-xs text-muted-foreground">No online payment will be taken.</p>
+          <Button type="submit" size="lg" disabled={busy || (payment === 'razorpay' && !paymentInfo?.available)} className="w-full">{busy ? 'Preparing order…' : `${payment === 'razorpay' ? 'Pay with Razorpay' : 'Place order'} · ${formatINR(total)}`}</Button><p className="mt-3 text-center text-xs text-muted-foreground">{payment === 'cod' ? 'No online payment will be taken.' : paymentInfo?.testMode ? 'Test mode · No real money' : 'Secure payment through Razorpay'}</p>
         </aside>
       </form>}
     </main>
