@@ -37,3 +37,4 @@ use the editor.
 - Keep the imported admin screens isolated from live customer data until a separately authorized admin workflow is implemented. Local editing tools do not grant server privileges.
 - External payment code is added only after the selected provider connection succeeds; an unconnected payment option must never simulate a paid order.
 - Pending online orders use the shared payment recovery screen, which rechecks provider-confirmed status on opening and focus and reuses the stored provider order for retries; this prevents duplicate charges and false confirmation.
+- Keep legal pages as public storefront routes using shared store contacts; privacy disclosures must match actual services and published analytics settings, not assumed practices.

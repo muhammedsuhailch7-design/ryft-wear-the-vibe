@@ -81,6 +81,8 @@ export function Footer() {
           <ul className="space-y-2.5">
             <li><Link to="/about" className={linkCls}>About Ryft</Link></li>
             <li><Link to="/shipping-returns" className={linkCls}>Shipping & returns</Link></li>
+            <li><Link to="/terms" className={linkCls}>Terms & Conditions</Link></li>
+            <li><Link to="/privacy" className={linkCls}>Privacy Policy</Link></li>
             <li><Link to="/faq" className={linkCls}>FAQ</Link></li>
             <li><Link to="/profile" className={linkCls}>Track your order</Link></li>
             <li><a href={settings.whatsapp} target="_blank" rel="noreferrer" className={linkCls}>Chat on WhatsApp</a></li>
