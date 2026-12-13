@@ -67,7 +67,7 @@ export function ShopListing({ collection, q }: { collection?: ShopCollection; q?
         <p className="mt-2 text-sm text-muted-foreground">{meta.description}</p>
       </header>
 
-      <div className="sticky top-16 z-20 -mx-4 mb-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-y bg-background/95 px-4 py-3 backdrop-blur md:top-[72px] md:-mx-8 md:px-8 lg:static lg:mx-0 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-10 lg:border-x-0 lg:bg-transparent lg:px-0">
+      <div className="sticky top-16 z-20 -mx-4 mb-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-y bg-background/95 px-4 py-3 backdrop-blur sm:gap-3 md:top-[72px] md:-mx-8 md:px-8 lg:static lg:mx-0 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-10 lg:border-x-0 lg:bg-transparent lg:px-0">
         <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>
           <SlidersHorizontal /> Filter {active > 0 && `(${active})`}
         </Button>
@@ -83,7 +83,7 @@ export function ShopListing({ collection, q }: { collection?: ShopCollection; q?
           <strong className="text-foreground">{results.length}</strong> {results.length === 1 ? "product" : "products"}
         </p>
         <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-          <SelectTrigger className="h-9 w-[160px] rounded-sm text-xs sm:w-[190px]" aria-label="Sort products">
+          <SelectTrigger className="h-9 w-[142px] rounded-sm text-xs sm:w-[190px]" aria-label="Sort products">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

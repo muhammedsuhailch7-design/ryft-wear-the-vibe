@@ -37,7 +37,13 @@ export function BottomNav() {
               {it.active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-primary" />}
               <span className="relative">
                 <it.icon className={cn("size-5", it.active && it.label === "Favorites" && "fill-primary")} />
-                {"badge" in it && <CountBadge n={it.badge} tone={"tone" in it ? it.tone : "primary"} />}
+                {"badge" in it && (
+                  <CountBadge
+                    n={it.badge}
+                    tone={"tone" in it ? it.tone : "primary"}
+                    className="-right-2.5 -top-1.5 ring-2 ring-background"
+                  />
+                )}
               </span>
               {it.label}
             </Link>

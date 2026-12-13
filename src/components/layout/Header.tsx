@@ -8,13 +8,22 @@ import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { SearchPanel } from "./SearchPanel";
 
-function CountBadge({ n, tone = "primary" }: { n: number; tone?: "primary" | "highlight" }) {
+function CountBadge({
+  n,
+  tone = "primary",
+  className,
+}: {
+  n: number;
+  tone?: "primary" | "highlight";
+  className?: string;
+}) {
   if (n <= 0) return null;
   return (
     <span
       className={cn(
         "absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold leading-[18px]",
         tone === "primary" ? "bg-primary text-primary-foreground" : "bg-highlight text-highlight-foreground",
+        className,
       )}
     >
       {n > 9 ? "9+" : n}

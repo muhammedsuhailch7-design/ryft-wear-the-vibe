@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_store/favorites")({
 
 function FavoritesPage() {
   const favorites = useShop((s) => s.favorites);
+  const hydrated = useShop((s) => s.hydrated);
   const products = useShop((s) => s.products);
   const toggleFavorite = useShop((s) => s.toggleFavorite);
   const moveToCart = useShop((s) => s.moveToCart);
@@ -48,7 +49,17 @@ function FavoritesPage() {
         </p>
       </div>
 
-      {favProducts.length === 0 ? (
+      {!hydrated ? (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-3">
+              <div className="aspect-[3/4] animate-pulse rounded-sm bg-surface" />
+              <div className="h-4 w-3/4 animate-pulse rounded bg-surface" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-surface" />
+            </div>
+          ))}
+        </div>
+      ) : favProducts.length === 0 ? (
         <div className="py-16 text-center">
           <div className="mx-auto grid size-20 place-items-center rounded-full bg-surface">
             <Heart className="size-9 text-muted-foreground" />
@@ -70,7 +81,7 @@ function FavoritesPage() {
           {favProducts.map((p) => {
             const sale = isOnSale(p);
             return (
-              <article key={p.id} className="group relative flex flex-col rounded-sm">
+              <article key={p.id} className="group relative flex min-w-0 flex-col rounded-sm">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-surface">
                   <Link to="/product/$slug" params={{ slug: p.slug }} className="block size-full">
                     <img
@@ -110,19 +121,20 @@ function FavoritesPage() {
                   <Price price={p.price} compareAt={p.compareAt} />
                   <p className="text-xs text-muted-foreground">{p.material}</p>
 
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex items-center gap-1.5 sm:gap-2">
                     <Button
                       size="sm"
                       onClick={() => moveToCart(p.id)}
-                      className="w-full text-xs font-semibold"
+                      className="min-w-0 flex-1 px-2 text-[11px] font-semibold sm:px-3 sm:text-xs"
                     >
-                      <ShoppingBag className="size-3.5" /> Move to Cart
+                      <ShoppingBag className="size-3.5 shrink-0" />
+                      <span className="truncate">Move to Cart</span>
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => toggleFavorite(p.id)}
-                      className="shrink-0 px-2.5 text-muted-foreground hover:text-destructive"
+                      className="shrink-0 px-2 text-muted-foreground hover:text-destructive sm:px-2.5"
                       aria-label="Remove"
                     >
                       <Trash2 className="size-3.5" />
