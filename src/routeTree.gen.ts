@@ -18,9 +18,11 @@ import { Route as StoreCartRouteImport } from './routes/_store.cart'
 import { Route as StoreFaqRouteImport } from './routes/_store.faq'
 import { Route as StoreFavoritesRouteImport } from './routes/_store.favorites'
 import { Route as StoreLoginRouteImport } from './routes/_store.login'
+import { Route as StorePrivacyRouteImport } from './routes/_store.privacy'
 import { Route as StoreProfileRouteImport } from './routes/_store.profile'
 import { Route as StoreShippingReturnsRouteImport } from './routes/_store.shipping-returns'
 import { Route as StoreSignupRouteImport } from './routes/_store.signup'
+import { Route as StoreTermsRouteImport } from './routes/_store.terms'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
@@ -79,6 +81,11 @@ const StoreLoginRoute = StoreLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => StoreRoute,
 } as any)
+const StorePrivacyRoute = StorePrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => StoreRoute,
+} as any)
 const StoreProfileRoute = StoreProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -92,6 +99,11 @@ const StoreShippingReturnsRoute = StoreShippingReturnsRouteImport.update({
 const StoreSignupRoute = StoreSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => StoreRoute,
+} as any)
+const StoreTermsRoute = StoreTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => StoreRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -171,9 +183,11 @@ export interface FileRoutesByFullPath {
   '/faq': typeof StoreFaqRoute
   '/favorites': typeof StoreFavoritesRoute
   '/login': typeof StoreLoginRoute
+  '/privacy': typeof StorePrivacyRoute
   '/profile': typeof StoreProfileRoute
   '/shipping-returns': typeof StoreShippingReturnsRoute
   '/signup': typeof StoreSignupRoute
+  '/terms': typeof StoreTermsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -195,9 +209,11 @@ export interface FileRoutesByTo {
   '/faq': typeof StoreFaqRoute
   '/favorites': typeof StoreFavoritesRoute
   '/login': typeof StoreLoginRoute
+  '/privacy': typeof StorePrivacyRoute
   '/profile': typeof StoreProfileRoute
   '/shipping-returns': typeof StoreShippingReturnsRoute
   '/signup': typeof StoreSignupRoute
+  '/terms': typeof StoreTermsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -223,9 +239,11 @@ export interface FileRoutesById {
   '/_store/faq': typeof StoreFaqRoute
   '/_store/favorites': typeof StoreFavoritesRoute
   '/_store/login': typeof StoreLoginRoute
+  '/_store/privacy': typeof StorePrivacyRoute
   '/_store/profile': typeof StoreProfileRoute
   '/_store/shipping-returns': typeof StoreShippingReturnsRoute
   '/_store/signup': typeof StoreSignupRoute
+  '/_store/terms': typeof StoreTermsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -252,9 +270,11 @@ export interface FileRouteTypes {
     | '/faq'
     | '/favorites'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/shipping-returns'
     | '/signup'
+    | '/terms'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
@@ -276,9 +296,11 @@ export interface FileRouteTypes {
     | '/faq'
     | '/favorites'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/shipping-returns'
     | '/signup'
+    | '/terms'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
@@ -303,9 +325,11 @@ export interface FileRouteTypes {
     | '/_store/faq'
     | '/_store/favorites'
     | '/_store/login'
+    | '/_store/privacy'
     | '/_store/profile'
     | '/_store/shipping-returns'
     | '/_store/signup'
+    | '/_store/terms'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
@@ -394,6 +418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreLoginRouteImport
       parentRoute: typeof StoreRoute
     }
+    '/_store/privacy': {
+      id: '/_store/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof StorePrivacyRouteImport
+      parentRoute: typeof StoreRoute
+    }
     '/_store/profile': {
       id: '/_store/profile'
       path: '/profile'
@@ -413,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof StoreSignupRouteImport
+      parentRoute: typeof StoreRoute
+    }
+    '/_store/terms': {
+      id: '/_store/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof StoreTermsRouteImport
       parentRoute: typeof StoreRoute
     }
     '/admin/': {
@@ -515,9 +553,11 @@ interface StoreRouteChildren {
   StoreFaqRoute: typeof StoreFaqRoute
   StoreFavoritesRoute: typeof StoreFavoritesRoute
   StoreLoginRoute: typeof StoreLoginRoute
+  StorePrivacyRoute: typeof StorePrivacyRoute
   StoreProfileRoute: typeof StoreProfileRoute
   StoreShippingReturnsRoute: typeof StoreShippingReturnsRoute
   StoreSignupRoute: typeof StoreSignupRoute
+  StoreTermsRoute: typeof StoreTermsRoute
   StoreIndexRoute: typeof StoreIndexRoute
   StoreOrderConfirmationOrderIdRoute: typeof StoreOrderConfirmationOrderIdRoute
   StoreProductSlugRoute: typeof StoreProductSlugRoute
@@ -531,9 +571,11 @@ const StoreRouteChildren: StoreRouteChildren = {
   StoreFaqRoute: StoreFaqRoute,
   StoreFavoritesRoute: StoreFavoritesRoute,
   StoreLoginRoute: StoreLoginRoute,
+  StorePrivacyRoute: StorePrivacyRoute,
   StoreProfileRoute: StoreProfileRoute,
   StoreShippingReturnsRoute: StoreShippingReturnsRoute,
   StoreSignupRoute: StoreSignupRoute,
+  StoreTermsRoute: StoreTermsRoute,
   StoreIndexRoute: StoreIndexRoute,
   StoreOrderConfirmationOrderIdRoute: StoreOrderConfirmationOrderIdRoute,
   StoreProductSlugRoute: StoreProductSlugRoute,
