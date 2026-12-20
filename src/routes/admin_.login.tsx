@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { adminEmail } from '@/lib/admin-username';
+import { resolveAdminIdentifier } from '@/lib/admin-username';
 import { useShop } from '@/store/shop';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/admin_/login')({
 });
 
 function AdminSignIn() {
-  const [username, setUsername] = useState('admin');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [create, setCreate] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ function AdminSignIn() {
     event.preventDefault();
     setBusy(true);
     try {
-      const email = adminEmail(username);
+      const email = resolveAdminIdentifier(identifier);
       if (create && password.length < 12) throw new Error('Choose a password with at least 12 characters.');
       const result = create
         ? await supabase.auth.signUp({ email, password, options: { data: { name: 'RYFT Store Owner' } } })
@@ -54,10 +54,10 @@ function AdminSignIn() {
   }
   return <main className="min-h-screen bg-background px-4 py-16"><div className="mx-auto max-w-md rounded-sm border bg-card p-6">
     <h1 className="font-display-italic text-3xl text-secondary">Store Owner Sign-in</h1>
-    <p className="mt-3 text-sm text-muted-foreground">Use your username and password. This sign-in does not use an email inbox, so email-based password recovery is unavailable.</p>
+    <p className="mt-3 text-sm text-muted-foreground">Use your store owner email or username and password.</p>
     {(created || (ready && user && user.role !== 'admin')) && <p role="status" className="mt-4 rounded-sm border p-3 text-sm">Your account needs owner approval before it can access the admin area. Creating an account does not grant admin permissions.</p>}
     <form onSubmit={submit} className="mt-6 space-y-4">
-      <div><Label htmlFor="owner-username">Username</Label><Input id="owner-username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required className="mt-1" /></div>
+      <div><Label htmlFor="owner-username">Email or Username</Label><Input id="owner-username" autoComplete="username" placeholder="ryft@admin.in or admin" value={identifier} onChange={e => setIdentifier(e.target.value)} required className="mt-1" /></div>
       <div><Label htmlFor="owner-password">Password</Label><Input id="owner-password" type="password" autoComplete={create ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={create ? 12 : 1} required className="mt-1" /></div>
       <Button type="submit" disabled={busy} className="w-full">{busy ? 'Please wait…' : create ? 'Create username account' : 'Sign in as owner'}</Button>
     </form>

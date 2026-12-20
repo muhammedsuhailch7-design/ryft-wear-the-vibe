@@ -5,19 +5,57 @@ import { isVerifiedPayment, providerOrderSchema } from '@/lib/payment-verificati
 import type { Order } from '@/store/shop';
 
 export function paymentConfig() {
+  const directKeyId = process.env['RAZORPAY_KEY_ID'];
+  const directKeySecret = process.env['RAZORPAY_KEY_SECRET'];
+  if (directKeyId && directKeySecret) {
+    return {
+      mode: 'direct' as const,
+      keyId: directKeyId,
+      keySecret: directKeySecret,
+      testMode: directKeyId.startsWith('rzp_test_'),
+    };
+  }
+
   const lovableKey = process.env['LOVABLE_API_KEY'];
   const connectionKey = process.env['RAZORPAY_CONNECTION_KEY'];
   const keyId = process.env['RAZORPAY_CONNECTION_KEY_ID'];
-  if (!lovableKey || !connectionKey || !keyId) throw new Error('Online payments are not set up yet.');
-  return { lovableKey, connectionKey, keyId, testMode: keyId.startsWith('rzp_test_') };
+  if (lovableKey && connectionKey && keyId) {
+    return {
+      mode: 'lovable' as const,
+      lovableKey,
+      connectionKey,
+      keyId,
+      testMode: keyId.startsWith('rzp_test_'),
+    };
+  }
+
+  throw new Error('Online payments are not set up yet.');
 }
 export async function razorpay(path: string, body?: unknown) {
-  const { lovableKey, connectionKey } = paymentConfig();
-  const response = await fetch(`https://connector-gateway.lovable.dev/razorpay/${path}`, {
-    method: body ? 'POST' : 'GET', headers: { Authorization: `Bearer ${lovableKey}`, 'X-Connection-Api-Key': connectionKey, 'Content-Type': 'application/json' },
-    ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(4000),
+  const cfg = paymentConfig();
+  const url =
+    cfg.mode === 'direct'
+      ? `https://api.razorpay.com/v1/${path}`
+      : `https://connector-gateway.lovable.dev/razorpay/${path}`;
+  const headers: Record<string, string> =
+    cfg.mode === 'direct'
+      ? {
+          Authorization: `Basic ${btoa(`${cfg.keyId}:${cfg.keySecret}`)}`,
+          'Content-Type': 'application/json',
+        }
+      : {
+          Authorization: `Bearer ${cfg.lovableKey}`,
+          'X-Connection-Api-Key': cfg.connectionKey,
+          'Content-Type': 'application/json',
+        };
+
+  const response = await fetch(url, {
+    method: body ? 'POST' : 'GET',
+    headers,
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(4000),
   });
-  if (!response.ok) { const detail = await response.text(); console.error(`Razorpay failed [${response.status}]: ${detail}`); throw new Error(`Payment service error (${response.status}): ${detail}`); }
+  if (!response.ok) { const detail = await response.text(); console.error(`Razorpay failed [${response.status}]: ${detail}`); throw new Error(`Payment service error (${response.status}). Please retry or contact the store.`); }
   return response.json() as Promise<unknown>;
 }
 export function orderDto(row: { id: string; created_at: string; data: unknown }) {

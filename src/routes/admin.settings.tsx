@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { KeyRound, Lock, RefreshCw, RotateCcw, Save, Settings, ShieldAlert, ShieldCheck, Truck, UserCheck } from "lucide-react";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { updateAdminCredentialsFn } from "@/lib/admin-access.functions";
 import { DEFAULT_ADMIN_AUTH, useShop, type StoreSettings } from "@/store/shop";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -45,29 +48,29 @@ function AdminSettingsPage() {
 
   // Admin Profile & Security State
   const adminAuth = shop.adminAuth || DEFAULT_ADMIN_AUTH;
-  const [adminName, setAdminName] = useState(adminAuth.name);
-  const [adminEmail, setAdminEmail] = useState(adminAuth.email);
-  const [adminPhone, setAdminPhone] = useState(adminAuth.phone);
+  const saveCloudAdminCredentials = useServerFn(updateAdminCredentialsFn);
+  const [adminName, setAdminName] = useState(shop.user?.name || adminAuth.name);
+  const [adminEmail, setAdminEmail] = useState(shop.user?.email || adminAuth.email);
+  const [adminPhone, setAdminPhone] = useState(shop.user?.phone || adminAuth.phone);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [savingCredentials, setSavingCredentials] = useState(false);
 
-  const handleSaveAdminSecurity = (e: React.FormEvent) => {
+  const handleSaveAdminSecurity = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminEmail.trim()) {
-      toast.error("Admin email cannot be empty");
+    const nextEmail = adminEmail.trim().toLowerCase();
+    if (!nextEmail || !nextEmail.includes("@")) {
+      toast.error("Please enter a valid admin login email");
       return;
     }
-
-    if (newPassword || currentPassword || confirmPassword) {
-      if (currentPassword !== adminAuth.password) {
-        toast.error("Current password incorrect", {
-          description: "Please enter your existing password to authorize the change.",
-        });
-        return;
-      }
-      if (newPassword.length < 6) {
-        toast.error("New password must be at least 6 characters");
+    if (!currentPassword) {
+      toast.error("Current password is required to update owner credentials");
+      return;
+    }
+    if (newPassword) {
+      if (newPassword.length < 8) {
+        toast.error("New password must be at least 8 characters");
         return;
       }
       if (newPassword !== confirmPassword) {
@@ -76,19 +79,40 @@ function AdminSettingsPage() {
       }
     }
 
-    shop.updateAdminCredentials({
-      name: adminName.trim(),
-      email: adminEmail.trim().toLowerCase(),
-      phone: adminPhone.trim(),
-      password: newPassword ? newPassword : undefined,
-    });
-
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    toast.success("Admin profile & password updated successfully!", {
-      description: "Use your updated email and password for future admin panel logins.",
-    });
+    setSavingCredentials(true);
+    try {
+      const updated = await saveCloudAdminCredentials({
+        data: {
+          name: adminName.trim(),
+          phone: adminPhone.trim(),
+          newEmail: nextEmail,
+          currentPassword,
+          newPassword: newPassword || "",
+        },
+      });
+      await supabase.auth.refreshSession();
+      shop.updateUser({
+        name: updated.name || adminName.trim(),
+        email: updated.email,
+        phone: updated.phone || adminPhone.trim(),
+      });
+      shop.updateAdminCredentials({
+        name: updated.name || adminName.trim(),
+        email: updated.email,
+        phone: updated.phone || adminPhone.trim(),
+      });
+      setAdminEmail(updated.email);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Store owner email & password updated!", {
+        description: `Future /admin/login sign-ins will use ${updated.email}.`,
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update admin credentials.");
+    } finally {
+      setSavingCredentials(false);
+    }
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -173,11 +197,12 @@ function AdminSettingsPage() {
             </div>
             <Button
               type="button"
-              onClick={handleSaveAdminSecurity}
+              onClick={() => void handleSaveAdminSecurity({ preventDefault() {} } as React.FormEvent)}
+              disabled={savingCredentials}
               size="sm"
               className="bg-secondary hover:bg-secondary/90 text-highlight font-bold text-xs uppercase tracking-wider gap-1.5"
             >
-              <KeyRound className="size-3.5" /> Save Admin Credentials
+              <KeyRound className="size-3.5" /> {savingCredentials ? "Saving..." : "Save Admin Credentials"}
             </Button>
           </div>
 
@@ -246,7 +271,7 @@ function AdminSettingsPage() {
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Min 6 characters"
+                  placeholder="Min 8 characters"
                   className="mt-1 h-9 text-xs"
                 />
               </div>
