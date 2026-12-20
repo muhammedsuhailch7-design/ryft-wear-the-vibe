@@ -9,10 +9,10 @@ export const Route = createFileRoute("/_store/terms")({
       { property: "og:title", content: "Terms & Conditions — RYFT" },
       { property: "og:description", content: "Read the terms for using the RYFT store and placing an order." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ryft-wear-the-vibe.lovable.app/terms" },
+      { property: "og:url", content: "https://ryft.co.in/terms" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://ryft-wear-the-vibe.lovable.app/terms" }],
+    links: [{ rel: "canonical", href: "https://ryft.co.in/terms" }],
   }),
   component: TermsPage,
 });

@@ -9,10 +9,10 @@ export const Route = createFileRoute("/_store/privacy")({
       { property: "og:title", content: "Privacy Policy — RYFT" },
       { property: "og:description", content: "Learn how your information is used when shopping with RYFT." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ryft-wear-the-vibe.lovable.app/privacy" },
+      { property: "og:url", content: "https://ryft.co.in/privacy" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://ryft-wear-the-vibe.lovable.app/privacy" }],
+    links: [{ rel: "canonical", href: "https://ryft.co.in/privacy" }],
   }),
   component: PrivacyPage,
 });
