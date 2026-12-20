@@ -32,6 +32,8 @@ use the editor.
 ## Storefront architecture
 
 - Cloud Auth is the only trusted customer identity; never restore customer identity or privileges from browser storage. This prevents account and role spoofing.
+- Admin access is checked server-side against protected user_roles using the signed-in caller; local admin settings never grant access. This prevents browser-state privilege escalation.
+- Username-only owner accounts map normalized usernames to synthetic emails and unique profile usernames; signup never grants roles. This supports sign-in without an inbox while preserving explicit owner approval.
 - Customer profiles, addresses, favorites, and orders are owner-scoped Cloud records; only the guest cart remains browser-local. This lets customers retrieve their data across devices.
 - Orders are created through the authenticated checkout function and atomic database procedure, which validates catalog prices, stock, variants, and coupons and deduplicates retries. Client totals are never trusted.
 - Keep the imported admin screens isolated from live customer data until a separately authorized admin workflow is implemented. Local editing tools do not grant server privileges.

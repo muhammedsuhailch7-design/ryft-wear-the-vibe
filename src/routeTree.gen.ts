@@ -31,6 +31,7 @@ import { Route as AdminHomepageRouteImport } from './routes/admin.homepage'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as StoreOrderConfirmationOrderIdRouteImport } from './routes/_store.order-confirmation.$orderId'
 import { Route as StoreProductSlugRouteImport } from './routes/_store.product.$slug'
 import { Route as StoreShopIndexRouteImport } from './routes/_store.shop.index'
@@ -146,6 +147,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin_/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoreOrderConfirmationOrderIdRoute =
   StoreOrderConfirmationOrderIdRouteImport.update({
     id: '/order-confirmation/$orderId',
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
   '/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
   '/product/$slug': typeof StoreProductSlugRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/login': typeof AdminLoginRoute
   '/': typeof StoreIndexRoute
   '/admin': typeof AdminIndexRoute
   '/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
@@ -251,6 +259,7 @@ export interface FileRoutesById {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin_/login': typeof AdminLoginRoute
   '/_store/': typeof StoreIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_store/order-confirmation/$orderId': typeof StoreOrderConfirmationOrderIdRoute
@@ -282,6 +291,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/admin/login'
     | '/admin/'
     | '/order-confirmation/$orderId'
     | '/product/$slug'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/admin/login'
     | '/'
     | '/admin'
     | '/order-confirmation/$orderId'
@@ -337,6 +348,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/admin_/login'
     | '/_store/'
     | '/admin/'
     | '/_store/order-confirmation/$orderId'
@@ -350,6 +362,7 @@ export interface RootRouteChildren {
   StoreRoute: typeof StoreRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   CheckoutRoute: typeof CheckoutRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
 }
 
@@ -509,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin_/login': {
+      id: '/admin_/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_store/order-confirmation/$orderId': {
       id: '/_store/order-confirmation/$orderId'
       path: '/order-confirmation/$orderId'
@@ -613,6 +633,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoreRoute: StoreRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   CheckoutRoute: CheckoutRoute,
+  AdminLoginRoute: AdminLoginRoute,
   ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
 }
 export const routeTree = rootRouteImport

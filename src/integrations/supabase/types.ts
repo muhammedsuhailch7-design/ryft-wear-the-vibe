@@ -169,6 +169,7 @@ export type Database = {
           id: string
           name: string
           phone: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
@@ -178,6 +179,7 @@ export type Database = {
           id: string
           name?: string
           phone?: string
+          username?: string | null
         }
         Update: {
           avatar?: string | null
@@ -186,6 +188,26 @@ export type Database = {
           id?: string
           name?: string
           phone?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -200,6 +222,13 @@ export type Database = {
       }
       claim_razorpay_creation: {
         Args: { order_id: string; token: string }
+        Returns: boolean
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
         Returns: boolean
       }
       mark_razorpay_paid: {
@@ -237,7 +266,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "customer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -364,6 +393,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "customer"],
+    },
   },
 } as const

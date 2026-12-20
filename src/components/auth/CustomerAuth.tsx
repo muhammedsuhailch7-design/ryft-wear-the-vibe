@@ -24,7 +24,7 @@ export function CustomerAuth({ signup = false }: { signup?: boolean }) {
     if (!ready || !user) return;
     const destination = sessionStorage.getItem('ryft-signin-next');
     sessionStorage.removeItem('ryft-signin-next');
-    void navigate({ to: destination === '/checkout' ? '/checkout' : '/profile' });
+    void navigate({ to: destination === '/checkout' ? '/checkout' : user.role === 'admin' ? '/admin' : '/profile' });
   }, [user, ready, navigate]);
   async function sendLink(event: React.FormEvent) {
     event.preventDefault();

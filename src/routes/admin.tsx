@@ -16,6 +16,9 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getAdminAccess } from "@/lib/admin-access.functions";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -50,6 +53,15 @@ const NAV_ITEMS = [
 
 function AdminLayout() {
   const user = useShop((s) => s.user);
+  const accountReady = useShop((s) => s.accountReady);
+  const verifyAdmin = useServerFn(getAdminAccess);
+  const access = useQuery({
+    queryKey: ['admin-access', user?.id],
+    queryFn: () => verifyAdmin(),
+    enabled: accountReady && !!user,
+    retry: false,
+    staleTime: 0,
+  });
 
   const logout = useShop((s) => s.logout);
   const navigate = useNavigate();
@@ -57,8 +69,11 @@ function AdminLayout() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   // If user is not admin, show access gate
-  const isAdmin = user?.role === "admin";
+  const isAdmin = !!user && accountReady && access.data === true && !access.isError;
 
+  if (!accountReady || (user && access.isPending)) {
+    return <div className="container-page py-16" role="status">Checking store owner access…</div>;
+  }
 
 
   if (!isAdmin) {
@@ -72,7 +87,7 @@ function AdminLayout() {
             Store Admin Access
           </h1>
           <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-            This panel controls the Ryft storefront (homepage banner, products, categories, orders, and courier settings). Only authorized administrators can access this area.
+            {access.isError ? 'Could not verify your access. Refresh to try again.' : user ? 'Your account does not have store owner access. Only an approved owner can open this area.' : 'Sign in with your approved store owner account. Customer accounts cannot access this area.'}
           </p>
 
           <div className="mt-6 space-y-3">
@@ -81,7 +96,7 @@ function AdminLayout() {
               size="lg"
               className="w-full bg-primary hover:bg-primary-hover font-bold text-xs uppercase tracking-wider"
             >
-              <Link to="/login">Sign in</Link>
+              <Link to="/admin/login">Sign in</Link>
             </Button>
             <Button asChild variant="outline" size="sm" className="w-full">
               <Link to="/">← Return to Storefront</Link>
@@ -198,6 +213,7 @@ function AdminLayout() {
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 overflow-y-auto">
+        <div className="border-b bg-muted px-4 py-3 text-sm" role="note">These management screens are local previews. Changes here do not update live inventory, customer records, or order status. The sample credentials in Store Settings do not control your sign-in.</div>
         <Outlet />
       </main>
     </div>

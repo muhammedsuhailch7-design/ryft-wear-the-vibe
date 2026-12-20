@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Add protected owner roles and server-verified admin access using existing sign-in
+- [x] Add username-and-password-only owner sign-in and account creation without email recovery
+- [ ] Grant the confirmed owner account admin access — waiting for the owner to create a username account and confirm it
+- [ ] Connect management screens to live store operations — separate authorization and workflow work; existing screens remain local previews
+
 - [x] Finish customer accounts with saved profiles and addresses in Lovable Cloud
 - [x] Save validated cash-on-delivery orders centrally and display customer tracking
 - [x] Remove simulated online payments and show cash-on-delivery checkout

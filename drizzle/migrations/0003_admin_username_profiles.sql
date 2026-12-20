@@ -1,0 +1,3 @@
+ALTER TABLE public.profiles ADD COLUMN username text;
+CREATE UNIQUE INDEX profiles_username_unique ON public.profiles (lower(username)) WHERE username IS NOT NULL;
+CREATE OR REPLACE FUNCTION public.create_customer_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN INSERT INTO public.profiles(id,name,phone,avatar,username) VALUES(NEW.id,coalesce(NEW.raw_user_meta_data->>'name',NEW.raw_user_meta_data->>'full_name',''),coalesce(NEW.raw_user_meta_data->>'phone',''),NEW.raw_user_meta_data->>'avatar_url',CASE WHEN NEW.email LIKE '%@ryft-admin.local' THEN lower(split_part(NEW.email,'@',1)) ELSE NULL END); RETURN NEW; END; $$;
