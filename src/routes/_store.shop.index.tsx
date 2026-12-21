@@ -4,6 +4,7 @@ import { ShopListing } from "@/components/shop/ShopListing";
 type ShopSearch = { q?: string };
 
 export const Route = createFileRoute("/_store/shop/")({
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): ShopSearch => ({
     q: typeof search.q === "string" && search.q.trim() ? search.q : undefined,
   }),

@@ -9,6 +9,7 @@ import { discountPercent, isOnSale } from "@/data/products";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/_store/favorites")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "My Favorites — RYFT" },

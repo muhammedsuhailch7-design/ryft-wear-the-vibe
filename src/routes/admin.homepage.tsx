@@ -31,6 +31,7 @@ import {
 } from "@/store/shop";
 
 export const Route = createFileRoute("/admin/homepage")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Homepage Manager — RYFT Admin" },

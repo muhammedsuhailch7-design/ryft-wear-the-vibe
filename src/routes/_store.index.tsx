@@ -22,6 +22,7 @@ import { useShop, type HeroSlide } from "@/store/shop";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/_store/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "RYFT — Wear the Vibe | Belts, Caps, Wallets & Chains" },

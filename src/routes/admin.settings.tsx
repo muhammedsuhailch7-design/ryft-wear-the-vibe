@@ -13,6 +13,7 @@ import { updateAdminCredentialsFn } from "@/lib/admin-access.functions";
 import { DEFAULT_ADMIN_AUTH, useShop, type StoreSettings } from "@/store/shop";
 
 export const Route = createFileRoute("/admin/settings")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Store Settings — RYFT Admin" },

@@ -25,3 +25,5 @@
 - [x] Omit customer-support email as requested
 - [x] Add confirmed Instagram profile @ryft.___ and remove sample social links
 - [x] Add Terms & Conditions and Privacy Policy pages with footer links — browser checked navigation, refresh, and mobile layout
+
+- [ ] Add and verify public storefront sitemap and robots.txt reference

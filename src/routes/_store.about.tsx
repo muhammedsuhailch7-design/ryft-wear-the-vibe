@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useShop } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/about")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "About Ryft — Thalassery Streetwear Accessories" },

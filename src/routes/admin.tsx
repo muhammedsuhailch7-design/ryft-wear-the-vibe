@@ -26,6 +26,7 @@ import { useShop, type User } from "@/store/shop";
 import { LogoImage } from "@/components/layout/Logo";
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: "exclude-subtree" },
   head: () => ({
     meta: [
       { title: "Ryft Admin Dashboard — Store Management" },

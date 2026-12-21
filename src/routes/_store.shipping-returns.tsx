@@ -6,6 +6,7 @@ import { useShop } from "@/store/shop";
 import { formatINR } from "@/lib/pricing";
 
 export const Route = createFileRoute("/_store/shipping-returns")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Shipping & Returns Policy — RYFT" },

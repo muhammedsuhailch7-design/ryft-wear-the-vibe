@@ -17,7 +17,8 @@ import { getPaymentAvailability, startOnlinePayment, confirmOnlinePayment } from
 import { openRazorpay } from '@/lib/razorpay-checkout';
 import { loadCustomerAccount } from '@/lib/customer-account';
 
-export const Route = createFileRoute('/checkout')({ head: () => ({ ...pageMeta('Checkout — RYFT', 'Complete your RYFT accessories order with courier delivery across India.'), meta: [...pageMeta('Checkout — RYFT', 'Complete your RYFT accessories order with courier delivery across India.').meta, { name: 'robots', content: 'noindex' }] }), component: CheckoutPage });
+export const Route = createFileRoute('/checkout')({
+  staticData: { sitemap: false }, head: () => ({ ...pageMeta('Checkout — RYFT', 'Complete your RYFT accessories order with courier delivery across India.'), meta: [...pageMeta('Checkout — RYFT', 'Complete your RYFT accessories order with courier delivery across India.').meta, { name: 'robots', content: 'noindex' }] }), component: CheckoutPage });
 const EMPTY_ADDRESS = { name: '', phone: '', pincode: '', address: '', city: '', state: 'Kerala', landmark: '' };
 const STATES = ['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
 

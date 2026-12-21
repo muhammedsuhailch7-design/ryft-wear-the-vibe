@@ -12,6 +12,7 @@ import { formatINR, couponDiscount } from "@/lib/pricing";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/_store/cart")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Shopping Cart — RYFT" },

@@ -20,6 +20,7 @@ import { ORDER_STEPS, useShop, type Order, type OrderStatus } from "@/store/shop
 import { formatINR, formatDate } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/orders")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Orders Management — RYFT Admin" },

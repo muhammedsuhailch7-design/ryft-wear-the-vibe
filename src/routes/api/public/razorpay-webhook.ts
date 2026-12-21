@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { webhookSchema } from '@/lib/payment-verification';
-export const Route = createFileRoute('/api/public/razorpay-webhook')({ server: { handlers: {
+export const Route = createFileRoute('/api/public/razorpay-webhook')({
+  staticData: { sitemap: false }, server: { handlers: {
   POST: async ({ request }) => {
     if (Number(request.headers.get('content-length') ?? 0) > 65536) return new Response('Too large', { status: 413 });
     let parsed;

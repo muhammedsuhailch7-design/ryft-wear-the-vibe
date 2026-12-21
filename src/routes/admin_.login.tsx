@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export const Route = createFileRoute('/admin_/login')({
+  staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: 'Store Owner Sign-in — RYFT' },
     { name: 'description', content: 'Sign in to RYFT with your approved store owner username and password.' },

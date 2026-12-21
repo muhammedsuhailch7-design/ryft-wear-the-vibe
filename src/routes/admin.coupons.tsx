@@ -12,6 +12,7 @@ import { useShop, type Coupon } from "@/store/shop";
 import { formatINR } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/coupons")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Coupons Manager — RYFT Admin" },

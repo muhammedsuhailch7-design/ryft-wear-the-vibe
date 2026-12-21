@@ -35,6 +35,7 @@ import { safeImageUrl } from "@/lib/placeholder";
 import { deliveryAddressSchema } from "@/lib/checkout-validation";
 
 export const Route = createFileRoute("/_store/profile")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "My Account & Orders — RYFT" },

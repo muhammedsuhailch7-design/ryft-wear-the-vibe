@@ -18,6 +18,7 @@ import { useShop, type Order } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/customers")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Customer Management — RYFT Admin" },

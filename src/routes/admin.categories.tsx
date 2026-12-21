@@ -20,6 +20,7 @@ import { useShop, type CategoryTile } from "@/store/shop";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/admin/categories")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Categories Manager — RYFT Admin" },

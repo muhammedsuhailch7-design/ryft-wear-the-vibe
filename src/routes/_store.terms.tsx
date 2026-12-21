@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useShop } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/terms")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Terms & Conditions — RYFT" },

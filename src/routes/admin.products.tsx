@@ -25,6 +25,7 @@ import { formatINR } from "@/lib/pricing";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/admin/products")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Products Manager — RYFT Admin" },

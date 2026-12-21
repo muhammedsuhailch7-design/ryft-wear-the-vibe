@@ -3,6 +3,7 @@ import { ShopListing } from "@/components/shop/ShopListing";
 import { COLLECTIONS, type ShopCollection } from "@/data/products";
 
 export const Route = createFileRoute("/_store/shop/$category")({
+  staticData: { sitemap: true },
   loader: ({ params }) => {
     if (!(params.category in COLLECTIONS)) throw notFound();
     return { collection: params.category as ShopCollection };

@@ -8,8 +8,10 @@ import { safeImageUrl } from "@/lib/placeholder";
 import { PendingPayment } from '@/components/PendingPayment';
 
 export const Route = createFileRoute("/_store/order-confirmation/$orderId")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex" },
       { title: "Order Confirmed — RYFT" },
       { name: "description", content: "Thank you for shopping with Ryft." },
       { property: "og:title", content: "Order Confirmed \u2014 RYFT" },

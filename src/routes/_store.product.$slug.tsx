@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useShop } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/product/$slug")({
+  staticData: { sitemap: true },
   loader: ({ params }) => {
     const product = getProduct(params.slug);
     if (!product) throw notFound();

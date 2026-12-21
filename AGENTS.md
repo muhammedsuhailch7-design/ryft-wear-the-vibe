@@ -40,3 +40,5 @@ use the editor.
 - External payment code is added only after the selected provider connection succeeds; an unconnected payment option must never simulate a paid order.
 - Pending online orders use the shared payment recovery screen, which rechecks provider-confirmed status on opening and focus and reuses the stored provider order for retries; this prevents duplicate charges and false confirmation.
 - Keep legal pages as public storefront routes using shared store contacts; privacy disclosures must match actual services and published analytics settings, not assumed practices.
+
+- Sitemap URLs are derived from required route-level staticData.sitemap decisions and the existing public catalog; exclude admin subtrees and private flows to avoid advertising internal pages.
