@@ -37,11 +37,13 @@ export function CustomerSession() {
       useShop.setState({ hydrated: true });
       await refresh();
       if (!active) return;
+      const giveUp = window.setTimeout(() => useShop.setState({ catalogReady: true }), 6000);
       await Promise.all([
         loadHomepageSettings().catch(() => undefined),
         loadStoreSettings().catch(() => undefined),
         loadCatalog().catch(() => undefined),
       ]);
+      window.clearTimeout(giveUp);
       if (active) useShop.setState({ catalogReady: true });
     });
     return () => { active = false; generation++; subscription.subscription.unsubscribe(); };

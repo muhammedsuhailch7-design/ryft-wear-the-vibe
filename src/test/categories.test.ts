@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectionMeta, slugify, uniqueSlug } from '@/lib/categories';
+import { collectionMeta, mergeTile, slugify, tileImage, uniqueSlug } from '@/lib/categories';
 import type { CategoryTile } from '@/store/shop';
 
 const tile = (slug: string, name: string, active = true): CategoryTile => ({
@@ -28,5 +28,24 @@ describe('collection pages', () => {
     expect(collectionMeta('sale', tiles)?.title).toBe('Sale');
     expect(collectionMeta('old', tiles)).toBeUndefined();
     expect(collectionMeta('missing', tiles)).toBeUndefined();
+  });
+});
+
+describe('category tile images', () => {
+  const products = [
+    { category: 'bracelets', images: ['/hidden.jpg'], isPublished: false },
+    { category: 'bracelets', images: ['/bead.jpg'], isPublished: true },
+  ];
+  it('uses its own image, else the first published product picture', () => {
+    expect(tileImage({ slug: 'bracelets', image: '/tile.jpg' }, products)).toBe('/tile.jpg');
+    expect(tileImage({ slug: 'bracelets', image: '' }, products)).toBe('/bead.jpg');
+    expect(tileImage({ slug: 'rings', image: '' }, products)).toBe('');
+  });
+  it('adds the loader category only when the store lacks it', () => {
+    const a = tile('belts', 'Belts');
+    const b = tile('rings', 'Rings');
+    expect(mergeTile([a], b)).toEqual([a, b]);
+    expect(mergeTile([a, b], b)).toEqual([a, b]);
+    expect(mergeTile([a], null)).toEqual([a]);
   });
 });

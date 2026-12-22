@@ -18,7 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { useShop, type CategoryTile } from "@/store/shop";
 import { syncCategories } from "@/lib/admin-sync";
-import { slugify, uniqueSlug } from "@/lib/categories";
+import { slugify, tileImage, uniqueSlug } from "@/lib/categories";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/admin/categories")({
@@ -157,7 +157,7 @@ function AdminCategoriesManager() {
 
                 <div className="aspect-[3/4] rounded overflow-hidden bg-surface border mb-3">
                   <img
-                    src={safeImageUrl(c.image, c.name, 896, 1152)}
+                    src={safeImageUrl(tileImage(c, products), c.name, 896, 1152)}
                     alt={c.name}
                     className="size-full object-cover"
                   />

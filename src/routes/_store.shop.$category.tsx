@@ -1,15 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShopListing } from "@/components/shop/ShopListing";
 import { COLLECTIONS } from "@/data/products";
-import { collectionMeta } from "@/lib/categories";
+import { collectionMeta, mergeTile } from "@/lib/categories";
+import { fetchPublicTiles } from "@/lib/public-catalog";
 import { useShop } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/shop/$category")({
   staticData: { sitemap: true },
   // Categories are managed in the admin, so any slug is accepted here and checked in the page.
-  loader: ({ params }) => ({ collection: params.category }),
+  loader: async ({ params }) => {
+    const known = params.category in COLLECTIONS;
+    const tile = known ? null : ((await fetchPublicTiles()).find((c) => c.slug === params.category && c.active) ?? null);
+    return { collection: params.category, tile };
+  },
   head: ({ loaderData }) => {
-    const meta = loaderData ? COLLECTIONS[loaderData.collection] : undefined;
+    const meta = loaderData ? collectionMeta(loaderData.collection, loaderData.tile ? [loaderData.tile] : []) ?? COLLECTIONS[loaderData.collection] : undefined;
     const title = meta ? `${meta.title} — RYFT` : "Shop — RYFT";
     const description = meta?.description ?? "Shop accessories at Ryft.";
     return {
@@ -27,9 +32,10 @@ export const Route = createFileRoute("/_store/shop/$category")({
 });
 
 function CategoryPage() {
-  const { collection } = Route.useLoaderData();
-  const tiles = useShop((s) => s.categoryTiles);
+  const { collection, tile } = Route.useLoaderData();
+  const storeTiles = useShop((s) => s.categoryTiles);
   const ready = useShop((s) => s.catalogReady);
+  const tiles = mergeTile(storeTiles, tile);
   if (!collectionMeta(collection, tiles)) {
     return (
       <div className="container-page py-16 text-center">
@@ -45,5 +51,5 @@ function CategoryPage() {
       </div>
     );
   }
-  return <ShopListing key={collection} collection={collection} />;
+  return <ShopListing key={collection} collection={collection} extraTile={tile} />;
 }

@@ -7,7 +7,8 @@ import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ProductCard, ProductCardSkeleton } from "@/components/product/ProductCard";
 import { isOnSale, type ShopCollection } from "@/data/products";
-import { collectionMeta } from "@/lib/categories";
+import { collectionMeta, mergeTile } from "@/lib/categories";
+import type { CategoryTile } from "@/store/shop";
 import { activeFilterCount, applyFilters, EMPTY_FILTERS, sortProducts, type Filters, type SortKey } from "./filters";
 import { useShop } from "@/store/shop";
 import { FilterPanel } from "./FilterPanel";
@@ -21,7 +22,7 @@ const SORTS: { value: SortKey; label: string }[] = [
   { value: "popular", label: "Popular" },
 ];
 
-export function ShopListing({ collection, q }: { collection?: ShopCollection; q?: string }) {
+export function ShopListing({ collection, q, extraTile }: { collection?: ShopCollection; q?: string; extraTile?: CategoryTile | null }) {
   const products = useShop(s => s.products);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortKey>("newest");
@@ -29,7 +30,9 @@ export function ShopListing({ collection, q }: { collection?: ShopCollection; q?
   const [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const tiles = useShop((s) => s.categoryTiles);
+  const storeTiles = useShop((s) => s.categoryTiles);
+  const catalogReady = useShop((s) => s.catalogReady);
+  const tiles = mergeTile(storeTiles, extraTile);
   const isCategory = !!collection && tiles.some((c) => c.active && c.slug === collection);
   const meta = (collection ? collectionMeta(collection, tiles) : undefined) ?? { title: q ? `Results for “${q}”` : "Shop all", description: "Every belt, cap, wallet and chain at Ryft." };
 
@@ -106,7 +109,7 @@ export function ShopListing({ collection, q }: { collection?: ShopCollection; q?
         </aside>
 
         <div>
-          {loading ? (
+          {loading || !catalogReady ? (
             <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductCardSkeleton key={i} />

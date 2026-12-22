@@ -13,14 +13,18 @@ import { QtyStepper } from "@/components/product/QtyStepper";
 import { discountPercent, getProduct, isOnSale, type Product } from "@/data/products";
 import { DELIVERY_OPTIONS, FREE_SHIPPING_THRESHOLD, formatINR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { fetchPublicProduct } from "@/lib/public-catalog";
 import { useShop } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/product/$slug")({
   staticData: { sitemap: true },
-  loader: ({ params }) => {
-    // Products added in the admin are not bundled with the site, so an unknown slug is checked
-    // against the live catalog in the page instead of failing here.
-    return { slug: params.slug, product: getProduct(params.slug) ?? null };
+  loader: async ({ params }) => {
+    // Products added in the admin are not bundled with the site, so an unknown slug is looked up
+    // in the database here. That way the page and its title render without waiting for the browser.
+    const bundled = getProduct(params.slug);
+    if (bundled) return { slug: params.slug, product: bundled, stock: null as number | null };
+    const found = await fetchPublicProduct(params.slug);
+    return { slug: params.slug, product: found?.product ?? null, stock: found?.stock ?? null };
   },
   head: ({ loaderData }) => {
     const p = loaderData?.product;
@@ -41,7 +45,7 @@ export const Route = createFileRoute("/_store/product/$slug")({
 });
 
 function ProductPage() {
-  const { slug, product } = Route.useLoaderData();
+  const { slug, product, stock: loadedStock } = Route.useLoaderData();
   const live = useShop((s) => s.products.find((p) => (product ? p.id === product.id : p.slug === slug)));
   const ready = useShop((s) => s.catalogReady);
   const found = live ?? product;
@@ -60,7 +64,7 @@ function ProductPage() {
       </div>
     );
   }
-  return <ProductDetail key={found.id} product={found} stock={live?.stock ?? 0} />;
+  return <ProductDetail key={found.id} product={found} stock={live?.stock ?? loadedStock ?? 0} />;
 }
 
 function ProductDetail({ product, stock }: { product: Product; stock: number }) {

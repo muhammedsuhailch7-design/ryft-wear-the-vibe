@@ -1,5 +1,5 @@
 import type { CategoryTile } from '@/store/shop';
-import { COLLECTIONS } from '@/data/products';
+import { COLLECTIONS, type Product } from '@/data/products';
 
 /** "Phone Cases & Straps" becomes "phone-cases-straps". */
 export function slugify(name: string): string {
@@ -34,4 +34,21 @@ export function collectionMeta(slug: string, tiles: CategoryTile[]): { title: st
   }
   if (slug === 'new-arrivals' || slug === 'sale') return COLLECTIONS[slug];
   return undefined;
+}
+
+/** The tile's own image, or the first published product's picture in that category. */
+export function tileImage(
+  tile: Pick<CategoryTile, 'slug' | 'image'>,
+  products: (Pick<Product, 'category' | 'images'> & { isPublished?: boolean })[],
+): string {
+  if (tile.image) return tile.image;
+  const match = products.find(
+    (p) => p.category === tile.slug && p.isPublished !== false && p.images?.[0],
+  );
+  return match?.images[0] ?? '';
+}
+
+/** Tiles from the store, plus the one the page loader already fetched if the store has not caught up. */
+export function mergeTile(tiles: CategoryTile[], extra?: CategoryTile | null): CategoryTile[] {
+  return extra && !tiles.some((c) => c.slug === extra.slug) ? [...tiles, extra] : tiles;
 }

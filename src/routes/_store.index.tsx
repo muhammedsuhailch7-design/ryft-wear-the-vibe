@@ -20,6 +20,7 @@ import { ProductRow } from "@/components/product/ProductRow";
 import { LogoImage } from "@/components/layout/Logo";
 import { useShop, type HeroSlide } from "@/store/shop";
 import { safeImageUrl } from "@/lib/placeholder";
+import { tileImage } from "@/lib/categories";
 
 export const Route = createFileRoute("/_store/")({
   staticData: { sitemap: true },
@@ -63,8 +64,12 @@ function Home() {
   const bestSellerIds = useShop((s) => s.bestSellerIds);
 
   const heroSlides = heroSlidesRaw.filter((slide) => slide.active);
-  const categoryTiles = categoryTilesRaw.filter((c) => c.active);
   const products = productsRaw.filter((p) => p.isPublished);
+  // A category with no picture of its own borrows its first product's; one with neither stays off the homepage.
+  const categoryTiles = categoryTilesRaw
+    .filter((c) => c.active)
+    .map((c) => ({ ...c, image: tileImage(c, products) }))
+    .filter((c) => c.image);
   const trustItems = trustItemsRaw.filter((t) => t.active);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);

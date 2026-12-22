@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useShop } from "@/store/shop";
 import { safeImageUrl } from "@/lib/placeholder";
+import { tileImage } from "@/lib/categories";
 import { Logo, LogoImage } from "./Logo";
 
 export function MobileMenu() {
@@ -12,6 +13,7 @@ export function MobileMenu() {
   const user = useShop((s) => s.user);
   const categoryTiles = useShop((s) => s.categoryTiles);
   const settings = useShop((s) => s.storeSettings);
+  const products = useShop((s) => s.products);
 
   const categories = categoryTiles.filter((c) => c.visibleInMenu && c.active);
   const close = () => setOpen(false);
@@ -60,7 +62,7 @@ export function MobileMenu() {
               className="flex items-center gap-3 border-b py-3"
             >
               <img
-                src={safeImageUrl(c.image, c.name, 100, 100)}
+                src={safeImageUrl(tileImage(c, products), c.name, 100, 100)}
                 alt=""
                 className="size-11 shrink-0 rounded-sm object-cover bg-surface"
               />
