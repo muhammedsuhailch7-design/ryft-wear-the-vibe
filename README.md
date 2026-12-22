@@ -110,14 +110,11 @@ COMPONENTS AND STYLE
 
 Start by creating the design system (colours, fonts, buttons, cards), then the Home page, and then the remaining pages.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://ryft-wear-the-vibe.lovable.app
+**Live site**: https://ryft.co.in
 
 ## Deploy (Cloudflare Workers)
 
 The app builds with Vite, TanStack Start and Nitro (`cloudflare-module` preset, worker name `ryft`).
-It no longer needs Lovable to build or host.
 
 - Build: `bun run build` (or `npm run build`) using Node 22 or later. Output goes to `.output/`.
 - Cloudflare: Workers & Pages, import the GitHub repo, set the build command above.
@@ -128,14 +125,6 @@ It no longer needs Lovable to build or host.
 - Database: Supabase project `eehltzsujuctwufntjau`. Schema lives in `drizzle/migrations`.
 - After the first deploy, add the site URL to Supabase (Authentication, URL Configuration) and
   the callback URL to the Google OAuth client, then point DNS at the new site.
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4bcdafa9-5f29-44d6-b3b6-e4e133d4c7fa).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
