@@ -1,9 +1,11 @@
 import { Truck } from "lucide-react";
-import { FREE_SHIPPING_THRESHOLD, formatINR } from "@/lib/pricing";
+import { formatINR } from "@/lib/pricing";
+import { useShippingRules } from "@/lib/shipping-rules";
 
 export function FreeShippingMeter({ subtotal }: { subtotal: number }) {
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD + 1 - subtotal);
-  const pct = Math.min(100, (subtotal / (FREE_SHIPPING_THRESHOLD + 1)) * 100);
+  const threshold = useShippingRules().freeShippingThreshold;
+  const remaining = Math.max(0, threshold + 1 - subtotal);
+  const pct = Math.min(100, (subtotal / (threshold + 1)) * 100);
   return (
     <div className="rounded-sm bg-surface p-3">
       <p className="flex items-center gap-2 text-xs font-medium">

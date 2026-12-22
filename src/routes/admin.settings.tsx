@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { updateAdminCredentialsFn } from "@/lib/admin-access.functions";
 import { DEFAULT_ADMIN_AUTH, useShop, type StoreSettings } from "@/store/shop";
 import { syncStoreSettings } from "@/lib/admin-sync";
+import { validateShippingRules } from "@/lib/pricing";
+import { publishShippingRules } from "@/lib/shipping-rules";
 
 export const Route = createFileRoute("/admin/settings")({
   staticData: { sitemap: false },
@@ -28,7 +30,15 @@ export const Route = createFileRoute("/admin/settings")({
   component: AdminSettingsPage,
 });
 
+// The editor copies the saved values into its form when it opens. Wait until they have loaded, or
+// saving could publish the built-in defaults over the real ones.
 function AdminSettingsPage() {
+  const ready = useShop((s) => s.catalogReady);
+  if (!ready) return <div className="container-page py-16" role="status">Loading settings…</div>;
+  return <AdminSettingsForm />;
+}
+
+function AdminSettingsForm() {
   const shop = useShop();
   const current = shop.storeSettings;
 
@@ -117,8 +127,19 @@ function AdminSettingsPage() {
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const shippingRules = {
+      freeShippingThreshold: Number(freeThreshold),
+      standardShippingFee: Number(standardFee),
+      expressShippingFee: Number(expressFee),
+    };
+    const problem = validateShippingRules(shippingRules);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
 
     const updated: Partial<StoreSettings> = {
       storeName,
@@ -135,10 +156,17 @@ function AdminSettingsPage() {
       copyrightText,
     };
 
-    shop.updateStoreSettings(updated);
-    void syncStoreSettings().then((ok) => {
-      if (ok) toast.success("Store settings updated successfully");
-    });
+    // Shipping fees are saved where the order function reads them, so checkout charges what the cart shows.
+    try {
+      await publishShippingRules(shippingRules);
+    } catch (error) {
+      toast.error("Could not save the shipping fees", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+      return;
+    }
+    shop.updateStoreSettings({ ...updated, ...shippingRules });
+    if (await syncStoreSettings()) toast.success("Store settings updated successfully");
   };
 
   const handleResetDefaults = () => {
@@ -308,11 +336,12 @@ function AdminSettingsPage() {
                 type="number"
                 required
                 value={freeThreshold}
-                disabled
+                min={0}
+                step={1}
                 onChange={(e) => setFreeThreshold(Number(e.target.value))}
                 className="mt-1 h-9 text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-1">Fixed at checkout for now (free above ₹999). Not editable here yet.</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Standard courier is free when the cart total is above this amount.</p>
             </div>
 
             <div>
@@ -324,11 +353,12 @@ function AdminSettingsPage() {
                 type="number"
                 required
                 value={standardFee}
-                disabled
+                min={0}
+                step={1}
                 onChange={(e) => setStandardFee(Number(e.target.value))}
                 className="mt-1 h-9 text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-1">Fixed at checkout for now (₹79). Not editable here yet.</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Charged on standard courier below the threshold.</p>
             </div>
 
             <div>
@@ -340,11 +370,12 @@ function AdminSettingsPage() {
                 type="number"
                 required
                 value={expressFee}
-                disabled
+                min={0}
+                step={1}
                 onChange={(e) => setExpressFee(Number(e.target.value))}
                 className="mt-1 h-9 text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-1">Fixed at checkout for now. Not editable here yet.</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Flat charge for express courier. Applies to cash on delivery and online payment.</p>
             </div>
           </div>
         </section>

@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { loadCustomerAccount } from '@/lib/customer-account';
 import { loadHomepageSettings, loadStoreSettings } from '@/lib/site-settings';
 import { loadCatalog } from '@/lib/catalog-sync';
+import { loadShippingRules } from '@/lib/shipping-rules';
 import { isPreviewFrame, startPreviewListener } from '@/lib/homepage-preview';
 import { useShop } from '@/store/shop';
 
@@ -47,6 +48,7 @@ export function CustomerSession() {
       await Promise.all([
         preview ? Promise.resolve() : loadHomepageSettings().catch(() => undefined),
         loadStoreSettings().catch(() => undefined),
+        loadShippingRules().catch(() => undefined),
         loadCatalog().catch(() => undefined),
       ]);
       window.clearTimeout(giveUp);

@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { pageMeta } from '@/components/layout/PageMeta';
 import { cartLines, cartSubtotal, useShop } from '@/store/shop';
 import { formatINR, couponDiscount, shippingFee, estimatedDelivery, formatDate, type DeliveryMethod } from '@/lib/pricing';
+import { useShippingRules } from '@/lib/shipping-rules';
 import { deliveryAddressSchema } from '@/lib/checkout-validation';
 import { submitCodOrder } from '@/lib/checkout.functions';
 import { getPaymentAvailability, startOnlinePayment, confirmOnlinePayment } from '@/lib/razorpay.functions';
@@ -55,7 +56,8 @@ function CheckoutPage() {
   const subtotal = cartSubtotal(cart, products);
   const coupon = coupons.find(c => c.code === couponCode && c.active);
   const discount = coupon ? couponDiscount(coupon, subtotal) : 0;
-  const shipping = shippingFee(subtotal, delivery);
+  const rules = useShippingRules();
+  const shipping = shippingFee(subtotal, delivery, rules);
   const total = subtotal - discount + shipping;
   const eta = estimatedDelivery(new Date(), delivery);
   const update = (key: keyof typeof address, value: string) => setAddress(a => ({ ...a, [key]: value }));
@@ -112,7 +114,7 @@ function CheckoutPage() {
               <div><Label htmlFor="state">State / Union territory</Label><select id="state" value={address.state} onChange={e => update('state',e.target.value)} className="mt-1 h-10 w-full rounded-sm border bg-background px-3 text-sm">{STATES.map(state => <option key={state}>{state}</option>)}</select></div>
             </div>
           </section>
-          <section className="border-b pb-8"><h2 className="mb-4 font-display-italic text-2xl text-secondary">3. Delivery method</h2><RadioGroup value={delivery} onValueChange={v => setDelivery(v as DeliveryMethod)}>{(['standard','express'] as const).map(method => <Label key={method} htmlFor={`delivery-${method}`} className="flex cursor-pointer items-center justify-between gap-3 border-b py-4"><span className="flex items-center gap-3"><RadioGroupItem id={`delivery-${method}`} value={method} /><Truck className="size-4" />{method === 'standard' ? 'Standard courier' : 'Express courier'}</span><span>{formatINR(shippingFee(subtotal, method))}</span></Label>)}</RadioGroup><p className="mt-3 text-xs text-muted-foreground">Estimated delivery: {formatDate(eta.from)} – {formatDate(eta.to)}</p></section>
+          <section className="border-b pb-8"><h2 className="mb-4 font-display-italic text-2xl text-secondary">3. Delivery method</h2><RadioGroup value={delivery} onValueChange={v => setDelivery(v as DeliveryMethod)}>{(['standard','express'] as const).map(method => <Label key={method} htmlFor={`delivery-${method}`} className="flex cursor-pointer items-center justify-between gap-3 border-b py-4"><span className="flex items-center gap-3"><RadioGroupItem id={`delivery-${method}`} value={method} /><Truck className="size-4" />{method === 'standard' ? 'Standard courier' : 'Express courier'}</span><span>{formatINR(shippingFee(subtotal, method, rules))}</span></Label>)}</RadioGroup><p className="mt-3 text-xs text-muted-foreground">Estimated delivery: {formatDate(eta.from)} – {formatDate(eta.to)}</p></section>
           <section><h2 className="mb-4 font-display-italic text-2xl text-secondary">4. Payment</h2>
             <RadioGroup value={payment} onValueChange={v => { if (v === 'cod' || v === 'razorpay') setPayment(v); }}>
               <Label htmlFor="payment-cod" className="flex cursor-pointer items-center gap-3 border-b py-4"><RadioGroupItem id="payment-cod" value="cod" /><Truck className="size-5 text-primary" /><span><span className="block font-semibold">Cash on delivery</span><span className="mt-1 block text-xs text-muted-foreground">Pay when your order arrives.</span></span></Label>

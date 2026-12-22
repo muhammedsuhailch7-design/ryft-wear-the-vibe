@@ -49,7 +49,15 @@ export const Route = createFileRoute("/admin/homepage")({
   component: AdminHomepageManager,
 });
 
+// The editor copies the saved values into its form when it opens. Wait until they have loaded, or
+// saving could publish the built-in defaults over the real ones.
 function AdminHomepageManager() {
+  const ready = useShop((s) => s.catalogReady);
+  if (!ready) return <div className="container-page py-16" role="status">Loading homepage…</div>;
+  return <AdminHomepageEditor />;
+}
+
+function AdminHomepageEditor() {
   const shop = useShop();
 
   // Announcement state

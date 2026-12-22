@@ -16,11 +16,38 @@ export const DELIVERY_OPTIONS: Record<
   express: { label: "Express", fee: 149, minDays: 1, maxDays: 3, note: "Priority dispatch" },
 };
 
-/** Standard courier is free once the subtotal reaches the free-shipping threshold. */
-export function shippingFee(subtotal: number, method: DeliveryMethod): number {
+export type ShippingRules = {
+  freeShippingThreshold: number;
+  standardShippingFee: number;
+  expressShippingFee: number;
+};
+
+/** What the store charges until an admin saves different rules. The database uses the same defaults. */
+export const DEFAULT_SHIPPING_RULES: ShippingRules = {
+  freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+  standardShippingFee: DELIVERY_OPTIONS.standard.fee,
+  expressShippingFee: DELIVERY_OPTIONS.express.fee,
+};
+
+/** Standard courier is free once the subtotal goes above the free-shipping threshold. */
+export function shippingFee(subtotal: number, method: DeliveryMethod, rules: ShippingRules = DEFAULT_SHIPPING_RULES): number {
   if (subtotal <= 0) return 0;
-  if (method === "standard") return subtotal > FREE_SHIPPING_THRESHOLD ? 0 : DELIVERY_OPTIONS.standard.fee;
-  return DELIVERY_OPTIONS.express.fee;
+  if (method === "standard") return subtotal > rules.freeShippingThreshold ? 0 : rules.standardShippingFee;
+  return rules.expressShippingFee;
+}
+
+/** Whole rupees only, as the database stores them. Returns an error message, or null when valid. */
+export function validateShippingRules(rules: ShippingRules): string | null {
+  const fields: [keyof ShippingRules, string, number][] = [
+    ["freeShippingThreshold", "Free shipping threshold", 9_999_999],
+    ["standardShippingFee", "Standard shipping fee", 99_999],
+    ["expressShippingFee", "Express shipping fee", 99_999],
+  ];
+  for (const [key, label, max] of fields) {
+    const v = rules[key];
+    if (!Number.isInteger(v) || v < 0 || v > max) return `${label} must be a whole number from 0 to ${max.toLocaleString("en-IN")}.`;
+  }
+  return null;
 }
 
 export type Coupon = { code: string; label: string; type: "percent" | "flat"; value: number; minSubtotal: number };

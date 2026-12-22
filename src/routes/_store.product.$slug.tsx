@@ -11,7 +11,8 @@ import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductRow } from "@/components/product/ProductRow";
 import { QtyStepper } from "@/components/product/QtyStepper";
 import { discountPercent, getProduct, isOnSale, type Product } from "@/data/products";
-import { DELIVERY_OPTIONS, FREE_SHIPPING_THRESHOLD, formatINR } from "@/lib/pricing";
+import { DELIVERY_OPTIONS, formatINR } from "@/lib/pricing";
+import { useShippingRules } from "@/lib/shipping-rules";
 import { cn } from "@/lib/utils";
 import { fetchPublicProduct } from "@/lib/public-catalog";
 import { useShop } from "@/store/shop";
@@ -74,6 +75,7 @@ function ProductDetail({ product, stock }: { product: Product; stock: number }) 
   const addToCart = useShop((s) => s.addToCart);
   const toggleFavorite = useShop((s) => s.toggleFavorite);
   const isFav = useShop((s) => s.favorites.includes(product.id));
+  const rules = useShippingRules();
   const tiles = useShop((s) => s.categoryTiles);
   const storeProducts = useShop((s) => s.products);
   const category = tiles.find((c) => c.slug === product.category);
@@ -177,7 +179,7 @@ function ProductDetail({ product, stock }: { product: Product; stock: number }) 
             </div>
 
             <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-[11px] text-muted-foreground">
-              <li className="flex flex-col items-center gap-1.5 rounded-sm bg-surface p-3"><Truck className="size-4 text-secondary" />Free over ₹{FREE_SHIPPING_THRESHOLD}</li>
+              <li className="flex flex-col items-center gap-1.5 rounded-sm bg-surface p-3"><Truck className="size-4 text-secondary" />Free over {formatINR(rules.freeShippingThreshold)}</li>
               <li className="flex flex-col items-center gap-1.5 rounded-sm bg-surface p-3"><RotateCcw className="size-4 text-secondary" />7-day returns</li>
               <li className="flex flex-col items-center gap-1.5 rounded-sm bg-surface p-3"><ShieldCheck className="size-4 text-secondary" />Secure payment</li>
             </ul>
@@ -196,10 +198,10 @@ function ProductDetail({ product, stock }: { product: Product; stock: number }) 
                 <AccordionTrigger className="text-[12px] font-semibold uppercase tracking-[0.14em] hover:no-underline">Delivery & returns</AccordionTrigger>
                 <AccordionContent className="space-y-2 leading-relaxed text-muted-foreground">
                   <p>
-                    <strong className="text-foreground">{DELIVERY_OPTIONS.standard.label}:</strong> {DELIVERY_OPTIONS.standard.minDays}–{DELIVERY_OPTIONS.standard.maxDays} business days, {formatINR(DELIVERY_OPTIONS.standard.fee)} — free on orders above {formatINR(FREE_SHIPPING_THRESHOLD)}.
+                    <strong className="text-foreground">{DELIVERY_OPTIONS.standard.label}:</strong> {DELIVERY_OPTIONS.standard.minDays}–{DELIVERY_OPTIONS.standard.maxDays} business days, {formatINR(rules.standardShippingFee)} — free on orders above {formatINR(rules.freeShippingThreshold)}.
                   </p>
                   <p>
-                    <strong className="text-foreground">{DELIVERY_OPTIONS.express.label}:</strong> {DELIVERY_OPTIONS.express.minDays}–{DELIVERY_OPTIONS.express.maxDays} business days, {formatINR(DELIVERY_OPTIONS.express.fee)}.
+                    <strong className="text-foreground">{DELIVERY_OPTIONS.express.label}:</strong> {DELIVERY_OPTIONS.express.minDays}–{DELIVERY_OPTIONS.express.maxDays} business days, {formatINR(rules.expressShippingFee)}.
                   </p>
                   <p>Easy returns within 7 days of delivery for unused items in original packaging.</p>
                   <Link to="/shipping-returns" className="text-foreground underline underline-offset-2">Read the full policy</Link>
