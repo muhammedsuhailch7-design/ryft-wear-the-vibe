@@ -8,6 +8,38 @@ import { Label } from "@/components/ui/label";
 import { createPlaceholderSvg, safeImageUrl } from "@/lib/placeholder";
 import { supabase } from "@/integrations/supabase/client";
 
+const MAX_SIDE = 2400;
+const SHRINK_ABOVE_BYTES = 1.5 * 1024 * 1024;
+
+/**
+ * Resize large photos to at most 2400px on the long side and re-encode them, which usually turns a
+ * 10 MB phone photo into well under 1 MB with no visible loss. Returns the original when the picture
+ * is already small, is a GIF or SVG, cannot be read by the browser, or would not get smaller.
+ */
+async function shrinkImage(file: File): Promise<File> {
+  if (/^image\/(gif|svg)/.test(file.type)) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= SHRINK_ABOVE_BYTES) {
+      bitmap.close();
+      return file;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: blob.type });
+  } catch {
+    return file;
+  }
+}
+
 interface ImageUploaderProps {
   label?: string;
   value: string;
@@ -51,27 +83,28 @@ export function ImageUploader({
       return;
     }
 
-    if (file.size > 3.5 * 1024 * 1024) {
-      toast.error("Image too large. Please upload an image under 3.5MB");
-      return;
-    }
+    const input = e.target;
+    const toastId = toast.loading("Uploading image…");
+    // Big camera photos are shrunk first so the page stays fast; anything that cannot be shrunk goes up as is.
+    const upload = await shrinkImage(file);
 
     // Upload to Supabase Storage (admins only) and keep just the public URL.
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "jpg";
+    const ext = (upload.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "jpg";
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
-    const { error } = await supabase.storage.from("site-images").upload(path, file, {
-      contentType: file.type,
+    const { error } = await supabase.storage.from("site-images").upload(path, upload, {
+      contentType: upload.type,
       cacheControl: "31536000",
     });
     if (error) {
-      toast.error("Could not upload the image", { description: "Make sure you are signed in as the store owner." });
+      toast.error("Could not upload the image", { id: toastId, description: error.message || "Make sure you are signed in as the store owner." });
+      input.value = "";
       return;
     }
     const { data } = supabase.storage.from("site-images").getPublicUrl(path);
     onChange(data.publicUrl);
     setUrlInput(data.publicUrl);
-    toast.success("Image uploaded successfully");
-    e.target.value = "";
+    toast.success("Image uploaded successfully", { id: toastId });
+    input.value = "";
   };
 
   const handleApplyUrl = () => {

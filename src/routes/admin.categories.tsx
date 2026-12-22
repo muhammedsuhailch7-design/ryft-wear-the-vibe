@@ -233,15 +233,17 @@ function AdminCategoriesManager() {
               </div>
 
               {tileImageSource(editingCat) === "upload" ? (
-                <ImageUploader
-                  label="Category Tile Image (896x1152)"
-                  value={editingCat.image}
-                  onChange={(img) => setEditingCat({ ...editingCat, image: img })}
-                  placeholderLabel={`${editingCat.name} 896x1152`}
-                  aspectRatio="portrait"
-                />
+                <div className="mx-auto w-full max-w-[220px]">
+                  <ImageUploader
+                    label="Category Tile Image (896x1152)"
+                    value={editingCat.image}
+                    onChange={(img) => setEditingCat({ ...editingCat, image: img })}
+                    placeholderLabel={`${editingCat.name} 896x1152`}
+                    aspectRatio="portrait"
+                  />
+                </div>
               ) : (
-                <div className="aspect-[3/4] max-h-56 overflow-hidden rounded border bg-surface">
+                <div className="mx-auto aspect-[3/4] w-full max-w-[220px] overflow-hidden rounded border bg-surface">
                   <img
                     src={safeImageUrl(tileImage(editingCat, products), editingCat.name || "Category", 896, 1152)}
                     alt=""
