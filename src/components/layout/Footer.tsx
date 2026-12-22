@@ -86,7 +86,6 @@ export function Footer() {
             <li><Link to="/faq" className={linkCls}>FAQ</Link></li>
             <li><Link to="/profile" className={linkCls}>Track your order</Link></li>
             <li><a href={settings.whatsapp} target="_blank" rel="noreferrer" className={linkCls}>Chat on WhatsApp</a></li>
-            <li><Link to="/admin" className="text-xs text-secondary-foreground/50 hover:text-highlight">Store Admin Panel</Link></li>
           </ul>
         </div>
 

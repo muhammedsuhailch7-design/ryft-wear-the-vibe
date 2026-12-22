@@ -97,9 +97,6 @@ export function MobileMenu() {
           <a href={settings.whatsapp} target="_blank" rel="noreferrer" className="flex items-center gap-3 py-2">
             <MessageCircle className="size-4 text-emerald-600" /> WhatsApp us
           </a>
-          <Link to="/admin" onClick={close} className="flex items-center gap-3 py-2 text-xs text-muted-foreground hover:text-foreground">
-            <ShieldAlert className="size-3.5" /> Store Admin Panel
-          </Link>
         </div>
       </SheetContent>
     </Sheet>
