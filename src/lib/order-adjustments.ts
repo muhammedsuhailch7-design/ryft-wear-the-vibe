@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
+import { loadCatalog } from '@/lib/catalog-sync';
 import { estimatedDelivery } from '@/lib/pricing';
 import { useShop, type Order, type RefundMethod } from '@/store/shop';
 
@@ -34,6 +35,7 @@ export async function recordReturn(input: {
     p_note: input.note || undefined,
   });
   if (error) throw new Error(error.message);
+  void loadCatalog().catch(() => undefined); // a return can put items back in stock
   return applyToStore(data);
 }
 
@@ -45,6 +47,7 @@ export async function resolveReturn(orderId: string, returnId: string, status: '
     p_restock: restock,
   });
   if (error) throw new Error(error.message);
+  void loadCatalog().catch(() => undefined);
   return applyToStore(data);
 }
 

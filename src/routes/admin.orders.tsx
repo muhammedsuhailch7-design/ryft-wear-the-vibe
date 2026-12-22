@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ORDER_STEPS, useShop, type Order, type OrderStatus } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
 import { saveOrderProgress } from "@/lib/admin-orders";
+import { loadCatalog } from "@/lib/catalog-sync";
 import { OrderReturnsRefunds } from "@/components/admin/OrderReturnsRefunds";
 
 export const Route = createFileRoute("/admin/orders")({
@@ -90,6 +91,8 @@ function AdminOrdersManager() {
     try {
       if (!updated) throw new Error("Order not found.");
       await saveOrderProgress(updated);
+      // Cancelling (or reopening) changes stock in the database, so reload it here.
+      void loadCatalog().catch(() => undefined);
       toast.success(`Order #${selectedOrder.id} updated to ${newStatus}`, {
         description: `Customer will now see tracking updates under My Orders.`,
       });
