@@ -114,6 +114,21 @@ This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://ryft-wear-the-vibe.lovable.app
 
+## Deploy (Cloudflare Workers)
+
+The app builds with Vite, TanStack Start and Nitro (`cloudflare-module` preset, worker name `ryft`).
+It no longer needs Lovable to build or host.
+
+- Build: `bun run build` (or `npm run build`) using Node 22 or later. Output goes to `.output/`.
+- Cloudflare: Workers & Pages, import the GitHub repo, set the build command above.
+- Variables (set them in Cloudflare, never in the repo; names are in `.env.example`):
+  `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`,
+  `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID`,
+  `RAZORPAY_KEY_SECRET`, and the OTP/Resend variables if email OTP is used.
+- Database: Supabase project `eehltzsujuctwufntjau`. Schema lives in `drizzle/migrations`.
+- After the first deploy, add the site URL to Supabase (Authentication, URL Configuration) and
+  the callback URL to the Google OAuth client, then point DNS at the new site.
+
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4bcdafa9-5f29-44d6-b3b6-e4e133d4c7fa).

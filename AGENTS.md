@@ -1,33 +1,25 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+## Project ownership
 
-## What Lovable manages
+This repository is maintained directly by the RYFT team. It is not Lovable-only:
+the code, database schema and integrations can be changed here by hand.
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+- **Branches.** Work on a feature branch and merge to `main` only after it builds
+  and is tested. `main` is what the live site (ryft.co.in) is deployed from.
+  Do not force-push or rewrite pushed history on `main`.
+- **Database.** Schema changes go in `drizzle/` (schema and migrations). Run them
+  against our own Supabase project with `DATABASE_URL`; never edit the live
+  database by hand without a migration in the repo.
+- **Generated files.** Files whose header says "automatically generated"
+  (`src/integrations/supabase/*`, `src/routeTree.gen.ts`) are overwritten while
+  Lovable is still connected. Avoid hand edits until the move off Lovable is
+  finished, then they can be owned here.
+- **Secrets.** Never commit secret values. Keep them in `.env` locally (ignored by
+  git) and in the hosting provider's secret store. See `.env.example`.
+- **Payments and AI.** Razorpay runs on our own keys (`RAZORPAY_KEY_ID`,
+  `RAZORPAY_KEY_SECRET`). Do not depend on `LOVABLE_API_KEY` or Lovable
+  connectors for new work.
+- **Hosting.** The site is moving off Lovable to separate hosting. Lovable
+  references in the code are legacy and should be removed as part of that move.
 
 ## Storefront architecture
 
