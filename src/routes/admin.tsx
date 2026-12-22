@@ -20,6 +20,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getAdminAccess } from "@/lib/admin-access.functions";
 import { loadAllOrders } from "@/lib/admin-orders";
+import { loadAllCoupons } from "@/lib/admin-sync";
+import { loadCatalog } from "@/lib/catalog-sync";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -80,6 +82,8 @@ function AdminLayout() {
     loadAllOrders()
       .then((orders) => { if (active) useShop.setState({ orders }); })
       .catch(() => undefined);
+    void loadAllCoupons().catch(() => undefined);
+    void loadCatalog().catch(() => undefined);
     return () => { active = false; };
   }, [isAdmin]);
 

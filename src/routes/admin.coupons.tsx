@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useShop, type Coupon } from "@/store/shop";
+import { removeCoupon, syncCoupon } from "@/lib/admin-sync";
 import { formatINR } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/coupons")({
@@ -80,21 +81,25 @@ function AdminCouponsManager() {
       active,
     };
 
+    const renamedFrom = editingCode && editingCode !== cleanCode ? editingCode : null;
     if (editingCode) {
       shop.updateCoupon(editingCode, couponPayload);
-      toast.success("Coupon updated successfully");
     } else {
       shop.addCoupon(couponPayload);
-      toast.success("Coupon created successfully");
     }
-
     setIsModalOpen(false);
+    void (async () => {
+      if (renamedFrom && !(await removeCoupon(renamedFrom))) return;
+      if (await syncCoupon(cleanCode)) toast.success(editingCode ? "Coupon updated successfully" : "Coupon created successfully");
+    })();
   };
 
   const handleDelete = (cCode: string) => {
     if (confirm(`Delete coupon ${cCode}?`)) {
       shop.deleteCoupon(cCode);
-      toast.success("Coupon deleted");
+      void removeCoupon(cCode).then((ok) => {
+        if (ok) toast.success("Coupon deleted");
+      });
     }
   };
 
@@ -153,7 +158,10 @@ function AdminCouponsManager() {
               <div className="flex items-center gap-2">
                 <Switch
                   checked={c.active}
-                  onCheckedChange={(val) => shop.updateCoupon(c.code, { active: val })}
+                  onCheckedChange={(val) => {
+                    shop.updateCoupon(c.code, { active: val });
+                    void syncCoupon(c.code);
+                  }}
                   id={`switch-${c.code}`}
                 />
                 <Label htmlFor={`switch-${c.code}`} className="text-xs text-muted-foreground">

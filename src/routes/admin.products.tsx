@@ -23,6 +23,7 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { useShop, type Product } from "@/store/shop";
 import { formatINR } from "@/lib/pricing";
 import { safeImageUrl } from "@/lib/placeholder";
+import { removeProducts, syncProducts } from "@/lib/admin-sync";
 
 export const Route = createFileRoute("/admin/products")({
   staticData: { sitemap: false },
@@ -174,32 +175,36 @@ function AdminProductsManager() {
       addedOn: new Date().toISOString().split("T")[0],
     };
 
+    const productId = editingId ?? `p-${Date.now().toString().slice(-4)}`;
     if (editingId) {
       shop.updateProduct(editingId, productPayload);
-      toast.success("Product updated successfully");
     } else {
-      shop.addProduct({
-        ...productPayload,
-        id: `p-${Date.now().toString().slice(-4)}`,
-      });
-      toast.success("New product created");
+      shop.addProduct({ ...productPayload, id: productId });
     }
-
     setIsModalOpen(false);
+    void syncProducts([productId]).then((ok) => {
+      if (ok) toast.success(editingId ? "Product updated successfully" : "New product created");
+    });
   };
 
   // Bulk actions
   const handleBulkPublish = (published: boolean) => {
-    selectedIds.forEach((id) => shop.updateProduct(id, { isPublished: published }));
-    toast.success(`Updated ${selectedIds.length} products`);
+    const ids = [...selectedIds];
+    ids.forEach((id) => shop.updateProduct(id, { isPublished: published }));
     setSelectedIds([]);
+    void syncProducts(ids).then((ok) => {
+      if (ok) toast.success(`Updated ${ids.length} products`);
+    });
   };
 
   const handleBulkDelete = () => {
     if (confirm(`Are you sure you want to delete ${selectedIds.length} products?`)) {
-      selectedIds.forEach((id) => shop.deleteProduct(id));
-      toast.success(`Deleted ${selectedIds.length} products`);
+      const ids = [...selectedIds];
+      ids.forEach((id) => shop.deleteProduct(id));
       setSelectedIds([]);
+      void removeProducts(ids).then((ok) => {
+        if (ok) toast.success(`Deleted ${ids.length} products`);
+      });
     }
   };
 
@@ -393,7 +398,9 @@ function AdminProductsManager() {
                           onClick={() => {
                             if (confirm(`Delete ${p.name}?`)) {
                               shop.deleteProduct(p.id);
-                              toast.success("Product deleted");
+                              void removeProducts([p.id]).then((ok) => {
+                                if (ok) toast.success("Product deleted");
+                              });
                             }
                           }}
                           className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"

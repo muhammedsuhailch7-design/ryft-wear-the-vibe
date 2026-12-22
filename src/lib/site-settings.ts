@@ -54,3 +54,39 @@ export async function publishHomepageSettings(): Promise<void> {
     .upsert({ key: HOMEPAGE_KEY, value: payload as unknown as Json, updated_at: new Date().toISOString() });
   if (error) throw new Error(error.message || 'Could not publish the homepage.');
 }
+
+// Store-wide text and contact details. Shipping fees and the free-shipping threshold are deliberately
+// left out: checkout charges them from fixed rules in the database, so editing them here would make the
+// cart show a different total from the one charged.
+const STORE_KEY = 'store';
+const STORE_FIELDS = [
+  'storeName',
+  'tagline',
+  'addressLines',
+  'phone',
+  'whatsapp',
+  'email',
+  'instagram',
+  'facebook',
+  'youtube',
+  'aboutText',
+  'footerAbout',
+  'copyrightText',
+] as const;
+
+export async function loadStoreSettings(): Promise<void> {
+  const { data, error } = await supabase.from('site_settings').select('value').eq('key', STORE_KEY).maybeSingle();
+  if (error || !data || typeof data.value !== 'object' || data.value === null) return;
+  const saved = data.value as Record<string, unknown>;
+  const patch = Object.fromEntries(STORE_FIELDS.filter((key) => saved[key] !== undefined).map((key) => [key, saved[key]]));
+  if (Object.keys(patch).length) useShop.setState((s) => ({ storeSettings: { ...s.storeSettings, ...patch } }));
+}
+
+export async function publishStoreSettings(): Promise<void> {
+  const settings = useShop.getState().storeSettings as unknown as Record<string, unknown>;
+  const payload = Object.fromEntries(STORE_FIELDS.map((key) => [key, settings[key]]));
+  const { error } = await supabase
+    .from('site_settings')
+    .upsert({ key: STORE_KEY, value: payload as unknown as Json, updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.message || 'Could not save the store settings.');
+}

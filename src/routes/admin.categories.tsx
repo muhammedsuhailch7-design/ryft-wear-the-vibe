@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { useShop, type CategoryTile } from "@/store/shop";
+import { syncCategories } from "@/lib/admin-sync";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/admin/categories")({
@@ -66,18 +67,22 @@ function AdminCategoriesManager() {
 
     if (categories.some((c) => c.id === editingCat.id)) {
       shop.updateCategoryTiles(categories.map((c) => (c.id === editingCat.id ? editingCat : c)));
-      toast.success("Category updated successfully");
     } else {
       shop.addCategoryTile(editingCat);
-      toast.success("Category created successfully");
     }
+    const created = !categories.some((c) => c.id === editingCat.id);
     setIsModalOpen(false);
+    void syncCategories().then((ok) => {
+      if (ok) toast.success(created ? "Category created successfully" : "Category updated successfully");
+    });
   };
 
   const handleDelete = (id: string, name: string) => {
     if (confirm(`Delete category "${name}"? Products in this category will remain.`)) {
       shop.deleteCategoryTile(id);
-      toast.success("Category deleted");
+      void syncCategories().then((ok) => {
+        if (ok) toast.success("Category deleted");
+      });
     }
   };
 
@@ -88,6 +93,7 @@ function AdminCategoriesManager() {
     const [removed] = copy.splice(index, 1);
     copy.splice(target, 0, removed);
     shop.updateCategoryTiles(copy);
+    void syncCategories();
   };
 
   return (

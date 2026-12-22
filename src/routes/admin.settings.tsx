@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { updateAdminCredentialsFn } from "@/lib/admin-access.functions";
 import { DEFAULT_ADMIN_AUTH, useShop, type StoreSettings } from "@/store/shop";
+import { syncStoreSettings } from "@/lib/admin-sync";
 
 export const Route = createFileRoute("/admin/settings")({
   staticData: { sitemap: false },
@@ -122,9 +123,6 @@ function AdminSettingsPage() {
     const updated: Partial<StoreSettings> = {
       storeName,
       tagline,
-      freeShippingThreshold: Number(freeThreshold),
-      standardShippingFee: Number(standardFee),
-      expressShippingFee: Number(expressFee),
       addressLines: addressLines.split("\n").map((l) => l.trim()).filter(Boolean),
       phone,
       whatsapp,
@@ -138,7 +136,9 @@ function AdminSettingsPage() {
     };
 
     shop.updateStoreSettings(updated);
-    toast.success("Store settings updated successfully");
+    void syncStoreSettings().then((ok) => {
+      if (ok) toast.success("Store settings updated successfully");
+    });
   };
 
   const handleResetDefaults = () => {
@@ -308,10 +308,11 @@ function AdminSettingsPage() {
                 type="number"
                 required
                 value={freeThreshold}
+                disabled
                 onChange={(e) => setFreeThreshold(Number(e.target.value))}
                 className="mt-1 h-9 text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-1">Orders above this get free courier delivery.</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Fixed at checkout for now (free above ₹999). Not editable here yet.</p>
             </div>
 
             <div>
@@ -323,10 +324,11 @@ function AdminSettingsPage() {
                 type="number"
                 required
                 value={standardFee}
+                disabled
                 onChange={(e) => setStandardFee(Number(e.target.value))}
                 className="mt-1 h-9 text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-1">Applied when cart is below threshold.</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Fixed at checkout for now (₹79). Not editable here yet.</p>
             </div>
 
             <div>
@@ -338,10 +340,11 @@ function AdminSettingsPage() {
                 type="number"
                 required
                 value={expressFee}
+                disabled
                 onChange={(e) => setExpressFee(Number(e.target.value))}
                 className="mt-1 h-9 text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-1">Flat charge for 24h priority air courier.</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Fixed at checkout for now. Not editable here yet.</p>
             </div>
           </div>
         </section>

@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { loadCustomerAccount } from '@/lib/customer-account';
-import { loadHomepageSettings } from '@/lib/site-settings';
+import { loadHomepageSettings, loadStoreSettings } from '@/lib/site-settings';
+import { loadCatalog } from '@/lib/catalog-sync';
 import { useShop } from '@/store/shop';
 
 export function CustomerSession() {
@@ -36,12 +37,9 @@ export function CustomerSession() {
       useShop.setState({ hydrated: true });
       await refresh();
       void loadHomepageSettings().catch(() => undefined);
-      const { data, error } = await supabase.from('catalog').select('id,name,price,stock,published').order('id').limit(100);
-      if (!active || error || !data) return;
-      useShop.setState(s => ({ products: s.products.map(p => {
-        const live = data.find(row => row.id === p.id);
-        return live ? { ...p, name: live.name, price: live.price, stock: live.stock, isPublished: live.published } : { ...p, isPublished: false };
-      }) }));
+      void loadStoreSettings().catch(() => undefined);
+      if (!active) return;
+      await loadCatalog().catch(() => undefined);
     });
     return () => { active = false; generation++; subscription.subscription.unsubscribe(); };
   }, []);

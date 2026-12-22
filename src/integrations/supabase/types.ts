@@ -75,6 +75,25 @@ export type Database = {
         }
         Relationships: []
       }
+      product_details: {
+        Row: {
+          data: Json
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: Json
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           key: string
@@ -99,6 +118,7 @@ export type Database = {
           active: boolean
           code: string
           expires_at: string | null
+          label: string
           min_order: number
           type: string
           value: number
@@ -108,6 +128,7 @@ export type Database = {
           active?: boolean
           code: string
           expires_at?: string | null
+          label?: string
           min_order?: number
           type: string
           value: number
@@ -116,6 +137,7 @@ export type Database = {
           active?: boolean
           code?: string
           expires_at?: string | null
+          label?: string
           min_order?: number
           type?: string
           value?: number
