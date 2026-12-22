@@ -50,6 +50,18 @@ export async function fetchPublicProduct(slug: string): Promise<{ product: Produ
   );
 }
 
+/** The live name, price and stock of a product, so the page renders the real price on first paint. */
+export async function fetchLiveCatalogRow(id: string): Promise<{ name: string; price: number; stock: number } | null> {
+  return withTimeout(
+    (async () => {
+      const { data, error } = await supabase.from('catalog').select('name,price,stock,published').eq('id', id).maybeSingle();
+      if (error || !data || !data.published) return null;
+      return { name: data.name, price: data.price, stock: data.stock };
+    })(),
+    null,
+  );
+}
+
 /** Slugs of what the admin has published, for the sitemap. */
 export async function fetchPublicSlugs(): Promise<{ products: string[]; categories: string[] }> {
   const [tiles, products] = await Promise.all([

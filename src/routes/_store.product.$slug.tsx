@@ -15,7 +15,7 @@ import { discountPercent, getProduct, isOnSale, type Product } from "@/data/prod
 import { DELIVERY_OPTIONS, formatINR } from "@/lib/pricing";
 import { useShippingRules } from "@/lib/shipping-rules";
 import { cn } from "@/lib/utils";
-import { fetchPublicProduct } from "@/lib/public-catalog";
+import { fetchLiveCatalogRow, fetchPublicProduct } from "@/lib/public-catalog";
 import { useShop } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/product/$slug")({
@@ -24,7 +24,11 @@ export const Route = createFileRoute("/_store/product/$slug")({
     // Products added in the admin are not bundled with the site, so an unknown slug is looked up
     // in the database here. That way the page and its title render without waiting for the browser.
     const bundled = getProduct(params.slug);
-    if (bundled) return { slug: params.slug, product: bundled, stock: null as number | null };
+    if (bundled) {
+      // Use the live price and stock from the database, so the first paint is not the bundled price.
+      const live = await fetchLiveCatalogRow(bundled.id);
+      return { slug: params.slug, product: live ? { ...bundled, name: live.name, price: live.price } : bundled, stock: live?.stock ?? (null as number | null) };
+    }
     const found = await fetchPublicProduct(params.slug);
     return { slug: params.slug, product: found?.product ?? null, stock: found?.stock ?? null };
   },
