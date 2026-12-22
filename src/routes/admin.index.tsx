@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -16,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useShop, type OrderStatus } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
+import { EMPTY_SALES_FILTERS, fetchSalesReport, type SalesSummary } from "@/lib/sales-report";
 
 export const Route = createFileRoute("/admin/")({
   staticData: { sitemap: false },
@@ -28,7 +30,15 @@ function AdminDashboardIndex() {
   const products = useShop((s) => s.products);
   const categories = useShop((s) => s.categoryTiles);
 
-  const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
+  // Totals come from the database so they cover every order and leave out cancelled, unpaid and test orders.
+  const [sales, setSales] = useState<SalesSummary | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetchSalesReport(EMPTY_SALES_FILTERS, 0, 0)
+      .then((r) => { if (active) setSales(r.summary); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const pendingOrders = orders.filter((o) => ["Placed", "Packed"].includes(o.status));
   const shippedOrders = orders.filter((o) => ["Shipped", "Out for delivery"].includes(o.status));
   const lowStockProducts = products.filter((p) => p.stock <= 5);
@@ -87,9 +97,14 @@ function AdminDashboardIndex() {
             <TrendingUp className="size-4 text-emerald-600" />
           </div>
           <p className="mt-2 font-display-italic text-3xl md:text-4xl text-secondary">
-            {formatINR(totalRevenue)}
+            {sales ? formatINR(sales.netSales) : "—"}
           </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">Across all couriers & COD</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            {sales
+              ? `Net of refunds · received ${formatINR(sales.netCash)} · COD to collect ${formatINR(sales.codToCollect)}`
+              : "Loading…"}
+          </p>
+          <Link to="/admin/sales" className="mt-1.5 inline-block text-[11px] font-semibold text-primary hover:underline">View sales report →</Link>
         </div>
 
         <div className="rounded-sm border bg-card p-5 shadow-sm">
@@ -98,7 +113,7 @@ function AdminDashboardIndex() {
             <ShoppingBag className="size-4 text-primary" />
           </div>
           <p className="mt-2 font-display-italic text-3xl md:text-4xl text-secondary">
-            {orders.length}
+            {sales?.orders ?? orders.length}
           </p>
           <p className="mt-1 text-[11px] text-primary font-semibold">
             {pendingOrders.length} pending dispatch

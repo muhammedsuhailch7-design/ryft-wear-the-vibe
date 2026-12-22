@@ -257,6 +257,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_order_refund: {
+        Args: { p_amount: number; p_method: string; p_note?: string; p_order: string; p_reference?: string }
+        Returns: Json
+      }
+      admin_add_order_return: {
+        Args: { p_items: Json; p_note?: string; p_order: string; p_reason: string; p_restock?: boolean; p_status: string }
+        Returns: Json
+      }
+      admin_sales_report: {
+        Args: {
+          p_coupon?: string
+          p_delivery?: string
+          p_from?: string
+          p_include_test?: boolean
+          p_limit?: number
+          p_offset?: number
+          p_payment?: string
+          p_payment_status?: string
+          p_search?: string
+          p_status?: string
+          p_to?: string
+        }
+        Returns: Json
+      }
+      admin_set_return_status: {
+        Args: { p_order: string; p_restock?: boolean; p_return_id: string; p_status: string }
+        Returns: Json
+      }
       attach_razorpay_order: {
         Args: { order_id: string; provider_id: string; token: string }
         Returns: boolean

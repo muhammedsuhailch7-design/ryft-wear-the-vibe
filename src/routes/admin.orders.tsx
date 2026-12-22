@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ORDER_STEPS, useShop, type Order, type OrderStatus } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
 import { saveOrderProgress } from "@/lib/admin-orders";
+import { OrderReturnsRefunds } from "@/components/admin/OrderReturnsRefunds";
 
 export const Route = createFileRoute("/admin/orders")({
   staticData: { sitemap: false },
@@ -373,6 +374,8 @@ function AdminOrdersManager() {
                   </div>
                 </div>
               </div>
+
+              <OrderReturnsRefunds orderId={selectedOrder.id} />
 
               {/* Status History Timeline */}
               <div className="border rounded p-3 bg-card space-y-2">

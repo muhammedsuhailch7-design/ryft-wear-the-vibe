@@ -50,6 +50,22 @@ export type PaymentMethod = "upi" | "card" | "netbanking" | "cod" | "razorpay";
 
 export type OrderItem = { productId: string; name: string; color: string; size?: string; qty: number; price: number; image?: string };
 
+export type OrderReturn = {
+  id: string;
+  date: string;
+  status: "requested" | "received" | "rejected";
+  reason: string;
+  note?: string;
+  items: { productId: string; name: string; color: string; size?: string; qty: number; price: number }[];
+  restocked: boolean;
+  resolvedAt?: string;
+};
+
+export type RefundMethod = "razorpay" | "upi" | "bank" | "cash" | "other";
+
+/** A record of money already sent back to the customer. Recording it does not move any money. */
+export type OrderRefund = { id: string; date: string; amount: number; method: RefundMethod; reference?: string; note?: string };
+
 export type Order = {
   id: string;
   createdAt: string;
@@ -69,6 +85,8 @@ export type Order = {
   payment: PaymentMethod;
   paymentStatus?: "pending" | "paid";
   paymentTestMode?: boolean;
+  returns?: OrderReturn[];
+  refunds?: OrderRefund[];
   courierName?: string;
   trackingId?: string;
   etaFrom: string;
