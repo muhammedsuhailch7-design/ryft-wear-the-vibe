@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ORDER_STEPS, useShop, type Order, type OrderStatus } from "@/store/shop";
 import { formatINR, formatDate } from "@/lib/pricing";
+import { saveOrderProgress } from "@/lib/admin-orders";
 
 export const Route = createFileRoute("/admin/orders")({
   staticData: { sitemap: false },
@@ -69,7 +70,7 @@ function AdminOrdersManager() {
     setStatusNote("");
   };
 
-  const handleUpdateStatus = (e: React.FormEvent) => {
+  const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedOrder) return;
 
@@ -81,13 +82,21 @@ function AdminOrdersManager() {
       statusNote.trim() || undefined
     );
 
-    toast.success(`Order #${selectedOrder.id} updated to ${newStatus}`, {
-      description: `Customer will now see tracking updates under My Orders.`,
-    });
-
     // Refresh selected order state
-    const updated = shop.orders.find((x) => x.id === selectedOrder.id);
+    const updated = useShop.getState().orders.find((x) => x.id === selectedOrder.id);
     if (updated) setSelectedOrder(updated);
+
+    try {
+      if (!updated) throw new Error("Order not found.");
+      await saveOrderProgress(updated);
+      toast.success(`Order #${selectedOrder.id} updated to ${newStatus}`, {
+        description: `Customer will now see tracking updates under My Orders.`,
+      });
+    } catch (error) {
+      toast.error("Could not save the order update", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   const getStatusBadge = (status: OrderStatus) => {

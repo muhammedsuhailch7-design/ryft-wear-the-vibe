@@ -15,10 +15,11 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getAdminAccess } from "@/lib/admin-access.functions";
+import { loadAllOrders } from "@/lib/admin-orders";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -71,6 +72,16 @@ function AdminLayout() {
 
   // If user is not admin, show access gate
   const isAdmin = !!user && accountReady && access.data === true && !access.isError;
+
+  // Owners see every real order, not just their own.
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    loadAllOrders()
+      .then((orders) => { if (active) useShop.setState({ orders }); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isAdmin]);
 
   if (!accountReady || (user && access.isPending)) {
     return <div className="container-page py-16" role="status">Checking store owner access…</div>;

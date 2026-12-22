@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createPlaceholderSvg, safeImageUrl } from "@/lib/placeholder";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ImageUploaderProps {
   label?: string;
@@ -41,7 +42,7 @@ export function ImageUploader({
       ? "aspect-[16/9]"
       : "aspect-square";
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -50,22 +51,27 @@ export function ImageUploader({
       return;
     }
 
-    // Limit to reasonable size for base64 storage in localStorage (e.g. 3MB)
     if (file.size > 3.5 * 1024 * 1024) {
       toast.error("Image too large. Please upload an image under 3.5MB");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      if (dataUrl) {
-        onChange(dataUrl);
-        setUrlInput(dataUrl);
-        toast.success("Image uploaded successfully");
-      }
-    };
-    reader.readAsDataURL(file);
+    // Upload to Supabase Storage (admins only) and keep just the public URL.
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "jpg";
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+    const { error } = await supabase.storage.from("site-images").upload(path, file, {
+      contentType: file.type,
+      cacheControl: "31536000",
+    });
+    if (error) {
+      toast.error("Could not upload the image", { description: "Make sure you are signed in as the store owner." });
+      return;
+    }
+    const { data } = supabase.storage.from("site-images").getPublicUrl(path);
+    onChange(data.publicUrl);
+    setUrlInput(data.publicUrl);
+    toast.success("Image uploaded successfully");
+    e.target.value = "";
   };
 
   const handleApplyUrl = () => {

@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { publishHomepageSettings } from "@/lib/site-settings";
 import { UrlPicker } from "@/components/admin/UrlPicker";
 import {
   useShop,
@@ -94,7 +95,7 @@ function AdminHomepageManager() {
   }
 };
 
-const handleSaveAndPublish = () => {
+const handleSaveAndPublish = async () => {
     shop.updateAnnouncement({
       enabled: announcementEnabled,
       text: announcementText,
@@ -109,9 +110,16 @@ const handleSaveAndPublish = () => {
     shop.updateTrustStrip(trustItems);
     shop.updateInstagramGallery(gallery, instaHandle);
 
-    toast.success("Homepage published successfully!", {
-      description: "All changes are now live on the customer storefront.",
-    });
+    try {
+      await publishHomepageSettings();
+      toast.success("Homepage published successfully!", {
+        description: "All changes are now live on the customer storefront.",
+      });
+    } catch (error) {
+      toast.error("Could not publish the homepage", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   // Hero slide helpers
