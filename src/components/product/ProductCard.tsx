@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,12 @@ export function ProductCard({ product, className, eager }: { product: Product; c
   const toggleFavorite = useShop((s) => s.toggleFavorite);
   const addToCart = useShop((s) => s.addToCart);
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  // The server-rendered image can finish loading before React attaches onLoad, so the event is
+  // missed and the card stays blank. Check the image's state once the page is interactive.
+  useEffect(() => {
+    if (imgRef.current?.complete) setLoaded(true);
+  }, []);
   const sale = isOnSale(product);
 
   return (
@@ -25,12 +31,14 @@ export function ProductCard({ product, className, eager }: { product: Product; c
         <Link to="/product/$slug" params={{ slug: product.slug }} aria-label={product.name} className="block size-full">
           {!loaded && <Skeleton className="absolute inset-0 rounded-none" />}
           <img
+            ref={imgRef}
             src={safeImageUrl(product.images?.[0], product.name, 896, 1152)}
             alt={product.name}
             width={896}
             height={1152}
             loading={eager ? "eager" : "lazy"}
             onLoad={() => setLoaded(true)}
+            onError={() => setLoaded(true)}
             className={cn(
               "absolute inset-0 size-full object-cover transition-all duration-500 group-hover:scale-[1.03] md:group-hover:opacity-0",
               loaded ? "opacity-100" : "opacity-0",

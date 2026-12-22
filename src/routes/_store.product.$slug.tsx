@@ -30,7 +30,8 @@ export const Route = createFileRoute("/_store/product/$slug")({
   head: ({ loaderData }) => {
     const p = loaderData?.product;
     if (!p) return { meta: [{ title: "Product unavailable — RYFT" }, { name: "robots", content: "noindex" }] };
-    const title = `${p.name} — ${formatINR(p.price)} | RYFT`;
+    // No price here: the page title is built from bundled data, so a price changed in the admin would be shown wrong.
+    const title = `${p.name} | RYFT`;
     return {
       meta: [
         { title },
