@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { useShop, type CategoryTile } from "@/store/shop";
 import { syncCategories } from "@/lib/admin-sync";
+import { slugify, uniqueSlug } from "@/lib/categories";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/admin/categories")({
@@ -46,10 +47,10 @@ function AdminCategoriesManager() {
   const handleOpenAdd = () => {
     setEditingCat({
       id: `cat-${Date.now()}`,
-      slug: "bracelets",
-      name: "Bracelets",
+      slug: "",
+      name: "",
       image: "",
-      blurb: "Leather, beaded & link wristwear",
+      blurb: "",
       visibleInMenu: true,
       active: true,
     });
@@ -65,12 +66,20 @@ function AdminCategoriesManager() {
     e.preventDefault();
     if (!editingCat) return;
 
-    if (categories.some((c) => c.id === editingCat.id)) {
-      shop.updateCategoryTiles(categories.map((c) => (c.id === editingCat.id ? editingCat : c)));
-    } else {
-      shop.addCategoryTile(editingCat);
+    const name = editingCat.name.trim();
+    if (!name) {
+      toast.error("Enter a category name");
+      return;
     }
     const created = !categories.some((c) => c.id === editingCat.id);
+    if (created) {
+      // The URL is made from the name once, then never changes, so links and products keep working.
+      const slug = uniqueSlug(name, categories);
+      const { id: _id, ...rest } = editingCat;
+      shop.addCategoryTile({ ...rest, name, slug });
+    } else {
+      shop.updateCategoryTiles(categories.map((c) => (c.id === editingCat.id ? { ...editingCat, name, slug: c.slug } : c)));
+    }
     setIsModalOpen(false);
     void syncCategories().then((ok) => {
       if (ok) toast.success(created ? "Category created successfully" : "Category updated successfully");
@@ -215,26 +224,18 @@ function AdminCategoriesManager() {
                     id="cat-edit-name"
                     required
                     value={editingCat.name}
-                    onChange={(e) => {
-                      const n = e.target.value;
-                      setEditingCat({
-                        ...editingCat,
-                        name: n,
-                        slug: n.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                      });
-                    }}
+                    onChange={(e) => setEditingCat({ ...editingCat, name: e.target.value })}
+                    placeholder="e.g. Bracelets"
                     className="mt-1 h-9 text-xs"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="cat-edit-slug" className="text-xs font-semibold">Slug (URL Segment)</Label>
-                  <Input
-                    id="cat-edit-slug"
-                    required
-                    value={editingCat.slug}
-                    onChange={(e) => setEditingCat({ ...editingCat, slug: e.target.value })}
-                    className="mt-1 h-9 text-xs"
-                  />
+                  <Label className="text-xs font-semibold">Page URL</Label>
+                  <p className="mt-1 flex h-9 items-center rounded border bg-muted px-3 font-mono text-[11px] text-muted-foreground">
+                    /shop/{categories.some((c) => c.id === editingCat.id)
+                      ? editingCat.slug
+                      : slugify(editingCat.name) || "…"}
+                  </p>
                 </div>
               </div>
 

@@ -36,10 +36,13 @@ export function CustomerSession() {
     void Promise.resolve(useShop.persist.rehydrate()).then(async () => {
       useShop.setState({ hydrated: true });
       await refresh();
-      void loadHomepageSettings().catch(() => undefined);
-      void loadStoreSettings().catch(() => undefined);
       if (!active) return;
-      await loadCatalog().catch(() => undefined);
+      await Promise.all([
+        loadHomepageSettings().catch(() => undefined),
+        loadStoreSettings().catch(() => undefined),
+        loadCatalog().catch(() => undefined),
+      ]);
+      if (active) useShop.setState({ catalogReady: true });
     });
     return () => { active = false; generation++; subscription.subscription.unsubscribe(); };
   }, []);

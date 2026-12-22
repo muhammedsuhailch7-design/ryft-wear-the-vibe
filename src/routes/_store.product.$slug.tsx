@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Heart, RotateCcw, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { useState } from "react";
 
@@ -10,7 +10,7 @@ import { Price } from "@/components/product/Price";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductRow } from "@/components/product/ProductRow";
 import { QtyStepper } from "@/components/product/QtyStepper";
-import { CATEGORIES, discountPercent, getProduct, isOnSale, PRODUCTS, type Product } from "@/data/products";
+import { discountPercent, getProduct, isOnSale, type Product } from "@/data/products";
 import { DELIVERY_OPTIONS, FREE_SHIPPING_THRESHOLD, formatINR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useShop } from "@/store/shop";
@@ -18,9 +18,9 @@ import { useShop } from "@/store/shop";
 export const Route = createFileRoute("/_store/product/$slug")({
   staticData: { sitemap: true },
   loader: ({ params }) => {
-    const product = getProduct(params.slug);
-    if (!product) throw notFound();
-    return { product };
+    // Products added in the admin are not bundled with the site, so an unknown slug is checked
+    // against the live catalog in the page instead of failing here.
+    return { slug: params.slug, product: getProduct(params.slug) ?? null };
   },
   head: ({ loaderData }) => {
     const p = loaderData?.product;
@@ -41,9 +41,26 @@ export const Route = createFileRoute("/_store/product/$slug")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
-  const live = useShop(s => s.products.find(p => p.id === product.id));
-  return <ProductDetail key={product.id} product={live ?? product} stock={live?.stock ?? 0} />;
+  const { slug, product } = Route.useLoaderData();
+  const live = useShop((s) => s.products.find((p) => (product ? p.id === product.id : p.slug === slug)));
+  const ready = useShop((s) => s.catalogReady);
+  const found = live ?? product;
+  if (!found) {
+    return (
+      <div className="container-page py-16 text-center">
+        {ready ? (
+          <>
+            <h1 className="font-display-italic text-4xl text-secondary">Product unavailable</h1>
+            <p className="mt-2 text-sm text-muted-foreground">We couldn&apos;t find that product.</p>
+            <Link to="/shop" className="mt-4 inline-block text-sm text-primary underline">Browse all products</Link>
+          </>
+        ) : (
+          <p role="status" className="text-sm text-muted-foreground">Loading…</p>
+        )}
+      </div>
+    );
+  }
+  return <ProductDetail key={found.id} product={found} stock={live?.stock ?? 0} />;
 }
 
 function ProductDetail({ product, stock }: { product: Product; stock: number }) {
@@ -53,11 +70,14 @@ function ProductDetail({ product, stock }: { product: Product; stock: number }) 
   const addToCart = useShop((s) => s.addToCart);
   const toggleFavorite = useShop((s) => s.toggleFavorite);
   const isFav = useShop((s) => s.favorites.includes(product.id));
-  const category = CATEGORIES.find((c) => c.slug === product.category);
+  const tiles = useShop((s) => s.categoryTiles);
+  const storeProducts = useShop((s) => s.products);
+  const category = tiles.find((c) => c.slug === product.category);
 
+  const published = storeProducts.filter((p) => p.isPublished);
   const related = [
-    ...PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id),
-    ...PRODUCTS.filter((p) => p.category !== product.category).sort((a, b) => b.popularity - a.popularity),
+    ...published.filter((p) => p.category === product.category && p.id !== product.id),
+    ...published.filter((p) => p.category !== product.category).sort((a, b) => b.popularity - a.popularity),
   ].slice(0, 8);
 
   return (

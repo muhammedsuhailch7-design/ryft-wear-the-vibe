@@ -1,16 +1,16 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShopListing } from "@/components/shop/ShopListing";
-import { COLLECTIONS, type ShopCollection } from "@/data/products";
+import { COLLECTIONS } from "@/data/products";
+import { collectionMeta } from "@/lib/categories";
+import { useShop } from "@/store/shop";
 
 export const Route = createFileRoute("/_store/shop/$category")({
   staticData: { sitemap: true },
-  loader: ({ params }) => {
-    if (!(params.category in COLLECTIONS)) throw notFound();
-    return { collection: params.category as ShopCollection };
-  },
+  // Categories are managed in the admin, so any slug is accepted here and checked in the page.
+  loader: ({ params }) => ({ collection: params.category }),
   head: ({ loaderData }) => {
     const meta = loaderData ? COLLECTIONS[loaderData.collection] : undefined;
-    const title = meta ? `${meta.title} — RYFT` : "Collection — RYFT";
+    const title = meta ? `${meta.title} — RYFT` : "Shop — RYFT";
     const description = meta?.description ?? "Shop accessories at Ryft.";
     return {
       meta: [
@@ -28,5 +28,22 @@ export const Route = createFileRoute("/_store/shop/$category")({
 
 function CategoryPage() {
   const { collection } = Route.useLoaderData();
+  const tiles = useShop((s) => s.categoryTiles);
+  const ready = useShop((s) => s.catalogReady);
+  if (!collectionMeta(collection, tiles)) {
+    return (
+      <div className="container-page py-16 text-center">
+        {ready ? (
+          <>
+            <h1 className="font-display-italic text-4xl text-secondary">Collection not found</h1>
+            <p className="mt-2 text-sm text-muted-foreground">We couldn&apos;t find that collection.</p>
+            <Link to="/shop" className="mt-4 inline-block text-sm text-primary underline">Browse all products</Link>
+          </>
+        ) : (
+          <p role="status" className="text-sm text-muted-foreground">Loading…</p>
+        )}
+      </div>
+    );
+  }
   return <ShopListing key={collection} collection={collection} />;
 }

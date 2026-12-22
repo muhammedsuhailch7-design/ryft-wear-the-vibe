@@ -18,7 +18,7 @@ import flatlay from "@/assets/flatlay.jpg";
 import promoCaps from "@/assets/promo-caps.jpg";
 import heroImg from "@/assets/hero.jpg";
 
-export type CategorySlug = "belts" | "caps" | "wallets" | "chains";
+export type CategorySlug = string;
 
 export type ProductColor = { name: string; hex: string };
 
@@ -282,8 +282,8 @@ export const ALL_COLORS = Object.values(C);
 export const ALL_MATERIALS = Array.from(new Set(PRODUCTS.map((p) => p.material)));
 export const ALL_SIZES = Array.from(new Set(PRODUCTS.flatMap((p) => p.sizes ?? [])));
 
-export type ShopCollection = CategorySlug | "new-arrivals" | "sale";
-export const COLLECTIONS: Record<ShopCollection, { title: string; description: string }> = {
+export type ShopCollection = string;
+export const COLLECTIONS: Record<string, { title: string; description: string }> = {
   "new-arrivals": { title: "New Arrivals", description: "Fresh drops, just landed in Thalassery." },
   belts: { title: "Belts", description: "Leather, braided and canvas belts for every fit." },
   caps: { title: "Caps", description: "Snapbacks, dad caps and truckers — flat 20% off." },

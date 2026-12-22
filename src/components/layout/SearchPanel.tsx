@@ -2,12 +2,12 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { PRODUCTS } from "@/data/products";
 import { formatINR } from "@/lib/pricing";
 import { useShop } from "@/store/shop";
 
 export function SearchPanel() {
   const setSearchOpen = useShop((s) => s.setSearchOpen);
+  const products = useShop((s) => s.products);
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -22,10 +22,10 @@ export function SearchPanel() {
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!term) return [];
-    return PRODUCTS.filter((p) =>
+    return products.filter((p) => p.isPublished).filter((p) =>
       [p.name, p.category, p.material, ...p.colors.map((c) => c.name)].join(" ").toLowerCase().includes(term),
     ).slice(0, 6);
-  }, [q]);
+  }, [q, products]);
 
   return (
     <div className="animate-in slide-in-from-top-2 fade-in border-t bg-background duration-200">

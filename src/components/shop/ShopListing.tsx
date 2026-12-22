@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ProductCard, ProductCardSkeleton } from "@/components/product/ProductCard";
-import { COLLECTIONS, CATEGORIES, isOnSale, type ShopCollection } from "@/data/products";
+import { isOnSale, type ShopCollection } from "@/data/products";
+import { collectionMeta } from "@/lib/categories";
 import { activeFilterCount, applyFilters, EMPTY_FILTERS, sortProducts, type Filters, type SortKey } from "./filters";
 import { useShop } from "@/store/shop";
 import { FilterPanel } from "./FilterPanel";
@@ -28,8 +29,9 @@ export function ShopListing({ collection, q }: { collection?: ShopCollection; q?
   const [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isCategory = !!collection && CATEGORIES.some((c) => c.slug === collection);
-  const meta = collection ? COLLECTIONS[collection] : { title: q ? `Results for “${q}”` : "Shop all", description: "Every belt, cap, wallet and chain at Ryft." };
+  const tiles = useShop((s) => s.categoryTiles);
+  const isCategory = !!collection && tiles.some((c) => c.active && c.slug === collection);
+  const meta = (collection ? collectionMeta(collection, tiles) : undefined) ?? { title: q ? `Results for “${q}”` : "Shop all", description: "Every belt, cap, wallet and chain at Ryft." };
 
   useEffect(() => {
     setLoading(true);

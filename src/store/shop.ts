@@ -352,6 +352,7 @@ export type ExtendedProduct = Product & { stock: number; isPublished: boolean };
 
 type ShopState = {
   hydrated: boolean;
+  catalogReady: boolean;
   accountReady: boolean;
   cart: CartItem[];
   favorites: string[];
@@ -431,6 +432,7 @@ export const useShop = create<ShopState>()(
   persist(
     (set, get) => ({
       hydrated: false,
+      catalogReady: false,
       accountReady: false,
       cart: [],
       favorites: [],

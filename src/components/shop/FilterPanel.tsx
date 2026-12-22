@@ -5,7 +5,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { ALL_COLORS, ALL_MATERIALS, ALL_SIZES, CATEGORIES, MAX_PRICE, type CategorySlug } from "@/data/products";
+import { ALL_COLORS, ALL_MATERIALS, ALL_SIZES, MAX_PRICE, type CategorySlug } from "@/data/products";
+import { useShop } from "@/store/shop";
 import { formatINR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import type { Filters } from "./filters";
@@ -23,6 +24,7 @@ export function FilterPanel({
   onChange: (f: Filters) => void;
   hideCategory?: boolean;
 }) {
+  const categoryTiles = useShop((s) => s.categoryTiles);
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
   const trigger = "py-4 text-[12px] font-semibold uppercase tracking-[0.14em] hover:no-underline";
 
@@ -39,7 +41,7 @@ export function FilterPanel({
           <AccordionItem value="category">
             <AccordionTrigger className={trigger}>Category</AccordionTrigger>
             <AccordionContent className="space-y-3 pb-4">
-              {CATEGORIES.map((c) => (
+              {categoryTiles.filter((c) => c.active).map((c) => (
                 <label key={c.slug} className="flex cursor-pointer items-center gap-3 text-sm">
                   <Checkbox
                     checked={filters.categories.includes(c.slug)}

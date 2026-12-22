@@ -23,7 +23,8 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { useShop, type Product } from "@/store/shop";
 import { formatINR } from "@/lib/pricing";
 import { safeImageUrl } from "@/lib/placeholder";
-import { removeProducts, syncProducts } from "@/lib/admin-sync";
+import { removeProducts, syncCategories, syncProducts } from "@/lib/admin-sync";
+import { uniqueSlug } from "@/lib/categories";
 
 export const Route = createFileRoute("/admin/products")({
   staticData: { sitemap: false },
@@ -60,6 +61,8 @@ function AdminProductsManager() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [category, setCategory] = useState<string>("belts");
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [price, setPrice] = useState<number>(999);
   const [compareAt, setCompareAt] = useState<number | undefined>(undefined);
   const [material, setMaterial] = useState("Genuine Leather");
@@ -104,6 +107,8 @@ function AdminProductsManager() {
     setImages([""]);
     setColorsText("Black:#111111, Silver:#C0C2C4");
     setSizesText("Free Size");
+    setAddingCategory(false);
+    setNewCategoryName("");
     setIsModalOpen(true);
   };
 
@@ -123,6 +128,8 @@ function AdminProductsManager() {
     setImages(p.images && p.images.length > 0 ? [...p.images] : [""]);
     setColorsText(p.colors.map((c) => `${c.name}:${c.hex}`).join(", "));
     setSizesText(p.sizes ? p.sizes.join(", ") : "");
+    setAddingCategory(false);
+    setNewCategoryName("");
     setIsModalOpen(true);
   };
 
@@ -184,6 +191,22 @@ function AdminProductsManager() {
     setIsModalOpen(false);
     void syncProducts([productId]).then((ok) => {
       if (ok) toast.success(editingId ? "Product updated successfully" : "New product created");
+    });
+  };
+
+  const handleCreateCategory = () => {
+    const name = newCategoryName.trim();
+    if (!name) {
+      toast.error("Enter a category name");
+      return;
+    }
+    const slug = uniqueSlug(name, shop.categoryTiles);
+    shop.addCategoryTile({ slug, name, image: "", blurb: "", visibleInMenu: true, active: true });
+    setCategory(slug);
+    setAddingCategory(false);
+    setNewCategoryName("");
+    void syncCategories().then((ok) => {
+      if (ok) toast.success(`Category "${name}" created. Add its tile image under Categories.`);
     });
   };
 
@@ -469,8 +492,15 @@ function AdminProductsManager() {
                 <Label htmlFor="prod-cat" className="text-xs font-semibold">Category</Label>
                 <select
                   id="prod-cat"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  value={addingCategory ? "__new__" : category}
+                  onChange={(e) => {
+                    if (e.target.value === "__new__") {
+                      setAddingCategory(true);
+                    } else {
+                      setAddingCategory(false);
+                      setCategory(e.target.value);
+                    }
+                  }}
                   className="mt-1 flex h-9 w-full rounded border bg-background px-3 py-1 text-xs"
                 >
                   {categories.map((c) => (
@@ -478,7 +508,28 @@ function AdminProductsManager() {
                       {c.name}
                     </option>
                   ))}
+                  <option value="__new__">+ New category…</option>
                 </select>
+                {addingCategory && (
+                  <div className="mt-2 flex gap-2">
+                    <Input
+                      autoFocus
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleCreateCategory();
+                        }
+                      }}
+                      placeholder="New category name"
+                      className="h-9 text-xs"
+                    />
+                    <Button type="button" size="sm" onClick={handleCreateCategory}>
+                      Add
+                    </Button>
+                  </div>
+                )}
               </div>
 
               <div>
