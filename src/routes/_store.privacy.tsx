@@ -35,20 +35,19 @@ function PrivacyPage() {
         </section>
         <section className="space-y-3">
           <h2 className="font-display-italic text-3xl text-secondary">2. Storage & service providers</h2>
-          <p>Customer accounts, addresses, favourites, orders and newsletter subscriptions are stored in Lovable Cloud. Our hosting and account services process the information needed to run the shop. Delivery providers receive the recipient and order details needed to deliver a parcel.</p>
+          <p>Customer accounts, addresses, favourites, orders and newsletter subscriptions are stored in our database, which is hosted by Supabase. Our hosting provider, Cloudflare, and our account service, Supabase, process the information needed to run the shop. Delivery providers receive the recipient and order details needed to deliver a parcel.</p>
           <p>When you open online checkout, Razorpay receives your name, email, phone number, payment amount and payment order reference. Payment credentials entered in its payment window are handled by Razorpay; our shop receives payment references and status, not your full card credentials or UPI PIN.</p>
           <p>See <a href="https://razorpay.com/privacy/" target="_blank" rel="noreferrer" className="text-primary underline">Razorpay’s privacy policy</a> for its data practices. When you follow WhatsApp or Instagram links, those services receive information under their own policies. Our pages also request fonts from Google Fonts, which receives connection information such as your IP address when those fonts load.</p>
         </section>
         <section className="space-y-3">
           <h2 className="font-display-italic text-3xl text-secondary">3. Cookies & browser storage</h2>
-          <p>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</p>
-          <p>The shop also uses browser storage to retain your guest cart, keep your account signed in and remember where to return after sign-in. Clearing browser storage can remove your guest cart or sign you out; your saved account records remain in Lovable Cloud.</p>
+          <p>We do not set our own advertising or tracking cookies. Our hosting and security provider, Cloudflare, may set strictly necessary cookies that keep the site secure and protect it from automated abuse. They hold no information that identifies you.</p>
+          <p>The shop also uses browser storage to retain your guest cart, keep your account signed in and remember where to return after sign-in. Clearing browser storage can remove your guest cart or sign you out; your saved account records remain in our database.</p>
         </section>
         <section className="space-y-3">
           <h2 className="font-display-italic text-3xl text-secondary">4. Visitor analytics</h2>
-          <p>On our published site, Lovable’s analytics records pages visited, where visitors came from, their country, browser, operating system and device type, how long they stay, how fast pages load, errors, and clicks on buttons and links. It uses no cookies, stores nothing on your device, does not keep IP addresses and does not identify visitors.</p>
-          <p>We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn’t identify you.</p>
-          <p>Detailed analytics data is kept for 90 days and daily summaries for a year. Lovable collects this data for us. <a href="https://lovable.dev/privacy" target="_blank" rel="noreferrer" className="text-primary underline">Lovable’s privacy policy</a> explains how it handles it.</p>
+          <p>Our site uses Cloudflare Web Analytics to understand how the shop is used. It records pages visited, where visitors came from, their country, browser, operating system and device type, and how quickly pages load. It does not use cookies or store anything on your device to track you, and we do not use it to identify individual visitors.</p>
+          <p>See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer" className="text-primary underline">Cloudflare’s privacy policy</a> for how it handles this data.</p>
         </section>
         <section className="space-y-3">
           <h2 className="font-display-italic text-3xl text-secondary">5. Retention & your requests</h2>
