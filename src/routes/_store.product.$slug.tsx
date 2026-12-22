@@ -10,6 +10,7 @@ import { Price } from "@/components/product/Price";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductRow } from "@/components/product/ProductRow";
 import { QtyStepper } from "@/components/product/QtyStepper";
+import { ProductReviews } from "@/components/product/ProductReviews";
 import { discountPercent, getProduct, isOnSale, type Product } from "@/data/products";
 import { DELIVERY_OPTIONS, formatINR } from "@/lib/pricing";
 import { useShippingRules } from "@/lib/shipping-rules";
@@ -212,6 +213,8 @@ function ProductDetail({ product, stock }: { product: Product; stock: number }) 
           </div>
         </div>
       </div>
+
+      <ProductReviews productId={product.id} productName={product.name} />
 
       <section className="container-page border-t py-12 md:py-16">
         <SectionHeading eyebrow="Complete the look" title="You may also like" />

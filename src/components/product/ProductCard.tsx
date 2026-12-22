@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { safeImageUrl } from "@/lib/placeholder";
 import { ColorDots } from "./ColorDots";
 import { Price } from "./Price";
+import { StarRating } from "./StarRating";
+import { useRatingSummary } from "./useRatingSummary";
 
 export function ProductCard({ product, className, eager }: { product: Product; className?: string; eager?: boolean }) {
   const isFav = useShop((s) => s.favorites.includes(product.id));
@@ -24,6 +26,7 @@ export function ProductCard({ product, className, eager }: { product: Product; c
     if (imgRef.current?.complete) setLoaded(true);
   }, []);
   const sale = isOnSale(product);
+  const rating = useRatingSummary(product.id);
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
@@ -100,6 +103,11 @@ export function ProductCard({ product, className, eager }: { product: Product; c
             <ShoppingBag className="size-4" />
           </Button>
         </div>
+        {rating && (
+          <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <StarRating value={rating.average} size="size-3" /> {rating.average.toFixed(1)} ({rating.count})
+          </span>
+        )}
         <Price price={product.price} compareAt={product.compareAt} />
         <ColorDots colors={product.colors} className="mt-0.5" />
       </div>

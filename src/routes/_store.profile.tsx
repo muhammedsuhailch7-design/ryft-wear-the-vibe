@@ -17,6 +17,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ReviewDialog } from "@/components/product/ReviewDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,7 @@ function ProfilePage() {
   const deleteAddress = useShop((s) => s.deleteAddress);
 
   const [activeTab, setActiveTab] = useState<string>("orders");
+  const [reviewing, setReviewing] = useState<{ id: string; name: string } | null>(null);
 
   // Edit Profile Modal
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -288,9 +290,16 @@ function ProfilePage() {
                           ({item.color}{item.size ? ` / ${item.size}` : ""})
                         </span>
                       </div>
-                      <span className="font-bold tabular-nums">
-                        {formatINR(item.price * item.qty)}
-                      </span>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="font-bold tabular-nums">
+                          {formatINR(item.price * item.qty)}
+                        </span>
+                        {order.status === "Delivered" && (
+                          <Button type="button" variant="outline" size="sm" className="h-6 px-2 text-[11px]" onClick={() => setReviewing({ id: item.productId, name: item.name })}>
+                            Review
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -561,6 +570,7 @@ function ProfilePage() {
           </form>
         </DialogContent>
       </Dialog>
+      <ReviewDialog product={reviewing} onClose={() => setReviewing(null)} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   BarChart3,
+  Star,
   ExternalLink,
   FolderTree,
   Home,
@@ -52,6 +53,7 @@ const NAV_ITEMS = [
   { to: "/admin/categories", label: "Categories", icon: FolderTree },
   { to: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { to: "/admin/sales", label: "Sales Report", icon: BarChart3 },
+  { to: "/admin/reviews", label: "Reviews", icon: Star },
   { to: "/admin/customers", label: "Customers", icon: Users },
   { to: "/admin/coupons", label: "Coupons", icon: Tag },
   { to: "/admin/settings", label: "Store Settings", icon: Settings },

@@ -265,6 +265,30 @@ export type Database = {
         Args: { p_items: Json; p_note?: string; p_order: string; p_reason: string; p_restock?: boolean; p_status: string }
         Returns: Json
       }
+      admin_list_reviews: {
+        Args: { p_limit?: number; p_offset?: number; p_product?: string }
+        Returns: Json
+      }
+      admin_set_review: {
+        Args: { p_hidden: boolean; p_id: string; p_pinned: boolean }
+        Returns: Json
+      }
+      my_product_review: {
+        Args: { p_product: string }
+        Returns: Json
+      }
+      product_rating_summaries: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      product_reviews: {
+        Args: { p_limit?: number; p_offset?: number; p_product: string; p_rating?: number; p_sort?: string }
+        Returns: Json
+      }
+      submit_product_review: {
+        Args: { p_body?: string; p_product: string; p_rating: number; p_title?: string }
+        Returns: Json
+      }
       admin_sales_report: {
         Args: {
           p_coupon?: string
