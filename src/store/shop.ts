@@ -732,7 +732,8 @@ export const useShop = create<ShopState>()(
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       merge: (persisted, current) => {
-        const old = persisted as Partial<ShopState>;
+        // Nothing stored yet (first visit, or the admin preview frame): start from the defaults.
+        const old = (persisted ?? {}) as Partial<ShopState>;
         const { user: _user, userRoles: _roles, addresses: _addresses, orders: _orders, adminAuth: _auth, ...safe } = old;
         return {
           ...current,

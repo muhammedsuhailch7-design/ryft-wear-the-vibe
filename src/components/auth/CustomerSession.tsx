@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { loadCustomerAccount } from '@/lib/customer-account';
 import { loadHomepageSettings, loadStoreSettings } from '@/lib/site-settings';
 import { loadCatalog } from '@/lib/catalog-sync';
+import { isPreviewFrame, startPreviewListener } from '@/lib/homepage-preview';
 import { useShop } from '@/store/shop';
 
 export function CustomerSession() {
@@ -33,20 +34,23 @@ export function CustomerSession() {
         window.setTimeout(() => void refresh(), 0);
       }
     });
+    // In the admin's preview frame, show the editor's draft instead of the published homepage.
+    const preview = isPreviewFrame();
+    const stopPreview = preview ? startPreviewListener() : undefined;
     void Promise.resolve(useShop.persist.rehydrate()).then(async () => {
       useShop.setState({ hydrated: true });
       await refresh();
       if (!active) return;
       const giveUp = window.setTimeout(() => useShop.setState({ catalogReady: true }), 6000);
       await Promise.all([
-        loadHomepageSettings().catch(() => undefined),
+        preview ? Promise.resolve() : loadHomepageSettings().catch(() => undefined),
         loadStoreSettings().catch(() => undefined),
         loadCatalog().catch(() => undefined),
       ]);
       window.clearTimeout(giveUp);
       if (active) useShop.setState({ catalogReady: true });
     });
-    return () => { active = false; generation++; subscription.subscription.unsubscribe(); };
+    return () => { active = false; generation++; stopPreview?.(); subscription.subscription.unsubscribe(); };
   }, []);
   return null;
 }

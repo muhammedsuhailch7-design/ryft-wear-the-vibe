@@ -11,7 +11,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { publishHomepageSettings } from "@/lib/site-settings";
+import { onPreviewReady, PREVIEW_URL, sendPreviewDraft } from "@/lib/homepage-preview";
 import { UrlPicker } from "@/components/admin/UrlPicker";
 import { LogoImage } from "@/components/layout/Logo";
 import {
@@ -88,6 +89,41 @@ function AdminHomepageManager() {
 
   // Preview Modal
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+  const previewFrame = useRef<HTMLIFrameElement>(null);
+
+  // What the storefront would look like with the current, unsaved edits.
+  const draft = useMemo(
+    () => ({
+      announcement: { enabled: announcementEnabled, text: announcementText, link: announcementLink },
+      heroSlides: slides,
+      categoryTiles,
+      homepageSections: sections,
+      promoBanner,
+      trustStrip: trustItems,
+      marqueeTexts: marqueeTexts.map((t) => t.trim()).filter(Boolean),
+      instagramGallery: gallery,
+      instagramHandle: instaHandle,
+      newArrivalsMode,
+      newArrivalIds,
+      bestSellersMode,
+      bestSellerIds,
+    }),
+    [announcementEnabled, announcementText, announcementLink, slides, categoryTiles, sections, promoBanner, trustItems, marqueeTexts, gallery, instaHandle, newArrivalsMode, newArrivalIds, bestSellersMode, bestSellerIds],
+  );
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    return onPreviewReady(() => previewFrame.current, () => sendPreviewDraft(previewFrame.current, draftRef.current));
+  }, [previewOpen]);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const t = window.setTimeout(() => sendPreviewDraft(previewFrame.current, draft), 150);
+    return () => window.clearTimeout(t);
+  }, [previewOpen, draft]);
 
   // Save All Changes
   const handleResetToDefault = () => {
@@ -803,16 +839,30 @@ const handleSaveAndPublish = async () => {
 
       {/* Live Preview Modal */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="max-w-4xl max-h-[85vh] p-0 overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between p-3 border-b bg-secondary text-secondary-foreground">
+        <DialogContent className="max-w-6xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between gap-3 p-3 border-b bg-secondary text-secondary-foreground">
             <span className="font-display-italic text-lg text-highlight">Storefront Live Preview</span>
-            <span className="text-xs text-white/70">Interactive Preview Frame</span>
+            <span className="hidden text-xs text-white/70 sm:block">Shows your edits as you type. Nothing is published until you click Save &amp; Publish.</span>
+            <div className="flex gap-1 pr-6">
+              {(["desktop", "mobile"] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setPreviewDevice(d)}
+                  aria-pressed={previewDevice === d}
+                  className={`rounded px-2.5 py-1 text-xs font-semibold capitalize ${previewDevice === d ? "bg-highlight text-secondary" : "text-white/80 hover:bg-white/10"}`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 bg-background">
+          <div className="flex-1 overflow-y-auto p-4 bg-muted">
             <iframe
-              src="/"
+              ref={previewFrame}
+              src={PREVIEW_URL}
               title="Storefront Preview"
-              className="w-full h-[65vh] border rounded shadow-inner"
+              className={`mx-auto block h-[70vh] border rounded bg-background shadow-inner ${previewDevice === "mobile" ? "w-[390px] max-w-full" : "w-full"}`}
             />
           </div>
         </DialogContent>
