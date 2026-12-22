@@ -12,6 +12,7 @@ const HOMEPAGE_FIELDS = [
   'homepageSections',
   'promoBanner',
   'trustStrip',
+  'marqueeTexts',
   'instagramGallery',
   'instagramHandle',
   'newArrivalsMode',

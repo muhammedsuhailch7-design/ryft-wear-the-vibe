@@ -247,6 +247,16 @@ const DEFAULT_PROMO_BANNER: PromoBannerConfig = {
   active: true,
 };
 
+export const DEFAULT_MARQUEE_TEXTS: string[] = [
+  "Wear the vibe",
+  "Belts",
+  "Caps",
+  "Wallets",
+  "Chains",
+  "Made for Kerala streets",
+  "Courier delivery across India",
+];
+
 const DEFAULT_TRUST_ITEMS: TrustItem[] = [
   { id: "t1", icon: "Truck", title: "Free shipping", text: "On orders above ₹999", active: true },
   { id: "t2", icon: "RotateCcw", title: "Easy returns", text: "7-day hassle-free returns", active: true },
@@ -372,6 +382,7 @@ type ShopState = {
   homepageSections: HomepageSection[];
   promoBanner: PromoBannerConfig;
   trustStrip: TrustItem[];
+  marqueeTexts: string[];
   instagramGallery: InstagramItem[];
   instagramHandle: string;
   newArrivalsMode: "auto" | "manual";
@@ -410,6 +421,7 @@ type ShopState = {
   updateHomepageSections: (sections: HomepageSection[]) => void;
   updatePromoBanner: (patch: Partial<PromoBannerConfig>) => void;
   updateTrustStrip: (items: TrustItem[]) => void;
+  updateMarqueeTexts: (texts: string[]) => void;
   updateInstagramGallery: (items: InstagramItem[], handle?: string) => void;
   setCurationMode: (type: "newArrivals" | "bestSellers", mode: "auto" | "manual", ids?: string[]) => void;
   
@@ -458,6 +470,7 @@ export const useShop = create<ShopState>()(
       homepageSections: DEFAULT_SECTIONS,
       promoBanner: DEFAULT_PROMO_BANNER,
       trustStrip: DEFAULT_TRUST_ITEMS,
+      marqueeTexts: DEFAULT_MARQUEE_TEXTS,
       instagramGallery: DEFAULT_GALLERY,
       instagramHandle: "@ryft.___",
       newArrivalsMode: "auto",
@@ -592,6 +605,7 @@ export const useShop = create<ShopState>()(
         set((state) => ({ promoBanner: { ...state.promoBanner, ...patch } })),
 
       updateTrustStrip: (trustStrip) => set({ trustStrip }),
+      updateMarqueeTexts: (marqueeTexts) => set({ marqueeTexts }),
 
       updateInstagramGallery: (instagramGallery, handle) =>
         set((state) => ({
@@ -699,6 +713,7 @@ export const useShop = create<ShopState>()(
           homepageSections: DEFAULT_SECTIONS,
           promoBanner: DEFAULT_PROMO_BANNER,
           trustStrip: DEFAULT_TRUST_ITEMS,
+          marqueeTexts: DEFAULT_MARQUEE_TEXTS,
           instagramGallery: DEFAULT_GALLERY,
           instagramHandle: "@ryft.___",
           newArrivalsMode: "auto",
@@ -748,6 +763,7 @@ export const useShop = create<ShopState>()(
         homepageSections: s.homepageSections,
         promoBanner: s.promoBanner,
         trustStrip: s.trustStrip,
+        marqueeTexts: s.marqueeTexts,
         instagramGallery: s.instagramGallery,
         instagramHandle: s.instagramHandle,
         newArrivalsMode: s.newArrivalsMode,

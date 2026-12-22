@@ -23,7 +23,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { publishHomepageSettings } from "@/lib/site-settings";
 import { UrlPicker } from "@/components/admin/UrlPicker";
+import { LogoImage } from "@/components/layout/Logo";
 import {
+  DEFAULT_MARQUEE_TEXTS,
   useShop,
   type CategoryTile,
   type HeroSlide,
@@ -78,6 +80,7 @@ function AdminHomepageManager() {
 
   // Trust Strip
   const [trustItems, setTrustItems] = useState<TrustItem[]>(shop.trustStrip);
+  const [marqueeTexts, setMarqueeTexts] = useState<string[]>(shop.marqueeTexts ?? DEFAULT_MARQUEE_TEXTS);
 
   // Instagram Gallery
   const [gallery, setGallery] = useState(shop.instagramGallery);
@@ -108,6 +111,7 @@ const handleSaveAndPublish = async () => {
     shop.setCurationMode("bestSellers", bestSellersMode, bestSellerIds);
     shop.updatePromoBanner(promoBanner);
     shop.updateTrustStrip(trustItems);
+    shop.updateMarqueeTexts(marqueeTexts.map((t) => t.trim()).filter(Boolean));
     shop.updateInstagramGallery(gallery, instaHandle);
 
     try {
@@ -383,6 +387,76 @@ const handleSaveAndPublish = async () => {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Marquee ribbon texts */}
+        <section id="marquee" className="scroll-mt-20">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+            <span className="grid size-7 place-items-center rounded bg-secondary text-highlight font-mono text-xs font-bold">4b</span>
+            <h2 className="font-display-italic text-2xl text-secondary">Marquee Ribbon</h2>
+            <p className="text-xs text-muted-foreground hidden sm:block">The scrolling words under the hero. The logo between them stays fixed.</p>
+          </div>
+
+          <div className="mb-4 overflow-hidden rounded-sm bg-primary py-3 text-highlight" aria-label="Live ribbon preview">
+            <div className="flex w-max gap-10 whitespace-nowrap font-display-italic text-xl px-4">
+              {marqueeTexts.map((t) => t.trim()).filter(Boolean).map((t, i) => (
+                <span key={`${t}-${i}`} className="flex items-center gap-10">
+                  {t} <LogoImage className="h-5 w-auto inline-block drop-shadow-sm select-none" />
+                </span>
+              ))}
+              {marqueeTexts.every((t) => !t.trim()) && <span className="text-sm opacity-70">Add some text to show the ribbon.</span>}
+            </div>
+          </div>
+
+          <div className="max-w-3xl space-y-2">
+            {marqueeTexts.map((text, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="w-6 text-right font-mono text-xs text-muted-foreground">{i + 1}</span>
+                <Input
+                  value={text}
+                  maxLength={60}
+                  onChange={(e) => { const val = e.target.value; setMarqueeTexts(marqueeTexts.map((t, j) => (j === i ? val : t))); }}
+                  placeholder="e.g. Free returns"
+                  className="h-9 text-xs"
+                  aria-label={`Ribbon text ${i + 1}`}
+                />
+                <button
+                  type="button"
+                  aria-label="Move up"
+                  disabled={i === 0}
+                  onClick={() => { const c = [...marqueeTexts]; [c[i - 1], c[i]] = [c[i]!, c[i - 1]!]; setMarqueeTexts(c); }}
+                  className="p-1 rounded hover:bg-accent disabled:opacity-30"
+                >
+                  <ArrowUp className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Move down"
+                  disabled={i === marqueeTexts.length - 1}
+                  onClick={() => { const c = [...marqueeTexts]; [c[i + 1], c[i]] = [c[i]!, c[i + 1]!]; setMarqueeTexts(c); }}
+                  className="p-1 rounded hover:bg-accent disabled:opacity-30"
+                >
+                  <ArrowDown className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove text"
+                  onClick={() => setMarqueeTexts(marqueeTexts.filter((_, j) => j !== i))}
+                  className="p-1 rounded text-destructive hover:bg-destructive/10"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+            ))}
+            <div className="flex gap-2 pt-1">
+              <Button type="button" variant="outline" size="sm" className="text-xs gap-1.5" onClick={() => setMarqueeTexts([...marqueeTexts, ""])}>
+                <Plus className="size-3.5" /> Add text
+              </Button>
+              <Button type="button" variant="ghost" size="sm" className="text-xs" onClick={() => setMarqueeTexts([...DEFAULT_MARQUEE_TEXTS])}>
+                Restore original texts
+              </Button>
+            </div>
           </div>
         </section>
 

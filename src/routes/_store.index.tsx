@@ -56,6 +56,7 @@ function Home() {
   const productsRaw = useShop((s) => s.products);
   const promoBanner = useShop((s) => s.promoBanner);
   const trustItemsRaw = useShop((s) => s.trustStrip);
+  const marqueeTextsRaw = useShop((s) => s.marqueeTexts);
   const gallery = useShop((s) => s.instagramGallery);
   const instagramHandle = useShop((s) => s.instagramHandle);
   const newArrivalsMode = useShop((s) => s.newArrivalsMode);
@@ -71,6 +72,7 @@ function Home() {
     .map((c) => ({ ...c, image: tileImage(c, products) }))
     .filter((c) => c.image);
   const trustItems = trustItemsRaw.filter((t) => t.active);
+  const marqueeTexts = (marqueeTextsRaw ?? []).map((t) => t.trim()).filter(Boolean);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
@@ -185,16 +187,8 @@ function Home() {
                 <div className="animate-marquee flex w-max gap-10 whitespace-nowrap font-display-italic text-xl">
                   {Array.from({ length: 2 }).map((_, k) => (
                     <div key={k} className="flex gap-10">
-                      {[
-                        "Wear the vibe",
-                        "Belts",
-                        "Caps",
-                        "Wallets",
-                        "Chains",
-                        "Made for Kerala streets",
-                        "Courier delivery across India",
-                      ].map((t) => (
-                        <span key={t} className="flex items-center gap-10">
+                      {marqueeTexts.map((t, i) => (
+                        <span key={`${t}-${i}`} className="flex items-center gap-10">
                           {t} <LogoImage className="h-5 w-auto inline-block drop-shadow-sm select-none" />
                         </span>
                       ))}
