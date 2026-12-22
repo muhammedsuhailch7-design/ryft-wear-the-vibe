@@ -18,7 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { useShop, type CategoryTile } from "@/store/shop";
 import { syncCategories } from "@/lib/admin-sync";
-import { slugify, tileImage, uniqueSlug } from "@/lib/categories";
+import { slugify, tileImage, tileImageSource, uniqueSlug } from "@/lib/categories";
 import { safeImageUrl } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/admin/categories")({
@@ -50,6 +50,7 @@ function AdminCategoriesManager() {
       slug: "",
       name: "",
       image: "",
+      imageSource: "product",
       blurb: "",
       visibleInMenu: true,
       active: true,
@@ -209,13 +210,51 @@ function AdminCategoriesManager() {
             </DialogHeader>
 
             <form onSubmit={handleSaveCategory} className="space-y-4 pt-2">
-              <ImageUploader
-                label="Category Tile Image (896x1152)"
-                value={editingCat.image}
-                onChange={(img) => setEditingCat({ ...editingCat, image: img })}
-                placeholderLabel={`${editingCat.name} 896x1152`}
-                aspectRatio="portrait"
-              />
+              <div>
+                <Label className="text-xs font-semibold">Tile picture</Label>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  {([
+                    ["product", "Use first product's image"],
+                    ["upload", "Upload an image"],
+                  ] as const).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setEditingCat({ ...editingCat, imageSource: value })}
+                      aria-pressed={tileImageSource(editingCat) === value}
+                      className={`h-9 rounded border px-2 text-xs font-semibold ${
+                        tileImageSource(editingCat) === value ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {tileImageSource(editingCat) === "upload" ? (
+                <ImageUploader
+                  label="Category Tile Image (896x1152)"
+                  value={editingCat.image}
+                  onChange={(img) => setEditingCat({ ...editingCat, image: img })}
+                  placeholderLabel={`${editingCat.name} 896x1152`}
+                  aspectRatio="portrait"
+                />
+              ) : (
+                <div className="aspect-[3/4] max-h-56 overflow-hidden rounded border bg-surface">
+                  <img
+                    src={safeImageUrl(tileImage(editingCat, products), editingCat.name || "Category", 896, 1152)}
+                    alt=""
+                    className="size-full object-cover"
+                  />
+                  <p className="sr-only">Preview of the first product image in this category</p>
+                </div>
+              )}
+              {tileImageSource(editingCat) === "product" && !tileImage(editingCat, products) && (
+                <p className="text-[11px] text-muted-foreground">
+                  No published product in this category yet. The tile stays off the homepage until it has one, or switch to uploading an image.
+                </p>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <div>

@@ -201,12 +201,12 @@ function AdminProductsManager() {
       return;
     }
     const slug = uniqueSlug(name, shop.categoryTiles);
-    shop.addCategoryTile({ slug, name, image: "", blurb: "", visibleInMenu: true, active: true });
+    shop.addCategoryTile({ slug, name, image: "", imageSource: "product", blurb: "", visibleInMenu: true, active: true });
     setCategory(slug);
     setAddingCategory(false);
     setNewCategoryName("");
     void syncCategories().then((ok) => {
-      if (ok) toast.success(`Category "${name}" created. Add its tile image under Categories.`);
+      if (ok) toast.success(`Category "${name}" created. Its tile uses the first product image.`);
     });
   };
 

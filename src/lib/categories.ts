@@ -36,16 +36,22 @@ export function collectionMeta(slug: string, tiles: CategoryTile[]): { title: st
   return undefined;
 }
 
-/** The tile's own image, or the first published product's picture in that category. */
+export function tileImageSource(tile: Pick<CategoryTile, 'image' | 'imageSource'>): 'upload' | 'product' {
+  return tile.imageSource ?? (tile.image ? 'upload' : 'product');
+}
+
+/**
+ * The tile picture. "product" uses the first published product in the category, "upload" uses the
+ * uploaded image. Either one falls back to the other if it has nothing to show.
+ */
 export function tileImage(
-  tile: Pick<CategoryTile, 'slug' | 'image'>,
+  tile: Pick<CategoryTile, 'slug' | 'image' | 'imageSource'>,
   products: (Pick<Product, 'category' | 'images'> & { isPublished?: boolean })[],
 ): string {
-  if (tile.image) return tile.image;
-  const match = products.find(
+  const fromProduct = products.find(
     (p) => p.category === tile.slug && p.isPublished !== false && p.images?.[0],
-  );
-  return match?.images[0] ?? '';
+  )?.images[0] ?? '';
+  return tileImageSource(tile) === 'product' ? fromProduct || tile.image : tile.image || fromProduct;
 }
 
 /** Tiles from the store, plus the one the page loader already fetched if the store has not caught up. */

@@ -93,6 +93,8 @@ export type CategoryTile = {
   slug: string;
   name: string;
   image: string;
+  /** Where the tile picture comes from. Unset means "upload" when an image exists, else "product". */
+  imageSource?: "upload" | "product";
   blurb: string;
   visibleInMenu: boolean;
   active: boolean;

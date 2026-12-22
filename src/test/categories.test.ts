@@ -40,6 +40,11 @@ describe('category tile images', () => {
     expect(tileImage({ slug: 'bracelets', image: '/tile.jpg' }, products)).toBe('/tile.jpg');
     expect(tileImage({ slug: 'bracelets', image: '' }, products)).toBe('/bead.jpg');
     expect(tileImage({ slug: 'rings', image: '' }, products)).toBe('');
+    // an explicit choice wins, and falls back to the other source when it has nothing
+    expect(tileImage({ slug: 'bracelets', image: '/tile.jpg', imageSource: 'product' }, products)).toBe('/bead.jpg');
+    expect(tileImage({ slug: 'bracelets', image: '/tile.jpg', imageSource: 'upload' }, products)).toBe('/tile.jpg');
+    expect(tileImage({ slug: 'bracelets', image: '', imageSource: 'upload' }, products)).toBe('/bead.jpg');
+    expect(tileImage({ slug: 'rings', image: '/tile.jpg', imageSource: 'product' }, products)).toBe('/tile.jpg');
   });
   it('adds the loader category only when the store lacks it', () => {
     const a = tile('belts', 'Belts');
