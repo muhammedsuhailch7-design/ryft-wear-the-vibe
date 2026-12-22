@@ -46,6 +46,17 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
 }
 
 
+// The admin's homepage preview loads the storefront in a frame on the same site. That frame must not
+// share the signed-in session: starting its own auth client would announce a sign-in to the admin
+// window and make it re-check access, which blanks the editor and loses unsaved edits.
+function inPreviewFrame(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.self !== window.top && new URLSearchParams(window.location.search).get('preview') === '1';
+  } catch {
+    return false;
+  }
+}
+
 function createSupabaseClient() {
   // Use import.meta.env for client-side (Vite build-time replacement)
   // Fall back to process.env for SSR (server-side rendering)
@@ -66,11 +77,13 @@ function createSupabaseClient() {
     global: {
       fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
     },
-    auth: {
-      storage: brokeredPreviewStorage(),
-      persistSession: true,
-      autoRefreshToken: true,
-    },
+    auth: inPreviewFrame()
+      ? { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      : {
+          storage: brokeredPreviewStorage(),
+          persistSession: true,
+          autoRefreshToken: true,
+        },
   });
 }
 

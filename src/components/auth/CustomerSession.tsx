@@ -25,10 +25,12 @@ export function CustomerSession() {
         }
       }
     };
-    const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
         generation++;
         useShop.setState({ user: null, addresses: [], orders: [], favorites: [], accountReady: true });
+      } else if (event === 'SIGNED_IN' && session?.user.id && session.user.id === useShop.getState().user?.id) {
+        // The same person signing in again (another tab or frame announced it): nothing to reload.
       } else if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
         useShop.setState({ accountReady: false });
         window.setTimeout(() => void refresh(), 0);
