@@ -22,9 +22,9 @@ import { useShop } from "@/store/shop";
 
 const STARS = [5, 4, 3, 2, 1] as const;
 
-function ReviewCard({ review, highlight }: { review: Review; highlight?: boolean }) {
+function ReviewCard({ review }: { review: Review }) {
   return (
-    <article className={cn("rounded-sm border p-4", highlight ? "border-amber-300 bg-amber-50/60" : "bg-card")}>
+    <article className="rounded-sm border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <StarRating value={review.rating} />
         <span className="text-[11px] text-muted-foreground">{formatDate(review.createdAt)}</span>
@@ -43,7 +43,8 @@ export function ProductReviews({ productId, productName }: { productId: string; 
   const user = useShop((s) => s.user);
   const [data, setData] = useState<ProductReviewsData | null>(null);
   const [error, setError] = useState("");
-  const [rating, setRating] = useState<number | null>(null);
+  const [rating, setRating] = useState<number | null>(5);
+  const defaulted = useRef(false);
   const [sort, setSort] = useState<ReviewSort>("newest");
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,6 +64,13 @@ export function ProductReviews({ productId, productName }: { productId: string; 
 
   useEffect(load, [load]);
 
+  // Start on 5-star reviews; if this product has none yet, show every review instead.
+  useEffect(() => {
+    if (!data || defaulted.current) return;
+    defaulted.current = true;
+    if (data.summary.count > 0 && data.summary.counts["5"] === 0) setRating(null);
+  }, [data]);
+
   useEffect(() => {
     setMine(null);
     if (!user) return;
@@ -70,30 +78,26 @@ export function ProductReviews({ productId, productName }: { productId: string; 
   }, [productId, user]);
 
   const summary = data?.summary ?? EMPTY_REVIEW_SUMMARY;
-  const rows = (data?.rows ?? []).filter((r) => !(rating === null && r.isBest));
+  const rows = data?.rows ?? [];
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / REVIEWS_PAGE_SIZE));
 
   const choose = (r: number | null) => { setRating(r); setPage(0); };
 
   return (
-    <section id="reviews" className="container-page border-t py-12 md:py-16" aria-labelledby="reviews-heading">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">Customer reviews</p>
-          <h2 id="reviews-heading" className="font-display-italic text-3xl text-secondary md:text-4xl">What buyers say</h2>
-        </div>
-        {mine?.eligible && (
+    <section id="reviews" className="container-page border-t py-10 md:py-12" aria-label="Customer reviews">
+      {mine?.eligible && (
+        <div className="flex justify-end">
           <Button type="button" onClick={() => setWriting(true)}>{mine.review ? "Edit your review" : "Write a review"}</Button>
-        )}
-      </div>
+        </div>
+      )}
 
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
 
       {summary.count === 0 && !loading ? (
-        <p className="mt-6 text-sm text-muted-foreground">No reviews yet. Customers can review this product after their order is delivered.</p>
+        <p className="text-sm text-muted-foreground">No reviews yet. Customers can review this product after their order is delivered.</p>
       ) : (
-        <div className="mt-6 grid gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
+        <div className="mt-4 grid gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
           <div>
             <p className="font-display-italic text-5xl text-secondary">{summary.average.toFixed(1)}</p>
             <StarRating value={summary.average} size="size-5" className="mt-1" />
@@ -120,13 +124,6 @@ export function ProductReviews({ productId, productName }: { productId: string; 
           </div>
 
           <div className="space-y-5">
-            {data?.best && rating === null && (
-              <div>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-amber-700">Best review</p>
-                <ReviewCard review={data.best} highlight />
-              </div>
-            )}
-
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show reviews">
                 <button type="button" aria-pressed={rating === null} onClick={() => choose(null)} className={cn("rounded-full border px-3 py-1 text-xs", rating === null ? "bg-secondary text-highlight" : "hover:bg-accent")}>All ({summary.count})</button>

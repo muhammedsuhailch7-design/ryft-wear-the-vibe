@@ -18,19 +18,28 @@ import { useShop } from "@/store/shop";
 describe("ProductReviews", () => {
   beforeEach(() => { fetchProductReviews.mockClear(); useShop.setState({ user: null } as never); });
 
-  it("shows the summary, highlights the best review once, and lists the others", async () => {
+  it("starts on 5-star reviews, has no heading or best-review box, and lists reviews with a verified tag", async () => {
     render(<ProductReviews productId="p01" productName="Belt" />);
-    await waitFor(() => expect(screen.getByText("Best review")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Sana A.")).toBeInTheDocument());
+    expect((fetchProductReviews.mock.calls[0] as unknown as [string, { rating: number }])[1].rating).toBe(5);
+    expect(screen.getByRole("button", { name: "5★ (1)" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("4.5")).toBeInTheDocument();
     expect(screen.getByText("2 reviews")).toBeInTheDocument();
-    expect(screen.getAllByText("Dev M.")).toHaveLength(1); // best is not repeated in the list
-    expect(screen.getByText("Sana A.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Write a review" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Best review")).not.toBeInTheDocument();
+    expect(screen.queryByText("What buyers say")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Verified purchase").length).toBeGreaterThan(0);
+  });
+
+  it("shows all reviews when the product has no 5-star reviews", async () => {
+    fetchProductReviews.mockResolvedValueOnce({ summary: { ...base, counts: { "1": 0, "2": 0, "3": 0, "4": 2, "5": 0 }, count: 2, average: 4 }, best: null, total: 0, rows: [] } as never);
+    render(<ProductReviews productId="p03" productName="Wallet" />);
+    await waitFor(() => expect(fetchProductReviews.mock.calls.length).toBeGreaterThanOrEqual(2));
+    expect((fetchProductReviews.mock.calls.at(-1) as unknown as [string, { rating: number | null }])[1].rating).toBeNull();
   });
 
   it("asks for the chosen star level when a star filter is clicked", async () => {
     render(<ProductReviews productId="p01" productName="Belt" />);
-    await waitFor(() => expect(screen.getByText("Best review")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Sana A.")).toBeInTheDocument());
     fetchProductReviews.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "4★ (1)" }));
     await waitFor(() => expect(fetchProductReviews).toHaveBeenCalled());
